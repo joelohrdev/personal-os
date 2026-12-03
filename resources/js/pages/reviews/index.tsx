@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate, label } from '@/lib/format';
 import { edit, index, weekly } from '@/routes/reviews';
+import { edit as editWeekly } from '@/routes/reviews/weekly';
 import type { DailyReview, Paginated, ReviewType } from '@/types';
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
     todays: Partial<Record<ReviewType, Pick<DailyReview, 'id' | 'status'>>>;
     search: string;
     reviews: Paginated<DailyReview>;
+    weeklyMatches: { id: number; week_start: string; status: string }[];
 };
 
 export default function ReviewsIndex({
@@ -18,6 +20,7 @@ export default function ReviewsIndex({
     todays,
     search,
     reviews,
+    weeklyMatches,
 }: Props) {
     return (
         <>
@@ -64,9 +67,37 @@ export default function ReviewsIndex({
                         />
                         <Button variant="secondary">Search</Button>
                     </Form>
+                    {weeklyMatches.length > 0 && (
+                        <ul className="divide-y rounded-lg border">
+                            {weeklyMatches.map((review) => (
+                                <li key={review.id}>
+                                    <Link
+                                        href={editWeekly(review.week_start)}
+                                        className="flex justify-between gap-3 p-3 text-sm hover:bg-accent"
+                                    >
+                                        <span>
+                                            Week of{' '}
+                                            {formatDate(review.week_start, {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric',
+                                            })}
+                                        </span>
+                                        <span className="text-muted-foreground">
+                                            Weekly · {label(review.status)}
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                     {reviews.data.length === 0 ? (
                         <EmptyState>
-                            {search ? 'No reviews match.' : 'No reviews yet.'}
+                            {search
+                                ? weeklyMatches.length > 0
+                                    ? 'No daily reviews match.'
+                                    : 'No reviews match.'
+                                : 'No reviews yet.'}
                         </EmptyState>
                     ) : (
                         <ul className="divide-y rounded-lg border">

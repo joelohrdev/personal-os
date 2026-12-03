@@ -7,6 +7,7 @@ use App\Domains\Reviews\Actions\SaveDailyReview;
 use App\Domains\Reviews\Enums\ReviewType;
 use App\Domains\Reviews\Http\Requests\DailyReviewRequest;
 use App\Domains\Reviews\Models\DailyReview;
+use App\Domains\Reviews\Models\WeeklyReview;
 use App\Domains\Tasks\Models\DailyPriority;
 use App\Domains\Tasks\Models\Task;
 use App\Http\Controllers\Controller;
@@ -24,6 +25,7 @@ class DailyReviewController extends Controller
         $user = $request->user();
         $today = $user->localDate();
         $search = trim($request->string('search')->toString());
+        $like = '%'.addcslashes($search, '%_\\').'%';
 
         return Inertia::render('reviews/index', [
             'today' => $today,
@@ -31,11 +33,17 @@ class DailyReviewController extends Controller
             'search' => $search,
             'reviews' => DailyReview::query()
                 ->whereBelongsTo($user)
-                ->when($search !== '', fn (Builder $query) => $query->whereRaw('cast(answers as char) like ?', ['%'.addcslashes($search, '%_\\').'%']))
+                ->when($search !== '', fn (Builder $query) => $query->whereRaw('cast(answers as char) like ?', [$like]))
                 ->latest('local_date')
                 ->orderBy('type')
                 ->paginate(20, ['id', 'local_date', 'type', 'status', 'mood', 'energy', 'answers'])
                 ->withQueryString(),
+            'weeklyMatches' => $search === '' ? [] : WeeklyReview::query()
+                ->whereBelongsTo($user)
+                ->whereRaw('cast(answers as char) like ?', [$like])
+                ->latest('week_start')
+                ->limit(20)
+                ->get(['id', 'week_start', 'status', 'answers']),
         ]);
     }
 

@@ -14,6 +14,8 @@ import {
     Target,
     FolderKanban,
     Repeat,
+    BookOpen,
+    Lightbulb,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
 import { index as inbox } from '@/routes/inbox';
@@ -23,6 +25,8 @@ import { index as maintenance } from '@/routes/maintenance';
 import { index as goals } from '@/routes/goals';
 import { index as projects } from '@/routes/projects';
 import { index as habits } from '@/routes/habits';
+import { index as journal } from '@/routes/journal';
+import { index as learning } from '@/routes/learning';
 import { index as family } from '@/routes/family';
 import { edit as appearance } from '@/routes/appearance';
 import { dashboard } from '@/routes';
@@ -65,6 +69,8 @@ export const navigationGroups: NavGroup[] = [
         items: [
             { title: 'Daily review', href: reviews(), icon: NotebookPen },
             { title: 'Weekly review', href: weekly(), icon: CalendarCheck },
+            { title: 'Journal', href: journal(), icon: BookOpen },
+            { title: 'Learning', href: learning(), icon: Lightbulb },
         ],
     },
     {

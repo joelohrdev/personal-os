@@ -12,6 +12,8 @@ use App\Domains\Habits\Http\Controllers\HabitController;
 use App\Domains\Habits\Http\Controllers\HabitLogController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
+use App\Domains\Journal\Http\Controllers\JournalController;
+use App\Domains\Journal\Http\Controllers\LearningController;
 use App\Domains\Projects\Http\Controllers\ProjectController;
 use App\Domains\Projects\Http\Controllers\ProjectRecordController;
 use App\Domains\Reminders\Http\Controllers\ReminderController;
@@ -33,6 +35,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('family/gifts/{gift}', [FamilyRecordController::class, 'updateGift'])->name('family.gifts.update');
     Route::delete('family/gifts/{gift}', [FamilyRecordController::class, 'destroyGift'])->name('family.gifts.destroy');
     Route::post('family/{member}/check-ins', [FamilyRecordController::class, 'storeCheckIn'])->name('family.check-ins.store');
+
+    Route::resource('journal', JournalController::class)->parameters(['journal' => 'entry'])->only(['index', 'store', 'show', 'update', 'destroy']);
+    Route::resource('learning', LearningController::class)->parameters(['learning' => 'item'])->only(['index', 'store', 'show', 'update', 'destroy']);
 
     Route::resource('habits', HabitController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::post('habits/{habit}/archive', [HabitController::class, 'archive'])->name('habits.archive');
