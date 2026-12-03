@@ -2,6 +2,7 @@
 
 namespace App\Domains\Household\Models;
 
+use App\Domains\Documents\Models\Document;
 use App\Domains\Household\Enums\AssetType;
 use App\Domains\Identity\Models\Concerns\BelongsToHousehold;
 use App\Domains\Identity\Policies\HouseholdRecordPolicy;
@@ -59,11 +60,11 @@ class Asset extends Model
     }
 
     /**
-     * @return HasMany<AssetDocument, $this>
+     * @return HasMany<Document, $this>
      */
     public function documents(): HasMany
     {
-        return $this->hasMany(AssetDocument::class);
+        return $this->hasMany(Document::class);
     }
 
     /**

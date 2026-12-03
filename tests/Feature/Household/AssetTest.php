@@ -1,9 +1,9 @@
 <?php
 
+use App\Domains\Documents\Models\Document;
 use App\Domains\Household\Actions\ScheduleRenewalReminders;
 use App\Domains\Household\Enums\AssetType;
 use App\Domains\Household\Models\Asset;
-use App\Domains\Household\Models\AssetDocument;
 use App\Domains\Household\Models\MaintenanceItem;
 use App\Domains\Identity\Enums\HouseholdRole;
 use App\Domains\Identity\Models\Household;
@@ -148,41 +148,22 @@ test('renewal reminders go to the owner 30 and 7 days ahead and follow date chan
         ->and(Reminder::query()->where('status', ReminderStatus::Cancelled)->count())->toBe(2);
 });
 
-test('receipts are stored privately and only household members can download them', function () {
+test('receipts uploaded on an asset are listed with it', function () {
     Storage::fake('local');
 
-    $this->actingAs($this->owner)->post(route('assets.documents.store', $this->car), [
-        'kind' => 'receipt',
+    $this->actingAs($this->owner)->post(route('documents.store'), [
+        'category' => 'receipt',
+        'asset_id' => $this->car->id,
         'file' => UploadedFile::fake()->create('receipt.pdf', 200, 'application/pdf'),
     ])->assertSessionHasNoErrors();
 
-    $document = AssetDocument::query()->sole();
-    Storage::disk('local')->assertExists($document->path);
+    $document = Document::query()->sole();
 
-    expect($document->path)->toStartWith("households/{$this->household->id}/assets/{$this->car->id}/")
-        ->and($document->toArray())->not->toHaveKey('path');
+    expect($document->asset_id)->toBe($this->car->id);
 
-    $member = User::factory()->create();
-    $this->household->memberships()->create(['user_id' => $member->id, 'role' => HouseholdRole::Member]);
-
-    $this->actingAs($member)->get(route('assets.documents.show', $document))->assertOk()->assertDownload('receipt.pdf');
-    $this->actingAs(Household::factory()->create()->owner)->get(route('assets.documents.show', $document))->assertNotFound();
-    $this->actingAs($member)->delete(route('assets.documents.destroy', $document))->assertForbidden();
-
-    $this->actingAs($this->owner)->delete(route('assets.documents.destroy', $document));
-    Storage::disk('local')->assertMissing($document->path);
+    $this->actingAs($this->owner)->get(route('assets.show', $this->car))
+        ->assertInertia(fn (Assert $page) => $page->where('documents.0.id', $document->id)->missing('documents.0.path'));
 });
-
-test('only pdfs and photos up to 10 MB are accepted', function (UploadedFile $file) {
-    Storage::fake('local');
-
-    $this->actingAs($this->owner)
-        ->post(route('assets.documents.store', $this->car), ['kind' => 'receipt', 'file' => $file])
-        ->assertSessionHasErrors('file');
-})->with([
-    'script' => [fn () => UploadedFile::fake()->createWithContent('run.php', '<?php echo 1;')],
-    'too large' => [fn () => UploadedFile::fake()->create('big.pdf', 10241, 'application/pdf')],
-]);
 
 test('another household\'s assets are not found', function (string $method, Closure $route, array $data = []) {
     Storage::fake('local');
@@ -193,7 +174,6 @@ test('another household\'s assets are not found', function (string $method, Clos
     ['put', fn () => route('assets.update', test()->car), ['type' => 'vehicle', 'name' => 'x']],
     ['post', fn () => route('assets.archive', test()->car)],
     ['post', fn () => route('assets.mileage.store', test()->car), ['mileage' => 1, 'recorded_on' => '2026-12-01']],
-    ['post', fn () => route('assets.documents.store', test()->car), ['kind' => 'receipt']],
 ]);
 
 test('household members can view assets but only the owner can change them', function () {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Documents\Actions\ScheduleDocumentReminders;
 use App\Domains\Household\Actions\ScheduleRenewalReminders;
 use App\Domains\Reminders\Actions\DispatchDueReminders;
 use Illuminate\Foundation\Inspiring;
@@ -20,4 +21,9 @@ Schedule::call(fn () => app(DispatchDueReminders::class)->handle())
 Schedule::call(fn () => app(ScheduleRenewalReminders::class)->handleAll())
     ->name('renewals:schedule-reminders')
     ->dailyAt('03:00')
+    ->withoutOverlapping();
+
+Schedule::call(fn () => app(ScheduleDocumentReminders::class)->handleAll())
+    ->name('documents:schedule-reminders')
+    ->dailyAt('03:05')
     ->withoutOverlapping();

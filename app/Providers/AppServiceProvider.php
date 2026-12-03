@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domains\Calendar\Models\CalendarEvent;
+use App\Domains\Documents\Models\Document;
 use App\Domains\Household\Models\Asset;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Tasks\Models\Task;
@@ -30,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        Relation::morphMap(['household' => Household::class, 'task' => Task::class, 'event' => CalendarEvent::class, 'asset' => Asset::class]);
+        Relation::morphMap(['household' => Household::class, 'task' => Task::class, 'event' => CalendarEvent::class, 'asset' => Asset::class, 'document' => Document::class]);
     }
 
     /**

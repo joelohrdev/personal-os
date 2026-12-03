@@ -3,6 +3,7 @@
 use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\CalendarEventController;
 use App\Domains\Calendar\Http\Controllers\CalendarTransferController;
+use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
 use App\Domains\Family\Http\Controllers\FamilyRecordController;
 use App\Domains\Goals\Http\Controllers\GoalController;
@@ -91,9 +92,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('assets/{asset}', [AssetController::class, 'update'])->name('assets.update');
     Route::post('assets/{asset}/archive', [AssetController::class, 'archive'])->name('assets.archive');
     Route::post('assets/{asset}/mileage', [AssetController::class, 'storeMileage'])->name('assets.mileage.store');
-    Route::post('assets/{asset}/documents', [AssetController::class, 'storeDocument'])->name('assets.documents.store');
-    Route::get('asset-documents/{document}', [AssetController::class, 'showDocument'])->name('assets.documents.show');
-    Route::delete('asset-documents/{document}', [AssetController::class, 'destroyDocument'])->name('assets.documents.destroy');
+    Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
+    Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
+    Route::put('documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
+    Route::get('documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+    Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
     Route::get('maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
     Route::post('maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');

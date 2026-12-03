@@ -1,22 +1,24 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
 import AssetController from '@/actions/App/Domains/Household/Http/Controllers/AssetController';
-import { SelectField, TextField } from '@/components/form-fields';
-import InputError from '@/components/input-error';
+import { TextField } from '@/components/form-fields';
 import { Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { AssetFields } from '@/features/assets/asset-fields';
-import { formatDate, label, options } from '@/lib/format';
+import { DocumentList } from '@/features/documents/document-list';
+import { UploadDocumentForm } from '@/features/documents/upload-form';
+import { formatDate, label } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { archive, index } from '@/routes/assets';
-import {
-    destroy as destroyDocument,
-    show as showDocument,
-} from '@/routes/assets/documents';
 import {
     index as maintenanceIndex,
     show as showMaintenance,
 } from '@/routes/maintenance';
-import type { Asset, AssetDocument, AssetType } from '@/types';
+import type {
+    Asset,
+    AssetType,
+    DocumentCategory,
+    StoredDocument,
+} from '@/types';
 
 type Props = {
     today: string;
@@ -46,19 +48,14 @@ type Props = {
         mileage: number;
         notes: string | null;
     }[];
-    documents: AssetDocument[];
+    documents: StoredDocument[];
     assetTypes: AssetType[];
-    documentKinds: string[];
+    documentCategories: DocumentCategory[];
     canManage: boolean;
 };
 
 const longDate = (date: string) =>
     formatDate(date, { month: 'short', day: 'numeric', year: 'numeric' });
-
-const size = (bytes: number) =>
-    bytes >= 1048576
-        ? `${(bytes / 1048576).toFixed(1)} MB`
-        : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 function Fact({ name, value }: { name: string; value: string | null }) {
     if (!value) {
@@ -81,7 +78,7 @@ export default function AssetShow({
     mileage,
     documents,
     assetTypes,
-    documentKinds,
+    documentCategories,
     canManage,
 }: Props) {
     const isVehicle = asset.type === 'vehicle';
@@ -318,85 +315,19 @@ export default function AssetShow({
                             No files yet.
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border text-sm">
-                            {documents.map((document) => (
-                                <li
-                                    key={document.id}
-                                    className="flex items-center justify-between gap-3 p-3"
-                                >
-                                    <a
-                                        href={showDocument.url(document.id)}
-                                        className="min-w-0 truncate underline-offset-4 hover:underline"
-                                    >
-                                        {document.original_name}
-                                    </a>
-                                    <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
-                                        {label(document.kind)} ·{' '}
-                                        {size(document.size)}
-                                        {canManage && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() =>
-                                                    router.delete(
-                                                        destroyDocument.url(
-                                                            document.id,
-                                                        ),
-                                                        {
-                                                            preserveScroll: true,
-                                                        },
-                                                    )
-                                                }
-                                            >
-                                                Delete
-                                            </Button>
-                                        )}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
+                        <DocumentList
+                            documents={documents}
+                            today={today}
+                            showLinks={false}
+                        />
                     )}
                     {canManage && (
-                        <Form
-                            {...AssetController.storeDocument.form(asset.id)}
-                            resetOnSuccess
-                            options={{ preserveScroll: true }}
-                            className="flex flex-wrap items-end gap-3"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <SelectField
-                                        label="Kind"
-                                        name="kind"
-                                        defaultValue="receipt"
-                                        options={options(documentKinds)}
-                                        error={errors.kind}
-                                    />
-                                    <div className="grid gap-1.5">
-                                        <input
-                                            type="file"
-                                            name="file"
-                                            required
-                                            aria-label="File"
-                                            accept=".pdf,.jpg,.jpeg,.png,.webp,.heic"
-                                            className="text-sm"
-                                        />
-                                        <InputError message={errors.file} />
-                                    </div>
-                                    <Button
-                                        variant="outline"
-                                        disabled={processing}
-                                    >
-                                        Upload
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
+                        <UploadDocumentForm
+                            categories={documentCategories}
+                            fixedAssetId={asset.id}
+                            defaultCategory="receipt"
+                        />
                     )}
-                    <p className="text-xs text-muted-foreground">
-                        PDF or photo, up to 10 MB. Files are private to your
-                        household.
-                    </p>
                 </Section>
 
                 <Section title="Details">

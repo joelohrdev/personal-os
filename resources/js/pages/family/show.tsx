@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ContactForm } from '@/features/family/contact-form';
+import { DocumentList } from '@/features/documents/document-list';
+import { UploadDocumentForm } from '@/features/documents/upload-form';
 import { ContactList } from '@/features/family/contact-list';
 import { MemberFields } from '@/features/family/member-fields';
 import { formatDate, label } from '@/lib/format';
@@ -23,6 +25,8 @@ import {
 } from '@/routes/family/gifts';
 import { show as showTask } from '@/routes/tasks';
 import type {
+    DocumentCategory,
+    StoredDocument,
     FamilyContact,
     FamilyMember,
     GiftIdea,
@@ -40,6 +44,8 @@ type Props = {
     importantDates: ImportantDate[];
     gifts: GiftIdea[];
     checkIn: { id: number; due_on: string | null } | null;
+    documents: StoredDocument[];
+    documentCategories: DocumentCategory[];
     relationships: string[];
     canManage: boolean;
 };
@@ -73,6 +79,8 @@ export default function FamilyShow({
     importantDates,
     gifts,
     checkIn,
+    documents,
+    documentCategories,
     relationships,
     canManage,
 }: Props) {
@@ -433,6 +441,27 @@ export default function FamilyShow({
                                 </>
                             )}
                         </Form>
+                    )}
+                </Section>
+
+                <Section title="Documents">
+                    {documents.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            No documents for {member.name}.
+                        </p>
+                    ) : (
+                        <DocumentList
+                            documents={documents}
+                            today={today}
+                            showLinks={false}
+                        />
+                    )}
+                    {canManage && (
+                        <UploadDocumentForm
+                            categories={documentCategories}
+                            fixedMemberId={member.id}
+                            defaultCategory="identity"
+                        />
                     )}
                 </Section>
 

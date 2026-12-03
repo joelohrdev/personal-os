@@ -57,7 +57,6 @@ export type Asset = {
     notes?: string | null;
     archived_at: string | null;
     maintenance_items_count?: number;
-    documents_count?: number;
 };
 
 export type Renewal = {
@@ -67,13 +66,4 @@ export type Renewal = {
     label: string;
     date: string;
     days_left: number;
-};
-
-export type AssetDocument = {
-    id: number;
-    kind: string;
-    original_name: string;
-    mime_type: string;
-    size: number;
-    created_at: string;
 };

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { show as showAsset } from '@/routes/assets';
 import { show as showEvent } from '@/routes/calendar/events';
+import { show as showDocument } from '@/routes/documents';
 import { destroy, index, read } from '@/routes/reminders';
 import { show as showTask } from '@/routes/tasks';
 import type { Reminder } from '@/types';
@@ -14,6 +15,8 @@ const href = (reminder: Reminder) => {
             return showTask(reminder.subject_id);
         case 'asset':
             return showAsset(reminder.subject_id);
+        case 'document':
+            return showDocument(reminder.subject_id);
         default:
             return showEvent(reminder.subject_id);
     }

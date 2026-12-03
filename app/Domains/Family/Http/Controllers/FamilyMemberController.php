@@ -3,6 +3,8 @@
 namespace App\Domains\Family\Http\Controllers;
 
 use App\Domains\Calendar\Queries\CalendarAgenda;
+use App\Domains\Documents\Enums\DocumentCategory;
+use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Family\Enums\Relationship;
 use App\Domains\Family\Http\Requests\FamilyMemberRequest;
 use App\Domains\Family\Models\FamilyContact;
@@ -94,6 +96,11 @@ class FamilyMemberController extends Controller
                 ->whereHas('recurrence')
                 ->where('title', __('Check in with :name', ['name' => $member->name]))
                 ->first(['id', 'due_on']),
+            'documents' => DocumentController::visibleQuery($household, $user)
+                ->where('family_member_id', $member->id)
+                ->orderByRaw('expires_on is null')->orderBy('expires_on')->latest('id')
+                ->get(DocumentController::LIST_COLUMNS),
+            'documentCategories' => array_column(DocumentCategory::cases(), 'value'),
             'relationships' => array_column(Relationship::cases(), 'value'),
             'canManage' => $user->can('update', $member),
         ]);

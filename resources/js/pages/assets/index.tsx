@@ -89,8 +89,6 @@ export default function AssetsIndex({
                                                         `${asset.current_mileage.toLocaleString()} mi`,
                                                     asset.maintenance_items_count &&
                                                         `${asset.maintenance_items_count} maintenance`,
-                                                    asset.documents_count &&
-                                                        `${asset.documents_count} files`,
                                                 ]
                                                     .filter(Boolean)
                                                     .join(' · ')}
