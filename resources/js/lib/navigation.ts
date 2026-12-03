@@ -8,10 +8,12 @@ import {
     ListTodo,
     Inbox,
     CalendarDays,
+    NotebookPen,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
 import { index as inbox } from '@/routes/inbox';
 import { index as calendar } from '@/routes/calendar';
+import { index as reviews } from '@/routes/reviews';
 import { index as family } from '@/routes/family';
 import { edit as appearance } from '@/routes/appearance';
 import { dashboard } from '@/routes';
@@ -42,6 +44,10 @@ export const navigationGroups: NavGroup[] = [
     {
         title: 'My life',
         items: [{ title: 'Family', href: family(), icon: Users }],
+    },
+    {
+        title: 'Reflection',
+        items: [{ title: 'Daily review', href: reviews(), icon: NotebookPen }],
     },
     {
         title: 'Resources',

@@ -4,6 +4,8 @@ use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\CalendarEventController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
+use App\Domains\Reviews\Http\Controllers\DailyReviewController;
+use App\Domains\Tasks\Http\Controllers\DailyPriorityController;
 use App\Domains\Tasks\Http\Controllers\TaskController;
 use App\Domains\Tasks\Http\Controllers\TaskStateController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +24,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->except(['index', 'edit'])
         ->names('calendar.events');
     Route::resource('calendars', CalendarController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    Route::put('priorities/{date}', [DailyPriorityController::class, 'update'])->name('priorities.update')->where('date', '\d{4}-\d{2}-\d{2}');
+    Route::post('priorities/{date}/carry-over', [DailyPriorityController::class, 'carryOver'])->name('priorities.carry-over')->where('date', '\d{4}-\d{2}-\d{2}');
+
+    Route::get('reviews', [DailyReviewController::class, 'index'])->name('reviews.index');
+    Route::get('reviews/{date}/{type}', [DailyReviewController::class, 'edit'])->name('reviews.edit')->where('date', '\d{4}-\d{2}-\d{2}');
+    Route::put('reviews/{date}/{type}', [DailyReviewController::class, 'update'])->name('reviews.update')->where('date', '\d{4}-\d{2}-\d{2}');
 
     Route::resource('tasks', TaskController::class)->only(['index', 'store', 'show', 'update']);
     Route::post('tasks/{task}/completion', [TaskStateController::class, 'complete'])->name('tasks.complete');
