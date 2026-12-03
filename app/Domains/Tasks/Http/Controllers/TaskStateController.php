@@ -16,7 +16,7 @@ class TaskStateController extends Controller
     {
         Gate::authorize('update', $task);
 
-        $completeTask->handle($task, $request->user());
+        $completeTask->handle($task, $request->user(), $request->string('occurrence')->toString() ?: null);
 
         return back();
     }

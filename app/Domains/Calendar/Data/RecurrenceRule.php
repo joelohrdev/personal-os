@@ -103,6 +103,43 @@ final readonly class RecurrenceRule
     }
 
     /**
+     * The first occurrence after a date, or null when the series has ended.
+     */
+    public function nextAfter(string $seriesStart, string $date): ?string
+    {
+        $seen = 0;
+
+        foreach ($this->candidates($seriesStart) as $candidate) {
+            if (($this->until !== null && $candidate > $this->until) || ($this->count !== null && ++$seen > $this->count)) {
+                return null;
+            }
+
+            if ($candidate > $date) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The date one interval after another, for series that restart from the last completion.
+     */
+    public function oneIntervalAfter(string $date): string
+    {
+        $from = CarbonImmutable::createFromFormat('!Y-m-d', $date, 'UTC') ?? throw new InvalidArgumentException('Invalid date.');
+
+        $next = match ($this->frequency) {
+            RecurrenceFrequency::Daily => $from->addDays($this->interval),
+            RecurrenceFrequency::Weekly => $from->addWeeks($this->interval),
+            RecurrenceFrequency::Monthly => $from->addMonthsNoOverflow($this->interval),
+            RecurrenceFrequency::Yearly => $from->addYearsNoOverflow($this->interval),
+        };
+
+        return $next->toDateString();
+    }
+
+    /**
      * The last occurrence's start date, or null when the series never ends.
      */
     public function lastOccurrence(string $seriesStart): ?string

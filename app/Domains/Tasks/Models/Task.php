@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -92,6 +93,32 @@ class Task extends Model
     public function completions(): HasMany
     {
         return $this->hasMany(TaskCompletion::class);
+    }
+
+    /**
+     * @return HasOne<TaskRecurrence, $this>
+     */
+    public function recurrence(): HasOne
+    {
+        return $this->hasOne(TaskRecurrence::class);
+    }
+
+    /**
+     * Tasks that must be finished before this one.
+     *
+     * @return BelongsToMany<Task, $this>
+     */
+    public function dependencies(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'task_dependencies', 'task_id', 'depends_on_task_id')->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<Task, $this>
+     */
+    public function dependents(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'task_dependencies', 'depends_on_task_id', 'task_id')->withTimestamps();
     }
 
     /**

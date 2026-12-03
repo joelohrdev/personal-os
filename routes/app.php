@@ -8,6 +8,7 @@ use App\Domains\Reminders\Http\Controllers\ReminderController;
 use App\Domains\Reviews\Http\Controllers\DailyReviewController;
 use App\Domains\Tasks\Http\Controllers\DailyPriorityController;
 use App\Domains\Tasks\Http\Controllers\TaskController;
+use App\Domains\Tasks\Http\Controllers\TaskPlanningController;
 use App\Domains\Tasks\Http\Controllers\TaskStateController;
 use App\Domains\Tasks\Http\Controllers\TimeBlockController;
 use Illuminate\Support\Facades\Route;
@@ -46,5 +47,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('tasks/{task}/completion', [TaskStateController::class, 'complete'])->name('tasks.complete');
     Route::delete('tasks/{task}/completion', [TaskStateController::class, 'reopen'])->name('tasks.reopen');
     Route::post('tasks/{task}/time-block', [TimeBlockController::class, 'store'])->name('tasks.time-block');
+    Route::put('tasks/{task}/recurrence', [TaskPlanningController::class, 'recurrence'])->name('tasks.recurrence');
+    Route::post('tasks/{task}/dependencies', [TaskPlanningController::class, 'addDependency'])->name('tasks.dependencies.store');
+    Route::delete('tasks/{task}/dependencies/{dependency}', [TaskPlanningController::class, 'removeDependency'])->name('tasks.dependencies.destroy');
     Route::post('tasks/{task}/archive', [TaskStateController::class, 'archive'])->name('tasks.archive');
 });

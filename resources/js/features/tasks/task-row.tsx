@@ -31,7 +31,7 @@ export function TaskRow({
                           })
                         : router.post(
                               complete.url(task.id),
-                              {},
+                              { occurrence: task.due_on },
                               { preserveScroll: true },
                           )
                 }

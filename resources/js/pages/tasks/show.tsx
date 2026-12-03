@@ -9,6 +9,8 @@ import {
 import InputError from '@/components/input-error';
 import { Page, Section } from '@/components/page';
 import { ReminderPanel } from '@/features/reminders/reminder-panel';
+import { DependencyPanel } from '@/features/tasks/dependency-panel';
+import { RepeatPanel } from '@/features/tasks/repeat-panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate, label, options } from '@/lib/format';
@@ -24,6 +26,13 @@ type Props = {
     statuses: string[];
     priorities: string[];
     reminders: Reminder[];
+    recurrence: {
+        recurrence_rule: string;
+        mode: 'fixed' | 'after_completion';
+    } | null;
+    dependencies: { id: number; title: string; status: string }[];
+    dependents: { id: number; title: string; status: string }[];
+    dependencyChoices: { id: number; title: string }[];
     canManage: boolean;
 };
 
@@ -36,6 +45,10 @@ export default function TaskShow({
     statuses,
     priorities,
     reminders,
+    recurrence,
+    dependencies,
+    dependents,
+    dependencyChoices,
     canManage,
 }: Props) {
     const done = task.status === 'completed';
@@ -54,7 +67,9 @@ export default function TaskShow({
                                 onClick={() =>
                                     done || task.status === 'cancelled'
                                         ? router.delete(reopen.url(task.id))
-                                        : router.post(complete.url(task.id))
+                                        : router.post(complete.url(task.id), {
+                                              occurrence: task.due_on,
+                                          })
                                 }
                             >
                                 {done || task.status === 'cancelled'
@@ -257,6 +272,20 @@ export default function TaskShow({
                         </ul>
                     </Section>
                 )}
+                <RepeatPanel
+                    task={task}
+                    recurrence={recurrence}
+                    canManage={canManage}
+                />
+
+                <DependencyPanel
+                    task={task}
+                    dependencies={dependencies}
+                    dependents={dependents}
+                    choices={dependencyChoices}
+                    canManage={canManage}
+                />
+
                 {canManage &&
                     calendars.length > 0 &&
                     task.status !== 'completed' && (

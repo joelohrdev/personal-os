@@ -64,6 +64,14 @@ class TaskController extends Controller
         return Inertia::render('tasks/show', [
             'task' => $task->load('tags:id,name', 'parent:id,title', 'subtasks:id,parent_id,title,status'),
             'completions' => $task->completions()->latest('completed_at')->limit(20)->get(),
+            'recurrence' => $task->recurrence()->first()?->only('recurrence_rule', 'mode'),
+            'dependencies' => $task->dependencies()->orderBy('tasks.id')->get(['tasks.id', 'tasks.title', 'tasks.status']),
+            'dependents' => $task->dependents()->orderBy('tasks.id')->get(['tasks.id', 'tasks.title', 'tasks.status']),
+            'dependencyChoices' => Task::query()->forHousehold($household)->open()
+                ->whereKeyNot($task->id)
+                ->orderBy('title')
+                ->limit(200)
+                ->get(['id', 'title']),
             'events' => CalendarEvent::query()->forHousehold($household)
                 ->where(fn (Builder $query) => $query
                     ->where('local_end_date', '>=', $request->user()->localDate())
