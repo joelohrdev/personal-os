@@ -3,6 +3,7 @@
 use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\CalendarEventController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
+use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
 use App\Domains\Reminders\Http\Controllers\ReminderController;
 use App\Domains\Reviews\Http\Controllers\DailyReviewController;
@@ -33,6 +34,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::put('priorities/{date}', [DailyPriorityController::class, 'update'])->name('priorities.update')->where('date', '\d{4}-\d{2}-\d{2}');
     Route::post('priorities/{date}/carry-over', [DailyPriorityController::class, 'carryOver'])->name('priorities.carry-over')->where('date', '\d{4}-\d{2}-\d{2}');
+
+    Route::get('maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
+    Route::post('maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');
+    Route::post('maintenance/assets', [MaintenanceController::class, 'storeAsset'])->name('maintenance.assets.store');
+    Route::get('maintenance/{item}', [MaintenanceController::class, 'show'])->name('maintenance.show');
+    Route::put('maintenance/{item}', [MaintenanceController::class, 'update'])->name('maintenance.update');
+    Route::delete('maintenance/{item}', [MaintenanceController::class, 'destroy'])->name('maintenance.destroy');
+    Route::post('maintenance/{item}/completions', [MaintenanceController::class, 'complete'])->name('maintenance.complete');
 
     Route::get('reminders', [ReminderController::class, 'index'])->name('reminders.index');
     Route::post('reminders', [ReminderController::class, 'store'])->name('reminders.store');

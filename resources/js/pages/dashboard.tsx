@@ -8,6 +8,7 @@ import { formatDate, label } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { show as showEvent } from '@/routes/calendar/events';
 import { index as inbox } from '@/routes/inbox';
+import { show as showMaintenance } from '@/routes/maintenance';
 import { index as reminders } from '@/routes/reminders';
 import { edit as review } from '@/routes/reviews';
 import { index as tasksIndex, show as showTask } from '@/routes/tasks';
@@ -36,6 +37,7 @@ type Props = {
     upcoming: CalendarEntry[];
     reviews: Partial<Record<ReviewType, 'draft' | 'completed'>>;
     reminders: Reminder[];
+    maintenance: { id: number; title: string; due_on: string }[];
     canManageTasks: boolean;
 };
 
@@ -101,10 +103,14 @@ export default function Dashboard(props: Props) {
         upcoming,
         reviews,
         reminders: unread,
+        maintenance,
         canManageTasks,
     } = props;
     const needsAttention =
-        overdueTasks.length > 0 || counts.inbox > 0 || unread.length > 0;
+        overdueTasks.length > 0 ||
+        counts.inbox > 0 ||
+        unread.length > 0 ||
+        maintenance.length > 0;
 
     return (
         <>
@@ -228,6 +234,21 @@ export default function Dashboard(props: Props) {
                                             className="block p-3 hover:bg-accent"
                                         >
                                             Reminder: {reminder.title}
+                                        </Link>
+                                    </li>
+                                ))}
+                                {maintenance.map((item) => (
+                                    <li key={`maintenance-${item.id}`}>
+                                        <Link
+                                            href={showMaintenance(item.id)}
+                                            className="flex justify-between gap-3 p-3 hover:bg-accent"
+                                        >
+                                            <span className="truncate">
+                                                {item.title}
+                                            </span>
+                                            <span className="shrink-0 text-muted-foreground">
+                                                Due {formatDate(item.due_on)}
+                                            </span>
                                         </Link>
                                     </li>
                                 ))}

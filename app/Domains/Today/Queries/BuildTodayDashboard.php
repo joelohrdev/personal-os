@@ -3,6 +3,7 @@
 namespace App\Domains\Today\Queries;
 
 use App\Domains\Calendar\Queries\CalendarAgenda;
+use App\Domains\Household\Models\MaintenanceItem;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
 use App\Domains\Reminders\Models\Reminder;
@@ -62,6 +63,11 @@ class BuildTodayDashboard
             'tasks' => $todayTasks->with('assignee:id,name,color')->limit(10)->get(self::TASK_COLUMNS),
             'overdueTasks' => $overdue->limit(5)->get(self::TASK_COLUMNS),
             'upcoming' => collect($this->agenda->between($household, $now->addDay()->toDateString(), $week, $timezone))->take(6)->values(),
+            'maintenance' => MaintenanceItem::query()->forHousehold($household)
+                ->where('due_on', '<=', $week)
+                ->orderBy('due_on')
+                ->limit(5)
+                ->get(['id', 'title', 'due_on']),
             'reviews' => DailyReview::query()->whereBelongsTo($user)->where('local_date', $today)->pluck('status', 'type'),
             'reminders' => Reminder::query()->for($user)->unread()->latest('scheduled_at')->limit(5)->get()
                 ->map(fn (Reminder $reminder): array => $reminder->present($timezone)),
