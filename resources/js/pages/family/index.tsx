@@ -34,6 +34,7 @@ type Props = {
     })[];
     today: string;
     relationships: string[];
+    accounts: { value: number; label: string }[];
     canManage: boolean;
 };
 
@@ -44,6 +45,7 @@ export default function FamilyIndex({
     chores,
     today,
     relationships,
+    accounts,
     canManage,
 }: Props) {
     return (
@@ -137,6 +139,7 @@ export default function FamilyIndex({
                                 <>
                                     <MemberFields
                                         relationships={relationships}
+                                        accounts={accounts}
                                         errors={errors}
                                     />
                                     <Button

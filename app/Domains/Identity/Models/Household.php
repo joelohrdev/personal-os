@@ -56,6 +56,14 @@ class Household extends Model
     }
 
     /**
+     * @return HasMany<HouseholdInvitation, $this>
+     */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(HouseholdInvitation::class);
+    }
+
+    /**
      * @return HasMany<AuditLog, $this>
      */
     public function auditLogs(): HasMany

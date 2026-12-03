@@ -22,6 +22,7 @@ class PurgeHousehold
      */
     public const array TABLES = [
         'ai_proposals',
+        'household_invitations',
         'reminders',
         'tasks',
         'inbox_items',

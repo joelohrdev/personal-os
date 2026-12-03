@@ -8,10 +8,12 @@ import type { FamilyMember } from '@/types';
 export function MemberFields({
     member,
     relationships,
+    accounts = [],
     errors,
 }: {
     member?: FamilyMember;
     relationships: string[];
+    accounts?: { value: number; label: string }[];
     errors: Record<string, string>;
 }) {
     return (
@@ -33,6 +35,16 @@ export function MemberFields({
                 }))}
                 error={errors.relationship}
             />
+            {accounts.length > 0 && (
+                <SelectField
+                    label="Linked account"
+                    name="user_id"
+                    placeholder="Not linked"
+                    defaultValue={member?.user_id ?? ''}
+                    options={accounts}
+                    error={errors.user_id}
+                />
+            )}
             <TextField
                 label="Birthday"
                 name="birthday"

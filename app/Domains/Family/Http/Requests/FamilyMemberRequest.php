@@ -22,6 +22,12 @@ class FamilyMemberRequest extends HouseholdFormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'user_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('household_memberships', 'user_id')->where('household_id', $this->household()->id),
+                Rule::unique('family_members', 'user_id')->where('household_id', $this->household()->id)->ignore($this->route('member')),
+            ],
         ];
     }
 }

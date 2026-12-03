@@ -13,6 +13,8 @@ use App\Domains\Family\Models\GiftIdea;
 use App\Domains\Family\Models\ImportantDate;
 use App\Domains\Family\Queries\MemberTimeline;
 use App\Domains\Family\Queries\UpcomingDates;
+use App\Domains\Identity\Models\Household;
+use App\Domains\Identity\Models\HouseholdMembership;
 use App\Domains\Tasks\Enums\TaskStatus;
 use App\Domains\Tasks\Models\Task;
 use App\Http\Controllers\Controller;
@@ -56,6 +58,7 @@ class FamilyMemberController extends Controller
                 ->get(['id', 'title', 'status', 'priority', 'due_on', 'scheduled_on', 'assignee_family_member_id']),
             'today' => $today,
             'relationships' => array_column(Relationship::cases(), 'value'),
+            'accounts' => $this->accounts($household),
             'canManage' => $user->can('create', FamilyMember::class),
         ]);
     }
@@ -80,6 +83,7 @@ class FamilyMemberController extends Controller
         $user = $request->user();
 
         return Inertia::render('family/show', [
+            'accounts' => $this->accounts($household),
             'member' => $member,
             'today' => $user->localDate(),
             'timeline' => $timeline->handle($household, $member, $user->localDate(), $user->displayTimezone()),
@@ -126,5 +130,17 @@ class FamilyMemberController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile deleted.')]);
 
         return to_route('family.index');
+    }
+
+    /**
+     * People with an account in the household, so a family profile can be linked to one.
+     *
+     * @return list<array{value: int, label: string}>
+     */
+    private function accounts(Household $household): array
+    {
+        return array_values($household->memberships()->with('user:id,name')->get()
+            ->map(fn (HouseholdMembership $membership): array => ['value' => $membership->user_id, 'label' => $membership->user->name])
+            ->all());
     }
 }

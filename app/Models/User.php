@@ -26,6 +26,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property string|null $timezone
  * @property array<string, mixed>|null $preferences
+ * @property int|null $current_household_id
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -53,9 +54,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Get the household the user works in: the first one they joined.
      */
+    /**
+     * The household this person is using: the one they last switched to while still a member,
+     * otherwise the first they joined.
+     */
     public function currentHousehold(): ?Household
     {
-        return $this->householdMemberships()->with('household')->oldest('id')->first()?->household;
+        $memberships = $this->householdMemberships()->with('household');
+        $chosen = $this->current_household_id === null ? null : (clone $memberships)->where('household_id', $this->current_household_id)->first();
+
+        return ($chosen ?? $memberships->oldest('id')->first())?->household;
     }
 
     public function roleIn(Household $household): ?HouseholdRole

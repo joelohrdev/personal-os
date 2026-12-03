@@ -3,8 +3,11 @@
 namespace App\Domains\Identity\Http\Controllers;
 
 use App\Domains\Identity\Actions\UpdateHousehold;
+use App\Domains\Identity\Enums\HouseholdRole;
 use App\Domains\Identity\Http\Requests\UpdateHouseholdRequest;
 use App\Domains\Identity\Models\Household;
+use App\Domains\Identity\Models\HouseholdInvitation;
+use App\Domains\Identity\Models\HouseholdMembership;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,9 +25,27 @@ class HouseholdController extends Controller
 
         abort_if($household === null, 404);
 
+        $user = $request->user();
+        $canUpdate = $user->can('update', $household);
+
         return Inertia::render('settings/household', [
             'household' => $household->only('id', 'name'),
-            'canUpdate' => $request->user()->can('update', $household),
+            'canUpdate' => $canUpdate,
+            'members' => $household->memberships()->with('user:id,name,email')->oldest('id')->get()
+                ->map(fn (HouseholdMembership $membership): array => [
+                    'id' => $membership->user_id,
+                    'name' => $membership->user->name,
+                    'email' => $membership->user->email,
+                    'role' => $membership->role->value,
+                    'is_you' => $membership->user_id === $user->id,
+                ]),
+            'invitations' => $canUpdate
+                ? $household->invitations()->open()->latest('id')->get()
+                    ->map(fn (HouseholdInvitation $invitation): array => ['id' => $invitation->id, 'email' => $invitation->email, 'role' => $invitation->role->value, 'expires_at' => $invitation->expires_at->toIso8601String()])
+                : [],
+            'roles' => array_map(fn (HouseholdRole $role): array => ['value' => $role->value, 'label' => $role->label()], [HouseholdRole::Adult, HouseholdRole::Member]),
+            'households' => $user->householdMemberships()->with('household:id,name')->get()
+                ->map(fn (HouseholdMembership $membership): array => ['id' => $membership->household_id, 'name' => $membership->household->name, 'current' => $membership->household_id === $household->id]),
         ]);
     }
 

@@ -47,6 +47,7 @@ type Props = {
     documents: StoredDocument[];
     documentCategories: DocumentCategory[];
     relationships: string[];
+    accounts: { value: number; label: string }[];
     canManage: boolean;
 };
 
@@ -82,6 +83,7 @@ export default function FamilyShow({
     documents,
     documentCategories,
     relationships,
+    accounts,
     canManage,
 }: Props) {
     const [filter, setFilter] = useState<(typeof filters)[number]>('all');
@@ -484,6 +486,7 @@ export default function FamilyShow({
                                 <MemberFields
                                     member={member}
                                     relationships={relationships}
+                                    accounts={accounts}
                                     errors={errors}
                                 />
                                 {canManage && (

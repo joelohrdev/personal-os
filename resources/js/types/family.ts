@@ -2,6 +2,7 @@ export type FamilyMember = {
     id: number;
     name: string;
     relationship: string;
+    user_id?: number | null;
     birthday: string | null;
     color: string;
     email: string | null;

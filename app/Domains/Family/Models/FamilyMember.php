@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $phone
  * @property string|null $notes
  */
-#[Fillable(['name', 'relationship', 'birthday', 'color', 'email', 'phone', 'notes'])]
+#[Fillable(['name', 'relationship', 'birthday', 'color', 'email', 'phone', 'notes', 'user_id'])]
 #[UseFactory(FamilyMemberFactory::class)]
 #[UsePolicy(HouseholdRecordPolicy::class)]
 class FamilyMember extends Model

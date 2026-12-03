@@ -9,8 +9,8 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Shared policy for records owned by a household. Members may read, only the
- * owner may write, and outsiders are told the record does not exist.
+ * Shared policy for records owned by a household. Every member may read, the owner and adults
+ * may write, and outsiders are told the record does not exist.
  */
 class HouseholdRecordPolicy
 {
@@ -18,7 +18,7 @@ class HouseholdRecordPolicy
     {
         $household = $user->currentHousehold();
 
-        return $household !== null && $user->roleIn($household) === HouseholdRole::Owner;
+        return $household !== null && $user->roleIn($household)?->canEditRecords() === true;
     }
 
     public function view(User $user, Model $record): Response
@@ -30,9 +30,11 @@ class HouseholdRecordPolicy
 
     public function update(User $user, Model $record): Response
     {
-        return match ($this->role($user, $record)) {
-            HouseholdRole::Owner => Response::allow(),
-            null => Response::denyAsNotFound(),
+        $role = $this->role($user, $record);
+
+        return match (true) {
+            $role === null => Response::denyAsNotFound(),
+            $role->canEditRecords() => Response::allow(),
             default => Response::deny(),
         };
     }
