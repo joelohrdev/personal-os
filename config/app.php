@@ -69,6 +69,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Default User Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Instants are always stored in UTC, so the application timezone above must
+    | not change. This timezone is used to display times and to work out local
+    | calendar dates for users who have not chosen their own.
+    |
+    */
+
+    'default_user_timezone' => env('APP_TIMEZONE', 'America/Chicago'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
