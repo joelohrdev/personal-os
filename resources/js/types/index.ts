@@ -1,3 +1,4 @@
+export type * from './calendar';
 export type * from './family';
 export type * from './inbox';
 export type * from './tasks';

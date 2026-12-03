@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Tasks\Models\Task;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        Relation::morphMap(['household' => Household::class, 'task' => Task::class]);
+        Relation::morphMap(['household' => Household::class, 'task' => Task::class, 'event' => CalendarEvent::class]);
     }
 
     /**

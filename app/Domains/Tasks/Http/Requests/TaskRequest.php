@@ -28,6 +28,7 @@ class TaskRequest extends HouseholdFormRequest
             'scheduled_on' => ['nullable', 'date_format:Y-m-d'],
             'estimated_minutes' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'assignee_family_member_id' => ['nullable', 'integer', $this->inHousehold('family_members')],
+            'event_id' => ['nullable', 'integer', $this->inHousehold('calendar_events')],
             'parent_id' => ['nullable', 'integer', $this->inHousehold('tasks'), $this->validParent(...)],
             'tags' => ['nullable', 'string', 'max:500'],
         ];

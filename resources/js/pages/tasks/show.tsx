@@ -9,13 +9,14 @@ import InputError from '@/components/input-error';
 import { Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { label, options } from '@/lib/format';
+import { formatDate, label, options } from '@/lib/format';
 import { archive, complete, index, reopen, show } from '@/routes/tasks';
 import type { Task } from '@/types';
 
 type Props = {
     task: Task;
     completions: { id: number; completed_at: string }[];
+    events: { id: number; title: string; local_start_date: string }[];
     members: { id: number; name: string }[];
     statuses: string[];
     priorities: string[];
@@ -25,6 +26,7 @@ type Props = {
 export default function TaskShow({
     task,
     completions,
+    events,
     members,
     statuses,
     priorities,
@@ -140,6 +142,18 @@ export default function TaskShow({
                                 min={1}
                                 defaultValue={task.estimated_minutes ?? ''}
                                 error={errors.estimated_minutes}
+                            />
+                            <SelectField
+                                label="Event"
+                                name="event_id"
+                                placeholder="No event"
+                                defaultValue={task.event_id ?? ''}
+                                options={events.map((event) => ({
+                                    value: event.id,
+                                    label: `${event.title} (${formatDate(event.local_start_date.slice(0, 10))})`,
+                                }))}
+                                error={errors.event_id}
+                                wrapperClassName="sm:col-span-2"
                             />
                             <TextField
                                 label="Tags (comma separated)"

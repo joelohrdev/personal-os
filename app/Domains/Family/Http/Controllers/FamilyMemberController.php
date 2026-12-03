@@ -2,10 +2,13 @@
 
 namespace App\Domains\Family\Http\Controllers;
 
+use App\Domains\Calendar\Queries\CalendarAgenda;
 use App\Domains\Family\Enums\Relationship;
 use App\Domains\Family\Http\Requests\FamilyMemberRequest;
 use App\Domains\Family\Models\FamilyMember;
+use App\Domains\Tasks\Models\Task;
 use App\Http\Controllers\Controller;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -38,12 +41,23 @@ class FamilyMemberController extends Controller
         return to_route('family.index');
     }
 
-    public function show(Request $request, FamilyMember $member): Response
+    public function show(Request $request, FamilyMember $member, CalendarAgenda $agenda): Response
     {
         Gate::authorize('view', $member);
 
+        $today = CarbonImmutable::parse($request->user()->localDate());
+
         return Inertia::render('family/show', [
             'member' => $member,
+            'events' => collect($agenda->between($this->household($request), $today->toDateString(), $today->addDays(60)->toDateString(), $request->user()->displayTimezone(), memberId: $member->id))
+                ->where('kind', 'event')
+                ->take(10)
+                ->values(),
+            'tasks' => Task::query()->forHousehold($this->household($request))->open()
+                ->where('assignee_family_member_id', $member->id)
+                ->orderByRaw('due_on is null')->orderBy('due_on')->orderBy('id')
+                ->limit(20)
+                ->get(['id', 'title', 'status', 'due_on']),
             'relationships' => array_column(Relationship::cases(), 'value'),
             'canManage' => $request->user()->can('update', $member),
         ]);

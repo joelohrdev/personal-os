@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tasks\Http\Controllers;
 
+use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Tasks\Actions\CreateTask;
 use App\Domains\Tasks\Actions\SyncTaskTags;
@@ -12,6 +13,7 @@ use App\Domains\Tasks\Http\Requests\TaskRequest;
 use App\Domains\Tasks\Models\Task;
 use App\Domains\Tasks\Queries\TaskList;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +61,13 @@ class TaskController extends Controller
         return Inertia::render('tasks/show', [
             'task' => $task->load('tags:id,name', 'parent:id,title', 'subtasks:id,parent_id,title,status'),
             'completions' => $task->completions()->latest('completed_at')->limit(20)->get(),
+            'events' => CalendarEvent::query()->forHousehold($household)
+                ->where(fn (Builder $query) => $query
+                    ->where('local_end_date', '>=', $request->user()->localDate())
+                    ->orWhere('id', $task->getAttribute('event_id')))
+                ->orderBy('local_start_date')
+                ->limit(100)
+                ->get(['id', 'title', 'local_start_date']),
             'members' => FamilyMember::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
             'statuses' => array_column($task->status === TaskStatus::Completed ? [TaskStatus::Completed] : TaskStatus::selectable(), 'value'),
             'priorities' => array_column(TaskPriority::cases(), 'value'),

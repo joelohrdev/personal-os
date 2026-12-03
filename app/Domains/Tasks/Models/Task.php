@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tasks\Models;
 
+use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Identity\Models\Concerns\BelongsToHousehold;
 use App\Domains\Identity\Policies\HouseholdRecordPolicy;
@@ -37,7 +38,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $archived_at
  * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['assignee_family_member_id', 'parent_id', 'title', 'description', 'status', 'priority', 'due_on', 'scheduled_on', 'estimated_minutes'])]
+#[Fillable(['assignee_family_member_id', 'parent_id', 'event_id', 'title', 'description', 'status', 'priority', 'due_on', 'scheduled_on', 'estimated_minutes'])]
 #[UseFactory(TaskFactory::class)]
 #[UsePolicy(HouseholdRecordPolicy::class)]
 class Task extends Model
@@ -59,6 +60,14 @@ class Task extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(FamilyMember::class, 'assignee_family_member_id');
+    }
+
+    /**
+     * @return BelongsTo<CalendarEvent, $this>
+     */
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(CalendarEvent::class, 'event_id');
     }
 
     /**
