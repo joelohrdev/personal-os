@@ -1,11 +1,17 @@
 import { Form, Head } from '@inertiajs/react';
 import CalendarController from '@/actions/App/Domains/Calendar/Http/Controllers/CalendarController';
 import { DeleteButton } from '@/components/delete-button';
+import InputError from '@/components/input-error';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { CalendarFields } from '@/features/calendar/calendar-fields';
 import { index } from '@/routes/calendar';
-import { destroy, index as calendarSettings } from '@/routes/calendars';
+import {
+    destroy,
+    exportMethod,
+    index as calendarSettings,
+} from '@/routes/calendars';
+import { store as importCalendar } from '@/routes/calendars/import';
 import type { CalendarSummary } from '@/types';
 
 type Props = {
@@ -64,6 +70,47 @@ export default function Calendars({
                                 </fieldset>
                             )}
                         </Form>
+                        <div className="flex flex-wrap items-center gap-3 text-sm">
+                            <a
+                                href={exportMethod.url(calendar.id)}
+                                className="underline"
+                            >
+                                Export .ics
+                            </a>
+                            {canManage && (
+                                <Form
+                                    action={importCalendar(calendar.id)}
+                                    className="flex items-center gap-2"
+                                >
+                                    {({ errors, processing }) => (
+                                        <>
+                                            <label
+                                                htmlFor={`import-${calendar.id}`}
+                                                className="text-muted-foreground"
+                                            >
+                                                Import .ics
+                                            </label>
+                                            <input
+                                                id={`import-${calendar.id}`}
+                                                type="file"
+                                                name="file"
+                                                accept=".ics,text/calendar"
+                                                required
+                                                className="max-w-56 text-xs"
+                                            />
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={processing}
+                                            >
+                                                Review
+                                            </Button>
+                                            <InputError message={errors.file} />
+                                        </>
+                                    )}
+                                </Form>
+                            )}
+                        </div>
                         {calendar.events_count ? (
                             <p className="text-xs text-muted-foreground">
                                 Events: {calendar.events_count}. Move or delete

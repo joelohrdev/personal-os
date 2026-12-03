@@ -36,13 +36,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $location
  * @property string|null $notes
  * @property string|null $recurrence_rule
+ * @property string|null $ical_uid
  * @property EventCategory $category
  * @property Carbon|null $recurrence_until
  * @property-read Collection<int, EventException> $exceptions
  * @property-read Calendar $calendar
  * @property-read Collection<int, FamilyMember> $familyMembers
  */
-#[Fillable(['calendar_id', 'title', 'all_day', 'starts_at', 'ends_at', 'local_start_date', 'local_end_date', 'timezone', 'location', 'notes', 'recurrence_rule', 'recurrence_until', 'category'])]
+#[Fillable(['calendar_id', 'title', 'all_day', 'starts_at', 'ends_at', 'local_start_date', 'local_end_date', 'timezone', 'location', 'notes', 'recurrence_rule', 'recurrence_until', 'category', 'ical_uid'])]
 #[UseFactory(CalendarEventFactory::class)]
 #[UsePolicy(HouseholdRecordPolicy::class)]
 class CalendarEvent extends Model

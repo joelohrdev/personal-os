@@ -2,6 +2,7 @@
 
 use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\CalendarEventController;
+use App\Domains\Calendar\Http\Controllers\CalendarTransferController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
 use App\Domains\Family\Http\Controllers\FamilyRecordController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
@@ -41,6 +42,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('calendar/events/{event}/occurrences/{occurrence}', [CalendarEventController::class, 'cancelOccurrence'])
         ->name('calendar.events.occurrences.destroy')
         ->where('occurrence', '\d{4}-\d{2}-\d{2}');
+    Route::get('calendars/{calendar}/export.ics', [CalendarTransferController::class, 'export'])->name('calendars.export');
+    Route::post('calendars/{calendar}/import', [CalendarTransferController::class, 'store'])->name('calendars.import.store');
+    Route::get('calendars/{calendar}/import/{token}', [CalendarTransferController::class, 'show'])->name('calendars.import.show');
+    Route::post('calendars/{calendar}/import/{token}', [CalendarTransferController::class, 'confirm'])->name('calendars.import.confirm');
     Route::resource('calendars', CalendarController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::put('priorities/{date}', [DailyPriorityController::class, 'update'])->name('priorities.update')->where('date', '\d{4}-\d{2}-\d{2}');
