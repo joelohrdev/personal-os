@@ -2,25 +2,22 @@
 
 namespace Database\Seeders;
 
-use App\Domains\Identity\Models\Household;
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Seed the application's database. Outside production this loads the demo household
+     * (see DemoSeeder for the sign-in details); production is set up with app:create-owner.
      */
     public function run(): void
     {
-        $owner = User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (app()->isProduction()) {
+            $this->command?->warn('Nothing to seed in production. Use php artisan app:create-owner.');
 
-        Household::factory()->for($owner, 'owner')->create();
+            return;
+        }
+
+        $this->call(DemoSeeder::class);
     }
 }
