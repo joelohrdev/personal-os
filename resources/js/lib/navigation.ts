@@ -9,12 +9,13 @@ import {
     Inbox,
     CalendarDays,
     NotebookPen,
+    CalendarCheck,
     Wrench,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
 import { index as inbox } from '@/routes/inbox';
 import { index as calendar } from '@/routes/calendar';
-import { index as reviews } from '@/routes/reviews';
+import { index as reviews, weekly } from '@/routes/reviews';
 import { index as maintenance } from '@/routes/maintenance';
 import { index as family } from '@/routes/family';
 import { edit as appearance } from '@/routes/appearance';
@@ -52,7 +53,10 @@ export const navigationGroups: NavGroup[] = [
     },
     {
         title: 'Reflection',
-        items: [{ title: 'Daily review', href: reviews(), icon: NotebookPen }],
+        items: [
+            { title: 'Daily review', href: reviews(), icon: NotebookPen },
+            { title: 'Weekly review', href: weekly(), icon: CalendarCheck },
+        ],
     },
     {
         title: 'Resources',

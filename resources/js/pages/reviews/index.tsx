@@ -3,7 +3,7 @@ import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate, label } from '@/lib/format';
-import { edit, index } from '@/routes/reviews';
+import { edit, index, weekly } from '@/routes/reviews';
 import type { DailyReview, Paginated, ReviewType } from '@/types';
 
 type Props = {
@@ -43,6 +43,15 @@ export default function ReviewsIndex({
                             </span>
                         </Link>
                     ))}
+                    <Link
+                        href={weekly()}
+                        className="rounded-lg border p-4 hover:bg-accent sm:col-span-2"
+                    >
+                        <span className="block font-medium">Weekly review</span>
+                        <span className="text-sm text-muted-foreground">
+                            Clear the inbox, look back, plan next week.
+                        </span>
+                    </Link>
                 </div>
 
                 <Section title="History">

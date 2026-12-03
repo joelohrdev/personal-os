@@ -8,6 +8,7 @@ use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
 use App\Domains\Reminders\Http\Controllers\ReminderController;
 use App\Domains\Reviews\Http\Controllers\DailyReviewController;
+use App\Domains\Reviews\Http\Controllers\WeeklyReviewController;
 use App\Domains\Tasks\Http\Controllers\DailyPriorityController;
 use App\Domains\Tasks\Http\Controllers\TaskController;
 use App\Domains\Tasks\Http\Controllers\TaskPlanningController;
@@ -59,6 +60,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('reminders/{reminder}', [ReminderController::class, 'destroy'])->name('reminders.destroy');
 
     Route::get('reviews', [DailyReviewController::class, 'index'])->name('reviews.index');
+    Route::get('reviews/weekly', [WeeklyReviewController::class, 'current'])->name('reviews.weekly');
+    Route::get('reviews/weekly/{week}', [WeeklyReviewController::class, 'edit'])->name('reviews.weekly.edit')->where('week', '\d{4}-\d{2}-\d{2}');
+    Route::put('reviews/weekly/{week}', [WeeklyReviewController::class, 'update'])->name('reviews.weekly.update')->where('week', '\d{4}-\d{2}-\d{2}');
     Route::get('reviews/{date}/{type}', [DailyReviewController::class, 'edit'])->name('reviews.edit')->where('date', '\d{4}-\d{2}-\d{2}');
     Route::put('reviews/{date}/{type}', [DailyReviewController::class, 'update'])->name('reviews.update')->where('date', '\d{4}-\d{2}-\d{2}');
 

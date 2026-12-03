@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Domains\Reviews\Queries;
+
+use App\Domains\Calendar\Queries\CalendarAgenda;
+use App\Domains\Family\Queries\UpcomingDates;
+use App\Domains\Household\Models\MaintenanceItem;
+use App\Domains\Identity\Models\Household;
+use App\Domains\Inbox\Models\InboxItem;
+use App\Domains\Reviews\Enums\ReviewStatus;
+use App\Domains\Reviews\Enums\ReviewType;
+use App\Domains\Reviews\Models\DailyReview;
+use App\Domains\Tasks\Enums\TaskStatus;
+use App\Domains\Tasks\Models\DailyPriority;
+use App\Domains\Tasks\Models\Task;
+use App\Domains\Tasks\Models\TaskCompletion;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * A factual look back at one week and ahead at the next, built only from stored records.
+ *
+ * Counts are zero when nothing happened. Values that need data to mean anything,
+ * such as average mood, are null when there is no data, and `tracked_days` says how
+ * many days of the week the account existed at all.
+ */
+class BuildWeeklyReviewSummary
+{
+    private const array TASK_COLUMNS = ['id', 'title', 'status', 'priority', 'due_on', 'scheduled_on', 'assignee_family_member_id'];
+
+    public function __construct(private CalendarAgenda $agenda, private UpcomingDates $upcomingDates) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function handle(Household $household, User $user, string $weekStart): array
+    {
+        $timezone = $user->displayTimezone();
+        $today = $user->localDate();
+        $from = CarbonImmutable::parse($weekStart);
+        $to = $from->addDays(6);
+        $nextFrom = $from->addWeek();
+        $nextTo = $to->addWeek();
+        $startsAt = CarbonImmutable::parse($from->toDateString(), $timezone)->utc();
+        $endsAt = CarbonImmutable::parse($nextFrom->toDateString(), $timezone)->utc();
+        $joined = CarbonImmutable::parse($user->created_at?->setTimezone($timezone)->toDateString() ?? $from->toDateString());
+
+        $completions = TaskCompletion::query()
+            ->whereHas('task', fn (Builder $query) => $query->where('household_id', $household->id))
+            ->whereBetween('completed_at', [$startsAt, $endsAt->subSecond()])
+            ->with('task:id,title')
+            ->orderBy('completed_at')
+            ->get();
+
+        $priorities = DailyPriority::query()->whereBelongsTo($user)
+            ->whereBetween('local_date', [$from->toDateString(), $to->toDateString()])
+            ->with('task:id,status')
+            ->get(['id', 'local_date', 'task_id']);
+
+        $reviews = DailyReview::query()->whereBelongsTo($user)
+            ->whereBetween('local_date', [$from->toDateString(), $to->toDateString()])
+            ->where('status', ReviewStatus::Completed)
+            ->get(['id', 'type', 'mood', 'energy']);
+
+        $open = fn () => Task::query()->forHousehold($household)->open();
+
+        return [
+            'period' => [
+                'from' => $from->toDateString(),
+                'to' => $to->toDateString(),
+                'next_from' => $nextFrom->toDateString(),
+                'next_to' => $nextTo->toDateString(),
+                'tracked_days' => max(0, min(7, (int) $joined->diffInDays($to, false) + 1)),
+            ],
+            'tasks' => [
+                'completed' => $completions->count(),
+                'completed_list' => $completions->take(20)->map(fn (TaskCompletion $completion): array => [
+                    'id' => $completion->task_id,
+                    'title' => $completion->task->title,
+                    'date' => $completion->completed_at->toImmutable()->setTimezone($timezone)->toDateString(),
+                ])->values()->all(),
+                'added' => Task::query()->forHousehold($household)->whereBetween('created_at', [$startsAt, $endsAt->subSecond()])->count(),
+                'overdue' => $open()->where('due_on', '<', $today)->orderBy('due_on')->limit(20)->get(self::TASK_COLUMNS)->all(),
+                'waiting' => $open()->where('status', TaskStatus::Waiting)->orderBy('updated_at')->limit(20)->get(self::TASK_COLUMNS)->all(),
+                'next_week' => $open()->where(fn (Builder $query) => $query
+                    ->whereBetween('due_on', [$nextFrom->toDateString(), $nextTo->toDateString()])
+                    ->orWhereBetween('scheduled_on', [$nextFrom->toDateString(), $nextTo->toDateString()]))
+                    ->with('assignee:id,name,color')
+                    ->orderByRaw('coalesce(scheduled_on, due_on)')
+                    ->limit(30)
+                    ->get(self::TASK_COLUMNS)
+                    ->all(),
+            ],
+            'inbox' => [
+                'captured' => InboxItem::query()->forHousehold($household)->whereBetween('created_at', [$startsAt, $endsAt->subSecond()])->count(),
+                'unprocessed' => InboxItem::query()->forHousehold($household)->whereNull('processed_at')->count(),
+            ],
+            'calendar' => [
+                'past' => collect($this->agenda->between($household, $from->toDateString(), $to->toDateString(), $timezone))->where('kind', 'event')->values()->all(),
+                'upcoming' => $this->agenda->between($household, $nextFrom->toDateString(), $nextTo->toDateString(), $timezone),
+            ],
+            'priorities' => [
+                'set' => $priorities->count(),
+                'completed' => $priorities->filter(fn (DailyPriority $priority): bool => $priority->task->status === TaskStatus::Completed
+                    || $completions->contains('task_id', $priority->task_id))->count(),
+                'days' => $priorities->pluck('local_date')->map->toDateString()->unique()->count(),
+            ],
+            'reviews' => [
+                'morning' => $reviews->where('type', ReviewType::Morning)->count(),
+                'evening' => $reviews->where('type', ReviewType::Evening)->count(),
+                'mood' => $this->average($reviews->pluck('mood')->all()),
+                'energy' => $this->average($reviews->pluck('energy')->all()),
+            ],
+            'family' => [
+                'dates' => $this->upcomingDates->handle($household, $nextFrom->toDateString(), 13),
+            ],
+            'maintenance' => MaintenanceItem::query()->forHousehold($household)
+                ->where('due_on', '<=', $nextTo->toDateString())
+                ->orderBy('due_on')
+                ->limit(10)
+                ->get(['id', 'title', 'due_on'])
+                ->all(),
+            'projects' => null,
+        ];
+    }
+
+    /**
+     * @param  array<int, int|null>  $values
+     */
+    private function average(array $values): ?float
+    {
+        $rated = array_filter($values, fn (?int $value): bool => $value !== null);
+
+        return $rated === [] ? null : round(array_sum($rated) / count($rated), 1);
+    }
+}
