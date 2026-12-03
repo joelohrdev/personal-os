@@ -1,0 +1,36 @@
+import { Palette, Settings, ShieldCheck, Sun, House } from 'lucide-react';
+import { edit as appearance } from '@/routes/appearance';
+import { dashboard } from '@/routes';
+import { edit as household } from '@/routes/household';
+import { edit as profile } from '@/routes/profile';
+import { edit as security } from '@/routes/security';
+import type { NavGroup, NavItem } from '@/types';
+
+/**
+ * The single source of navigation for the sidebar, mobile bar and command
+ * palette. Only add a module once it works.
+ */
+export const navigationGroups: NavGroup[] = [
+    {
+        title: 'Workspace',
+        items: [{ title: 'Today', href: dashboard(), icon: Sun, mobile: true }],
+    },
+    {
+        title: 'Resources',
+        items: [
+            {
+                title: 'Settings',
+                href: profile(),
+                icon: Settings,
+                mobile: true,
+            },
+        ],
+    },
+];
+
+/** Destinations reachable from the command palette but not listed in the sidebar. */
+export const extraCommands: NavItem[] = [
+    { title: 'Household settings', href: household(), icon: House },
+    { title: 'Security settings', href: security(), icon: ShieldCheck },
+    { title: 'Appearance settings', href: appearance(), icon: Palette },
+];
