@@ -12,10 +12,20 @@ export default function AppSidebarLayout({
 }: AppLayoutProps) {
     return (
         <AppShell variant="sidebar">
+            <a
+                href="#main-content"
+                className="sr-only z-50 rounded-md bg-background px-3 py-2 text-sm shadow focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+            >
+                Skip to content
+            </a>
             <AppSidebar />
             <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                <div className="flex flex-1 flex-col pb-20 md:pb-0">
+                <div
+                    id="main-content"
+                    tabIndex={-1}
+                    className="flex flex-1 flex-col pb-20 outline-none md:pb-0"
+                >
                     {children}
                 </div>
             </AppContent>
