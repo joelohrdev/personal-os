@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Domains\Tasks\Models;
+
+use App\Domains\Family\Models\FamilyMember;
+use App\Domains\Identity\Models\Concerns\BelongsToHousehold;
+use App\Domains\Identity\Policies\HouseholdRecordPolicy;
+use App\Domains\Tasks\Enums\TaskPriority;
+use App\Domains\Tasks\Enums\TaskStatus;
+use Database\Factories\TaskFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id
+ * @property int $creator_id
+ * @property int|null $assignee_family_member_id
+ * @property int|null $parent_id
+ * @property string $title
+ * @property string|null $description
+ * @property TaskStatus $status
+ * @property TaskPriority $priority
+ * @property Carbon|null $due_on
+ * @property Carbon|null $scheduled_on
+ * @property int|null $estimated_minutes
+ * @property Carbon|null $completed_at
+ * @property Carbon|null $archived_at
+ * @property-read Collection<int, Tag> $tags
+ */
+#[Fillable(['assignee_family_member_id', 'parent_id', 'title', 'description', 'status', 'priority', 'due_on', 'scheduled_on', 'estimated_minutes'])]
+#[UseFactory(TaskFactory::class)]
+#[UsePolicy(HouseholdRecordPolicy::class)]
+class Task extends Model
+{
+    /** @use HasFactory<TaskFactory> */
+    use BelongsToHousehold, HasFactory;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'inbox',
+        'priority' => 'normal',
+    ];
+
+    /**
+     * @return BelongsTo<FamilyMember, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(FamilyMember::class, 'assignee_family_member_id');
+    }
+
+    /**
+     * @return BelongsTo<Task, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /**
+     * @return HasMany<Task, $this>
+     */
+    public function subtasks(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
+     * @return HasMany<TaskCompletion, $this>
+     */
+    public function completions(): HasMany
+    {
+        return $this->hasMany(TaskCompletion::class);
+    }
+
+    /**
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->whereIn('status', TaskStatus::open())->whereNull('archived_at');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => TaskStatus::class,
+            'priority' => TaskPriority::class,
+            'due_on' => 'date:Y-m-d',
+            'scheduled_on' => 'date:Y-m-d',
+            'estimated_minutes' => 'integer',
+            'completed_at' => 'datetime',
+            'archived_at' => 'datetime',
+        ];
+    }
+}

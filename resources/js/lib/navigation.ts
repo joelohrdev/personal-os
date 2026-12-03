@@ -5,7 +5,9 @@ import {
     Sun,
     House,
     Users,
+    ListTodo,
 } from 'lucide-react';
+import { index as tasks } from '@/routes/tasks';
 import { index as family } from '@/routes/family';
 import { edit as appearance } from '@/routes/appearance';
 import { dashboard } from '@/routes';
@@ -21,7 +23,10 @@ import type { NavGroup, NavItem } from '@/types';
 export const navigationGroups: NavGroup[] = [
     {
         title: 'Workspace',
-        items: [{ title: 'Today', href: dashboard(), icon: Sun, mobile: true }],
+        items: [
+            { title: 'Today', href: dashboard(), icon: Sun, mobile: true },
+            { title: 'Tasks', href: tasks(), icon: ListTodo, mobile: true },
+        ],
     },
     {
         title: 'My life',
