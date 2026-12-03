@@ -1,4 +1,6 @@
 import { Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import { openQuickCapture } from '@/features/inbox/quick-capture';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { navigationGroups } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -31,6 +33,14 @@ export function MobileNav() {
                     {item.title}
                 </Link>
             ))}
+            <button
+                type="button"
+                onClick={openQuickCapture}
+                className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground"
+            >
+                <Plus className="size-5" />
+                Capture
+            </button>
         </nav>
     );
 }
