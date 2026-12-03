@@ -1,5 +1,6 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
 import TaskController from '@/actions/App/Domains/Tasks/Http/Controllers/TaskController';
+import TimeBlockController from '@/actions/App/Domains/Tasks/Http/Controllers/TimeBlockController';
 import {
     SelectField,
     TextareaField,
@@ -18,6 +19,7 @@ type Props = {
     task: Task;
     completions: { id: number; completed_at: string }[];
     events: { id: number; title: string; local_start_date: string }[];
+    calendars: { id: number; name: string }[];
     members: { id: number; name: string }[];
     statuses: string[];
     priorities: string[];
@@ -29,6 +31,7 @@ export default function TaskShow({
     task,
     completions,
     events,
+    calendars,
     members,
     statuses,
     priorities,
@@ -254,6 +257,72 @@ export default function TaskShow({
                         </ul>
                     </Section>
                 )}
+                {canManage &&
+                    calendars.length > 0 &&
+                    task.status !== 'completed' && (
+                        <Section title="Block time">
+                            <Form
+                                {...TimeBlockController.store.form(task.id)}
+                                options={{ preserveScroll: true }}
+                                className="grid gap-3 sm:grid-cols-4"
+                            >
+                                {({ errors, processing }) => (
+                                    <>
+                                        <SelectField
+                                            label="Calendar"
+                                            id="block-calendar"
+                                            name="calendar_id"
+                                            options={calendars.map(
+                                                (calendar) => ({
+                                                    value: calendar.id,
+                                                    label: calendar.name,
+                                                }),
+                                            )}
+                                            error={errors.calendar_id}
+                                        />
+                                        <TextField
+                                            label="Date"
+                                            id="block-date"
+                                            name="date"
+                                            type="date"
+                                            required
+                                            defaultValue={
+                                                task.scheduled_on ?? ''
+                                            }
+                                            error={errors.date}
+                                        />
+                                        <TextField
+                                            label="From"
+                                            id="block-start"
+                                            name="start_time"
+                                            type="time"
+                                            required
+                                            defaultValue="09:00"
+                                            error={errors.start_time}
+                                        />
+                                        <TextField
+                                            label="To"
+                                            id="block-end"
+                                            name="end_time"
+                                            type="time"
+                                            required
+                                            defaultValue="10:00"
+                                            error={errors.end_time}
+                                        />
+                                        <div className="sm:col-span-4">
+                                            <Button
+                                                variant="secondary"
+                                                disabled={processing}
+                                            >
+                                                Add to calendar
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </Form>
+                        </Section>
+                    )}
+
                 <ReminderPanel
                     subjectType="task"
                     subjectId={task.id}

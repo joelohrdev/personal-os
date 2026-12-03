@@ -2,12 +2,15 @@ export type CalendarEntry = {
     key: string;
     kind: 'event' | 'task';
     id: number;
+    occurrence: string | null;
     title: string;
     all_day: boolean;
     start_date: string;
     end_date: string;
     start_time: string | null;
     end_time: string | null;
+    starts_at: string | null;
+    ends_at: string | null;
     color: string | null;
     calendar: string | null;
     location: string | null;
@@ -35,4 +38,9 @@ export type CalendarEventForm = {
     start_time: string | null;
     end_time: string | null;
     family_member_ids: number[];
+    repeat: string | null;
+    repeat_interval: number | null;
+    repeat_weekdays: number[];
+    repeat_until: string | null;
+    repeat_count: number | null;
 };

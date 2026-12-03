@@ -2,6 +2,7 @@
 
 namespace App\Domains\Tasks\Http\Controllers;
 
+use App\Domains\Calendar\Models\Calendar;
 use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Reminders\Enums\ReminderStatus;
@@ -70,6 +71,7 @@ class TaskController extends Controller
                 ->orderBy('local_start_date')
                 ->limit(100)
                 ->get(['id', 'title', 'local_start_date']),
+            'calendars' => Calendar::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
             'members' => FamilyMember::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
             'statuses' => array_column($task->status === TaskStatus::Completed ? [TaskStatus::Completed] : TaskStatus::selectable(), 'value'),
             'priorities' => array_column(TaskPriority::cases(), 'value'),

@@ -40,7 +40,11 @@ export const timeLabel = (entry: CalendarEntry, day: string): string => {
 };
 
 export const entryHref = (entry: CalendarEntry) =>
-    entry.kind === 'task' ? showTask(entry.id) : showEvent(entry.id);
+    entry.kind === 'task'
+        ? showTask(entry.id)
+        : showEvent(entry.id, {
+              query: entry.occurrence ? { occurrence: entry.occurrence } : {},
+          });
 
 export function EntryMarker({ entry }: { entry: CalendarEntry }) {
     return entry.kind === 'task' ? (

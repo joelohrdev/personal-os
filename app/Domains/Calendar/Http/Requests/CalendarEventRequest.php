@@ -3,8 +3,11 @@
 namespace App\Domains\Calendar\Http\Requests;
 
 use App\Domains\Calendar\Data\EventDetails;
+use App\Domains\Calendar\Data\RecurrenceRule;
+use App\Domains\Calendar\Enums\RecurrenceFrequency;
 use App\Domains\Identity\Http\Requests\HouseholdFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class CalendarEventRequest extends HouseholdFormRequest
@@ -27,6 +30,14 @@ class CalendarEventRequest extends HouseholdFormRequest
             'notes' => ['nullable', 'string', 'max:5000'],
             'family_member_ids' => ['nullable', 'array', 'max:50'],
             'family_member_ids.*' => ['integer', 'distinct', $this->inHousehold('family_members')],
+            'repeat' => ['nullable', Rule::enum(RecurrenceFrequency::class)],
+            'repeat_interval' => ['exclude_without:repeat', 'nullable', 'integer', 'between:1,99'],
+            'repeat_weekdays' => ['exclude_unless:repeat,WEEKLY', 'nullable', 'array'],
+            'repeat_weekdays.*' => ['integer', 'between:1,7'],
+            'repeat_until' => ['exclude_without:repeat', 'nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'repeat_count' => ['exclude_without:repeat', 'nullable', 'integer', 'between:1,999'],
+            'scope' => ['nullable', 'in:this,all'],
+            'occurrence' => ['required_if:scope,this', 'nullable', 'date_format:Y-m-d'],
         ];
     }
 
@@ -44,6 +55,10 @@ class CalendarEventRequest extends HouseholdFormRequest
 
             if ($details->endsAt()?->lessThan($details->startsAt())) {
                 $validator->errors()->add('end_time', __('The event cannot end before it starts.'));
+            }
+
+            if ($this->editsOneOccurrence() && $details->startDate !== $this->input('occurrence')) {
+                $validator->errors()->add('start_date', __('To move this occurrence to another day, cancel it and add a separate event.'));
             }
         }];
     }
@@ -64,6 +79,18 @@ class CalendarEventRequest extends HouseholdFormRequest
             location: $this->input('location'),
             notes: $this->input('notes'),
             familyMemberIds: array_values(array_map(intval(...), $this->array('family_member_ids'))),
+            recurrence: $this->filled('repeat') ? new RecurrenceRule(
+                frequency: RecurrenceFrequency::from($this->string('repeat')->toString()),
+                interval: max(1, $this->integer('repeat_interval', 1)),
+                weekdays: array_values(array_unique(array_map(intval(...), $this->array('repeat_weekdays')))),
+                until: $this->filled('repeat_until') ? $this->string('repeat_until')->toString() : null,
+                count: $this->filled('repeat_count') ? $this->integer('repeat_count') : null,
+            ) : null,
         );
+    }
+
+    public function editsOneOccurrence(): bool
+    {
+        return $this->input('scope') === 'this';
     }
 }

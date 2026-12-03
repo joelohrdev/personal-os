@@ -11,10 +11,12 @@ export function ReminderPanel({
     subjectType,
     subjectId,
     reminders,
+    presets = [],
 }: {
     subjectType: Reminder['subject_type'];
     subjectId: number;
     reminders: Reminder[];
+    presets?: { label: string; value: string }[];
 }) {
     return (
         <Section title="Reminders">
@@ -85,6 +87,32 @@ export function ReminderPanel({
                                 Remind me
                             </Button>
                         </div>
+                        {presets.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                                {presets.map((preset) => (
+                                    <Button
+                                        key={preset.value}
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={processing}
+                                        onClick={() =>
+                                            router.post(
+                                                ReminderController.store.url(),
+                                                {
+                                                    subject_type: subjectType,
+                                                    subject_id: subjectId,
+                                                    remind_at: preset.value,
+                                                },
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        {preset.label}
+                                    </Button>
+                                ))}
+                            </div>
+                        )}
                         <InputError
                             message={errors.remind_at ?? errors.subject_id}
                         />

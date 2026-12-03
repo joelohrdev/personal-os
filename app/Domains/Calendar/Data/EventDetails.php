@@ -24,6 +24,7 @@ class EventDetails
         public ?string $location = null,
         public ?string $notes = null,
         public array $familyMemberIds = [],
+        public ?RecurrenceRule $recurrence = null,
     ) {}
 
     public function startsAt(): ?CarbonImmutable

@@ -28,6 +28,8 @@ class SaveCalendarEvent
                 'timezone' => $details->timezone,
                 'location' => $details->location,
                 'notes' => $details->notes,
+                'recurrence_rule' => $details->recurrence?->toString(),
+                'recurrence_until' => $details->recurrence?->lastOccurrence($details->startDate),
             ])->save();
 
             $event->familyMembers()->sync($details->familyMemberIds);

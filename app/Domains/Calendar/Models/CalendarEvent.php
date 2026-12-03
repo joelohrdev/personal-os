@@ -2,6 +2,7 @@
 
 namespace App\Domains\Calendar\Models;
 
+use App\Domains\Calendar\Data\RecurrenceRule;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Identity\Models\Concerns\BelongsToHousehold;
 use App\Domains\Identity\Policies\HouseholdRecordPolicy;
@@ -33,10 +34,13 @@ use Illuminate\Support\Carbon;
  * @property string $timezone
  * @property string|null $location
  * @property string|null $notes
+ * @property string|null $recurrence_rule
+ * @property Carbon|null $recurrence_until
+ * @property-read Collection<int, EventException> $exceptions
  * @property-read Calendar $calendar
  * @property-read Collection<int, FamilyMember> $familyMembers
  */
-#[Fillable(['calendar_id', 'title', 'all_day', 'starts_at', 'ends_at', 'local_start_date', 'local_end_date', 'timezone', 'location', 'notes'])]
+#[Fillable(['calendar_id', 'title', 'all_day', 'starts_at', 'ends_at', 'local_start_date', 'local_end_date', 'timezone', 'location', 'notes', 'recurrence_rule', 'recurrence_until'])]
 #[UseFactory(CalendarEventFactory::class)]
 #[UsePolicy(HouseholdRecordPolicy::class)]
 class CalendarEvent extends Model
@@ -71,6 +75,40 @@ class CalendarEvent extends Model
     }
 
     /**
+     * @return HasMany<EventException, $this>
+     */
+    public function exceptions(): HasMany
+    {
+        return $this->hasMany(EventException::class, 'event_id');
+    }
+
+    public function recurrence(): ?RecurrenceRule
+    {
+        return $this->recurrence_rule === null ? null : RecurrenceRule::parse($this->recurrence_rule);
+    }
+
+    /**
+     * Whole days between the first and last local day of one occurrence.
+     */
+    public function spanDays(): int
+    {
+        return (int) $this->local_start_date->diffInDays($this->local_end_date);
+    }
+
+    /**
+     * Wall-clock start and end in the event's own time zone.
+     *
+     * @return array{string|null, string|null}
+     */
+    public function localTimes(): array
+    {
+        return [
+            $this->starts_at?->toImmutable()->setTimezone($this->timezone)->format('H:i'),
+            $this->ends_at?->toImmutable()->setTimezone($this->timezone)->format('H:i'),
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -81,6 +119,7 @@ class CalendarEvent extends Model
             'ends_at' => 'datetime',
             'local_start_date' => 'date:Y-m-d',
             'local_end_date' => 'date:Y-m-d',
+            'recurrence_until' => 'date:Y-m-d',
         ];
     }
 }

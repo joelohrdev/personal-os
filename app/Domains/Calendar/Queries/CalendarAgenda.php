@@ -3,18 +3,23 @@
 namespace App\Domains\Calendar\Queries;
 
 use App\Domains\Calendar\Models\CalendarEvent;
+use App\Domains\Calendar\Models\EventException;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Tasks\Models\Task;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Events and task deadlines for a range of the viewer's local days.
+ * Events (with recurring occurrences expanded) and task deadlines for a range of the
+ * viewer's local days.
  *
- * @phpstan-type Entry array{key: string, kind: 'event'|'task', id: int, title: string, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
+ * @phpstan-type Entry array{key: string, kind: 'event'|'task', id: int, occurrence: string|null, title: string, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
  */
 class CalendarAgenda
 {
+    /** Longest event span, in days, considered when expanding a series into a range. */
+    private const int MAX_SPAN_DAYS = 31;
+
     /**
      * @return list<Entry>
      */
@@ -31,12 +36,68 @@ class CalendarAgenda
     }
 
     /**
+     * Timed entries that overlap an interval. Overlaps are warnings, never prevented.
+     *
+     * @return list<Entry>
+     */
+    public function overlapping(Household $household, CarbonImmutable $start, CarbonImmutable $end, string $timezone, ?string $ignoreKey = null): array
+    {
+        $entries = $this->between($household, $start->setTimezone($timezone)->toDateString(), $end->setTimezone($timezone)->toDateString(), $timezone);
+
+        return array_values(array_filter($entries, fn (array $entry): bool => $entry['kind'] === 'event'
+            && ! $entry['all_day']
+            && $entry['key'] !== $ignoreKey
+            && $entry['starts_at'] < $end->utc()->toIso8601String()
+            && $entry['ends_at'] > $start->utc()->toIso8601String()));
+    }
+
+    /**
+     * The first free slot of the given length on a local day, between 08:00 and 21:00.
+     *
+     * @return string|null HH:MM
+     */
+    public function firstFreeSlot(Household $household, string $date, int $minutes, string $timezone, ?string $ignoreKey = null): ?string
+    {
+        $busy = array_filter($this->between($household, $date, $date, $timezone), fn (array $entry): bool => $entry['kind'] === 'event' && ! $entry['all_day'] && $entry['key'] !== $ignoreKey);
+        $slot = CarbonImmutable::parse("{$date} 08:00", $timezone);
+        $closing = CarbonImmutable::parse("{$date} 21:00", $timezone);
+
+        usort($busy, fn (array $a, array $b): int => $a['starts_at'] <=> $b['starts_at']);
+
+        foreach ($busy as $entry) {
+            $busyStart = CarbonImmutable::parse((string) $entry['starts_at']);
+            $busyEnd = CarbonImmutable::parse((string) $entry['ends_at']);
+
+            if ($slot->addMinutes($minutes)->lessThanOrEqualTo($busyStart)) {
+                break;
+            }
+
+            $slot = $busyEnd->greaterThan($slot) ? $busyEnd->setTimezone($timezone) : $slot;
+        }
+
+        return $slot->addMinutes($minutes)->lessThanOrEqualTo($closing) ? $slot->format('H:i') : null;
+    }
+
+    /**
+     * One occurrence of an event (or the event itself) with its exception applied.
+     *
+     * @return Entry|null null when the occurrence was cancelled
+     */
+    public function occurrence(CalendarEvent $event, ?string $occurrence, string $timezone): ?array
+    {
+        $exception = $occurrence === null ? null : $event->exceptions()->where('occurrence_key', $occurrence)->first();
+
+        return $exception?->cancelled ? null : $this->entry($event, $timezone, $occurrence, $exception);
+    }
+
+    /**
      * @return list<Entry>
      */
     private function events(Household $household, string $from, string $to, string $timezone, ?int $calendarId, ?int $memberId): array
     {
         $rangeStart = CarbonImmutable::parse($from, $timezone)->startOfDay()->utc();
         $rangeEnd = CarbonImmutable::parse($to, $timezone)->addDay()->startOfDay()->utc();
+        $margin = CarbonImmutable::parse($from)->subDays(self::MAX_SPAN_DAYS + 1)->toDateString();
 
         $events = CalendarEvent::query()
             ->forHousehold($household)
@@ -44,43 +105,100 @@ class CalendarAgenda
             ->when($calendarId, fn (Builder $query) => $query->where('calendar_id', $calendarId))
             ->when($memberId, fn (Builder $query) => $query->whereHas('familyMembers', fn (Builder $members) => $members->whereKey($memberId)))
             ->where(fn (Builder $query) => $query
-                ->where(fn (Builder $allDay) => $allDay
-                    ->where('all_day', true)
-                    ->where('local_start_date', '<=', $to)
-                    ->where('local_end_date', '>=', $from))
-                ->orWhere(fn (Builder $timed) => $timed
-                    ->where('all_day', false)
-                    ->where('starts_at', '<', $rangeEnd)
-                    ->where(fn (Builder $ends) => $ends->where('ends_at', '>', $rangeStart)->orWhere('starts_at', '>=', $rangeStart))))
+                ->where(fn (Builder $series) => $series
+                    ->whereNotNull('recurrence_rule')
+                    ->where('local_start_date', '<=', CarbonImmutable::parse($to)->addDay()->toDateString())
+                    ->where(fn (Builder $until) => $until->whereNull('recurrence_until')->orWhere('recurrence_until', '>=', $margin)))
+                ->orWhere(fn (Builder $single) => $single
+                    ->whereNull('recurrence_rule')
+                    ->where(fn (Builder $dates) => $dates
+                        ->where(fn (Builder $allDay) => $allDay
+                            ->where('all_day', true)
+                            ->where('local_start_date', '<=', $to)
+                            ->where('local_end_date', '>=', $from))
+                        ->orWhere(fn (Builder $timed) => $timed
+                            ->where('all_day', false)
+                            ->where('starts_at', '<', $rangeEnd)
+                            ->where(fn (Builder $ends) => $ends->where('ends_at', '>', $rangeStart)->orWhere('starts_at', '>=', $rangeStart))))))
             ->get();
 
-        return array_values(array_map(fn (CalendarEvent $event): array => $this->eventEntry($event, $timezone), $events->all()));
+        $recurring = $events->whereNotNull('recurrence_rule');
+        $exceptions = EventException::query()->whereIn('event_id', $recurring->modelKeys())->get()->groupBy('event_id');
+        $entries = [];
+
+        foreach ($events as $event) {
+            $rule = $event->recurrence();
+
+            if ($rule === null) {
+                $entries[] = $this->entry($event, $timezone);
+
+                continue;
+            }
+
+            $byDate = $exceptions->get($event->id, collect())->keyBy('occurrence_key');
+            $dates = $rule->occurrences($event->local_start_date->toDateString(), CarbonImmutable::parse($from)->subDays($event->spanDays() + 1)->toDateString(), CarbonImmutable::parse($to)->addDay()->toDateString());
+
+            foreach ($dates as $date) {
+                $exception = $byDate->get($date);
+
+                if ($exception?->cancelled) {
+                    continue;
+                }
+
+                $entry = $this->entry($event, $timezone, $date, $exception);
+
+                if ($entry['start_date'] <= $to && $entry['end_date'] >= $from) {
+                    $entries[] = $entry;
+                }
+            }
+        }
+
+        return $entries;
     }
 
     /**
      * @return Entry
      */
-    private function eventEntry(CalendarEvent $event, string $timezone): array
+    private function entry(CalendarEvent $event, string $timezone, ?string $occurrence = null, ?EventException $exception = null): array
     {
-        $start = $event->starts_at?->toImmutable()->setTimezone($timezone);
-        $end = $event->ends_at?->toImmutable()->setTimezone($timezone);
+        $overrides = $exception->override_data ?? [];
+        $startDate = $occurrence ?? $event->local_start_date->toDateString();
+        $endDate = CarbonImmutable::parse($startDate)->addDays($event->spanDays())->toDateString();
+        [$seriesStartTime, $seriesEndTime] = $event->localTimes();
+
+        $start = $end = null;
+
+        if ($occurrence === null && $event->starts_at !== null && $event->ends_at !== null) {
+            $start = $event->starts_at->toImmutable()->setTimezone($timezone);
+            $end = $event->ends_at->toImmutable()->setTimezone($timezone);
+        } elseif (! $event->all_day && $event->starts_at !== null && $event->ends_at !== null) {
+            $start = CarbonImmutable::createFromFormat('!Y-m-d H:i', $startDate.' '.($overrides['start_time'] ?? $seriesStartTime), $event->timezone);
+            $end = isset($overrides['end_time']) || isset($overrides['start_time'])
+                ? CarbonImmutable::createFromFormat('!Y-m-d H:i', $endDate.' '.($overrides['end_time'] ?? $seriesEndTime), $event->timezone)
+                : $start?->addSeconds((int) $event->starts_at->diffInSeconds($event->ends_at));
+            $start = $start?->setTimezone($timezone);
+            $end = $end?->setTimezone($timezone);
+        }
 
         // An event ending exactly at midnight does not occupy the following day.
         $lastInstant = $start !== null && $end !== null && $end->greaterThan($start) ? $end->subSecond() : $end;
 
         return [
-            'key' => "event-{$event->id}",
+            'key' => $occurrence === null ? "event-{$event->id}" : "event-{$event->id}-{$occurrence}",
             'kind' => 'event',
             'id' => $event->id,
-            'title' => $event->title,
+            'occurrence' => $occurrence,
+            'title' => $overrides['title'] ?? $event->title,
             'all_day' => $event->all_day,
-            'start_date' => $start?->toDateString() ?? $event->local_start_date->toDateString(),
-            'end_date' => $lastInstant?->toDateString() ?? $event->local_end_date->toDateString(),
+            'start_date' => $start?->toDateString() ?? $startDate,
+            'end_date' => $lastInstant?->toDateString() ?? $endDate,
             'start_time' => $start?->format('H:i'),
             'end_time' => $end?->format('H:i'),
+            'starts_at' => $start?->utc()->toIso8601String(),
+            'ends_at' => $end?->utc()->toIso8601String(),
             'color' => $event->calendar->color,
             'calendar' => $event->calendar->name,
-            'location' => $event->location,
+            'location' => array_key_exists('location', $overrides) ? $overrides['location'] : $event->location,
             'people' => array_values($event->familyMembers->map(fn ($member): string => $member->name)->all()),
         ];
     }
@@ -110,12 +228,15 @@ class CalendarAgenda
             'key' => "task-{$task->id}",
             'kind' => 'task',
             'id' => $task->id,
+            'occurrence' => null,
             'title' => $task->title,
             'all_day' => true,
             'start_date' => (string) $task->due_on?->toDateString(),
             'end_date' => (string) $task->due_on?->toDateString(),
             'start_time' => null,
             'end_time' => null,
+            'starts_at' => null,
+            'ends_at' => null,
             'color' => null,
             'calendar' => null,
             'location' => null,

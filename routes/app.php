@@ -9,6 +9,7 @@ use App\Domains\Reviews\Http\Controllers\DailyReviewController;
 use App\Domains\Tasks\Http\Controllers\DailyPriorityController;
 use App\Domains\Tasks\Http\Controllers\TaskController;
 use App\Domains\Tasks\Http\Controllers\TaskStateController;
+use App\Domains\Tasks\Http\Controllers\TimeBlockController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -24,6 +25,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('calendar/events', CalendarEventController::class)
         ->except(['index', 'edit'])
         ->names('calendar.events');
+    Route::delete('calendar/events/{event}/occurrences/{occurrence}', [CalendarEventController::class, 'cancelOccurrence'])
+        ->name('calendar.events.occurrences.destroy')
+        ->where('occurrence', '\d{4}-\d{2}-\d{2}');
     Route::resource('calendars', CalendarController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::put('priorities/{date}', [DailyPriorityController::class, 'update'])->name('priorities.update')->where('date', '\d{4}-\d{2}-\d{2}');
@@ -41,5 +45,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('tasks', TaskController::class)->only(['index', 'store', 'show', 'update']);
     Route::post('tasks/{task}/completion', [TaskStateController::class, 'complete'])->name('tasks.complete');
     Route::delete('tasks/{task}/completion', [TaskStateController::class, 'reopen'])->name('tasks.reopen');
+    Route::post('tasks/{task}/time-block', [TimeBlockController::class, 'store'])->name('tasks.time-block');
     Route::post('tasks/{task}/archive', [TaskStateController::class, 'archive'])->name('tasks.archive');
 });

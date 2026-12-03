@@ -7,6 +7,7 @@ import {
 import InputError from '@/components/input-error';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { RepeatFields } from '@/features/calendar/repeat-fields';
 import type { CalendarEventForm, CalendarSummary } from '@/types';
 
 export function EventFields({
@@ -17,6 +18,7 @@ export function EventFields({
     calendars,
     members,
     errors,
+    oneOccurrence = false,
 }: {
     event?: CalendarEventForm;
     date: string;
@@ -25,6 +27,7 @@ export function EventFields({
     calendars: CalendarSummary[];
     members: { id: number; name: string }[];
     errors: Record<string, string>;
+    oneOccurrence?: boolean;
 }) {
     const [allDay, setAllDay] = useState(event?.all_day ?? false);
 
@@ -138,6 +141,7 @@ export function EventFields({
                     <InputError message={errors.family_member_ids} />
                 </fieldset>
             )}
+            {!oneOccurrence && <RepeatFields event={event} errors={errors} />}
             <TextareaField
                 label="Notes"
                 name="notes"
