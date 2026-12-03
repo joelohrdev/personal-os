@@ -3,6 +3,8 @@ export type Task = {
     parent_id: number | null;
     event_id: number | null;
     assignee_family_member_id: number | null;
+    life_area_id?: number | null;
+    goal_id?: number | null;
     title: string;
     description: string | null;
     status: string;

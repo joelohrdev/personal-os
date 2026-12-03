@@ -5,6 +5,9 @@ use App\Domains\Calendar\Http\Controllers\CalendarEventController;
 use App\Domains\Calendar\Http\Controllers\CalendarTransferController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
 use App\Domains\Family\Http\Controllers\FamilyRecordController;
+use App\Domains\Goals\Http\Controllers\GoalController;
+use App\Domains\Goals\Http\Controllers\GoalRecordController;
+use App\Domains\Goals\Http\Controllers\LifeAreaController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
 use App\Domains\Reminders\Http\Controllers\ReminderController;
@@ -26,6 +29,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('family/gifts/{gift}', [FamilyRecordController::class, 'updateGift'])->name('family.gifts.update');
     Route::delete('family/gifts/{gift}', [FamilyRecordController::class, 'destroyGift'])->name('family.gifts.destroy');
     Route::post('family/{member}/check-ins', [FamilyRecordController::class, 'storeCheckIn'])->name('family.check-ins.store');
+
+    Route::get('life-areas', [LifeAreaController::class, 'index'])->name('life-areas.index');
+    Route::post('life-areas', [LifeAreaController::class, 'store'])->name('life-areas.store');
+    Route::put('life-areas/{lifeArea}', [LifeAreaController::class, 'update'])->name('life-areas.update');
+    Route::resource('goals', GoalController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+    Route::post('goals/{goal}/updates', [GoalRecordController::class, 'storeUpdate'])->name('goals.updates.store');
+    Route::post('goals/{goal}/milestones', [GoalRecordController::class, 'storeMilestone'])->name('goals.milestones.store');
+    Route::patch('goal-milestones/{milestone}', [GoalRecordController::class, 'updateMilestone'])->name('goals.milestones.update');
+    Route::delete('goal-milestones/{milestone}', [GoalRecordController::class, 'destroyMilestone'])->name('goals.milestones.destroy');
 
     Route::resource('family', FamilyMemberController::class)
         ->parameters(['family' => 'member'])

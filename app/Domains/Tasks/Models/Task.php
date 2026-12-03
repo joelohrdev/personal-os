@@ -39,7 +39,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $archived_at
  * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['assignee_family_member_id', 'parent_id', 'event_id', 'title', 'description', 'status', 'priority', 'due_on', 'scheduled_on', 'estimated_minutes'])]
+#[Fillable(['assignee_family_member_id', 'parent_id', 'event_id', 'life_area_id', 'goal_id', 'title', 'description', 'status', 'priority', 'due_on', 'scheduled_on', 'estimated_minutes'])]
 #[UseFactory(TaskFactory::class)]
 #[UsePolicy(HouseholdRecordPolicy::class)]
 class Task extends Model

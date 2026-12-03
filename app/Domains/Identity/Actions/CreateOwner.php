@@ -2,6 +2,7 @@
 
 namespace App\Domains\Identity\Actions;
 
+use App\Domains\Goals\Actions\EnsureDefaultLifeAreas;
 use App\Domains\Identity\Enums\AuditAction;
 use App\Domains\Identity\Enums\HouseholdRole;
 use App\Domains\Identity\Models\Household;
@@ -11,7 +12,7 @@ use SensitiveParameter;
 
 class CreateOwner
 {
-    public function __construct(private RecordAuditEvent $recordAuditEvent) {}
+    public function __construct(private RecordAuditEvent $recordAuditEvent, private EnsureDefaultLifeAreas $ensureDefaultLifeAreas) {}
 
     /**
      * Create the owner's verified account together with their household.
@@ -32,6 +33,8 @@ class CreateOwner
             $household->owner()->associate($owner)->save();
 
             $household->memberships()->create(['user_id' => $owner->id, 'role' => HouseholdRole::Owner]);
+
+            $this->ensureDefaultLifeAreas->handle($household);
 
             $this->recordAuditEvent->handle($household, AuditAction::HouseholdCreated, $owner, $household);
 

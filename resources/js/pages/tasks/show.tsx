@@ -23,6 +23,8 @@ type Props = {
     events: { id: number; title: string; local_start_date: string }[];
     calendars: { id: number; name: string }[];
     members: { id: number; name: string }[];
+    lifeAreas: { id: number; name: string }[];
+    goals: { id: number; title: string }[];
     statuses: string[];
     priorities: string[];
     reminders: Reminder[];
@@ -42,6 +44,8 @@ export default function TaskShow({
     events,
     calendars,
     members,
+    lifeAreas,
+    goals,
     statuses,
     priorities,
     reminders,
@@ -155,6 +159,28 @@ export default function TaskShow({
                                     label: member.name,
                                 }))}
                                 error={errors.assignee_family_member_id}
+                            />
+                            <SelectField
+                                label="Life area"
+                                name="life_area_id"
+                                placeholder="None"
+                                defaultValue={task.life_area_id ?? ''}
+                                options={lifeAreas.map((area) => ({
+                                    value: area.id,
+                                    label: area.name,
+                                }))}
+                                error={errors.life_area_id}
+                            />
+                            <SelectField
+                                label="Moves this goal forward"
+                                name="goal_id"
+                                placeholder="No goal"
+                                defaultValue={task.goal_id ?? ''}
+                                options={goals.map((goal) => ({
+                                    value: goal.id,
+                                    label: goal.title,
+                                }))}
+                                error={errors.goal_id}
                             />
                             <TextField
                                 label="Estimate (minutes)"

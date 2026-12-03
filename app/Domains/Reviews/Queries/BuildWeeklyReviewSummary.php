@@ -4,6 +4,7 @@ namespace App\Domains\Reviews\Queries;
 
 use App\Domains\Calendar\Queries\CalendarAgenda;
 use App\Domains\Family\Queries\UpcomingDates;
+use App\Domains\Goals\Models\GoalUpdate;
 use App\Domains\Household\Models\MaintenanceItem;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
@@ -121,6 +122,12 @@ class BuildWeeklyReviewSummary
                 ->limit(10)
                 ->get(['id', 'title', 'due_on'])
                 ->all(),
+            'goals' => [
+                'updates' => GoalUpdate::query()
+                    ->whereHas('goal', fn (Builder $query) => $query->where('household_id', $household->id))
+                    ->whereBetween('recorded_at', [$startsAt, $endsAt->subSecond()])
+                    ->count(),
+            ],
             'projects' => null,
         ];
     }

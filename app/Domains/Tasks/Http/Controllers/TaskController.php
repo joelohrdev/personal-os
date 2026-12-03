@@ -5,6 +5,8 @@ namespace App\Domains\Tasks\Http\Controllers;
 use App\Domains\Calendar\Models\Calendar;
 use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Family\Models\FamilyMember;
+use App\Domains\Goals\Models\Goal;
+use App\Domains\Goals\Models\LifeArea;
 use App\Domains\Reminders\Enums\ReminderStatus;
 use App\Domains\Reminders\Models\Reminder;
 use App\Domains\Tasks\Actions\CreateTask;
@@ -81,6 +83,12 @@ class TaskController extends Controller
                 ->get(['id', 'title', 'local_start_date']),
             'calendars' => Calendar::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
             'members' => FamilyMember::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
+            'lifeAreas' => LifeArea::query()->forHousehold($household)
+                ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhere('id', $task->getAttribute('life_area_id')))
+                ->orderBy('position')->orderBy('name')->get(['id', 'name']),
+            'goals' => Goal::query()->forHousehold($household)
+                ->where(fn (Builder $query) => $query->whereIn('status', ['not_started', 'active', 'on_hold'])->orWhere('id', $task->getAttribute('goal_id')))
+                ->orderBy('title')->get(['id', 'title']),
             'statuses' => array_column($task->status === TaskStatus::Completed ? [TaskStatus::Completed] : TaskStatus::selectable(), 'value'),
             'priorities' => array_column(TaskPriority::cases(), 'value'),
             'reminders' => Reminder::query()->for($request->user())->whereMorphedTo('subject', $task)

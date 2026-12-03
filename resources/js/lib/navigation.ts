@@ -11,12 +11,14 @@ import {
     NotebookPen,
     CalendarCheck,
     Wrench,
+    Target,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
 import { index as inbox } from '@/routes/inbox';
 import { index as calendar } from '@/routes/calendar';
 import { index as reviews, weekly } from '@/routes/reviews';
 import { index as maintenance } from '@/routes/maintenance';
+import { index as goals } from '@/routes/goals';
 import { index as family } from '@/routes/family';
 import { edit as appearance } from '@/routes/appearance';
 import { dashboard } from '@/routes';
@@ -48,6 +50,7 @@ export const navigationGroups: NavGroup[] = [
         title: 'My life',
         items: [
             { title: 'Family', href: family(), icon: Users },
+            { title: 'Goals', href: goals(), icon: Target },
             { title: 'Maintenance', href: maintenance(), icon: Wrench },
         ],
     },
