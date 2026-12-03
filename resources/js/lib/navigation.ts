@@ -1,4 +1,12 @@
-import { Palette, Settings, ShieldCheck, Sun, House } from 'lucide-react';
+import {
+    Palette,
+    Settings,
+    ShieldCheck,
+    Sun,
+    House,
+    Users,
+} from 'lucide-react';
+import { index as family } from '@/routes/family';
 import { edit as appearance } from '@/routes/appearance';
 import { dashboard } from '@/routes';
 import { edit as household } from '@/routes/household';
@@ -14,6 +22,10 @@ export const navigationGroups: NavGroup[] = [
     {
         title: 'Workspace',
         items: [{ title: 'Today', href: dashboard(), icon: Sun, mobile: true }],
+    },
+    {
+        title: 'My life',
+        items: [{ title: 'Family', href: family(), icon: Users }],
     },
     {
         title: 'Resources',
