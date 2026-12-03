@@ -7,6 +7,9 @@ use App\Domains\Documents\Models\Document;
 use App\Domains\Finance\Models\Bill;
 use App\Domains\Household\Models\Asset;
 use App\Domains\Identity\Models\Household;
+use App\Domains\Intelligence\Contracts\LanguageModel;
+use App\Domains\Intelligence\Drivers\AnthropicModel;
+use App\Domains\Intelligence\Drivers\NullModel;
 use App\Domains\Tasks\Models\Task;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -22,7 +25,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(LanguageModel::class, fn (): LanguageModel => match (config('ai.driver')) {
+            'anthropic' => new AnthropicModel(config('ai.anthropic')),
+            default => new NullModel,
+        });
     }
 
     /**
