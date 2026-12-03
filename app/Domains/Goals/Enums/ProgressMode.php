@@ -16,7 +16,7 @@ enum ProgressMode: string
     /** Completed milestones out of all milestones. */
     case Milestones = 'milestones';
 
-    /** Completed linked tasks out of linked tasks that were not cancelled. */
+    /** Completed tasks out of those not cancelled, counting tasks linked directly or through a project. */
     case Tasks = 'tasks';
 
     /** The average progress of the goals below it that have any. */
@@ -28,7 +28,7 @@ enum ProgressMode: string
             self::Manual => 'You set the percentage when you record an update.',
             self::Metric => 'Where the latest value sits between the start and target values.',
             self::Milestones => 'Completed milestones out of all milestones.',
-            self::Tasks => 'Completed linked tasks out of linked tasks that were not cancelled.',
+            self::Tasks => 'Completed tasks out of those not cancelled, counting tasks linked directly or through a project.',
             self::Children => 'The average progress of the goals below it.',
         };
     }

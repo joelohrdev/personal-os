@@ -32,6 +32,7 @@ class TaskRequest extends HouseholdFormRequest
             'parent_id' => ['nullable', 'integer', $this->inHousehold('tasks'), $this->validParent(...)],
             'life_area_id' => ['nullable', 'integer', $this->inHousehold('life_areas')],
             'goal_id' => ['nullable', 'integer', $this->inHousehold('goals')],
+            'project_id' => ['nullable', 'integer', $this->inHousehold('projects')],
             'tags' => ['nullable', 'string', 'max:500'],
         ];
     }

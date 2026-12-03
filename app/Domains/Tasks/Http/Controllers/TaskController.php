@@ -7,6 +7,8 @@ use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Goals\Models\Goal;
 use App\Domains\Goals\Models\LifeArea;
+use App\Domains\Projects\Enums\ProjectStatus;
+use App\Domains\Projects\Models\Project;
 use App\Domains\Reminders\Enums\ReminderStatus;
 use App\Domains\Reminders\Models\Reminder;
 use App\Domains\Tasks\Actions\CreateTask;
@@ -88,6 +90,9 @@ class TaskController extends Controller
                 ->orderBy('position')->orderBy('name')->get(['id', 'name']),
             'goals' => Goal::query()->forHousehold($household)
                 ->where(fn (Builder $query) => $query->whereIn('status', ['not_started', 'active', 'on_hold'])->orWhere('id', $task->getAttribute('goal_id')))
+                ->orderBy('title')->get(['id', 'title']),
+            'projects' => Project::query()->forHousehold($household)
+                ->where(fn (Builder $query) => $query->whereNotIn('status', [ProjectStatus::Completed, ProjectStatus::Archived])->orWhere('id', $task->getAttribute('project_id')))
                 ->orderBy('title')->get(['id', 'title']),
             'statuses' => array_column($task->status === TaskStatus::Completed ? [TaskStatus::Completed] : TaskStatus::selectable(), 'value'),
             'priorities' => array_column(TaskPriority::cases(), 'value'),

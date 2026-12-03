@@ -10,6 +10,8 @@ use App\Domains\Goals\Http\Controllers\GoalRecordController;
 use App\Domains\Goals\Http\Controllers\LifeAreaController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
+use App\Domains\Projects\Http\Controllers\ProjectController;
+use App\Domains\Projects\Http\Controllers\ProjectRecordController;
 use App\Domains\Reminders\Http\Controllers\ReminderController;
 use App\Domains\Reviews\Http\Controllers\DailyReviewController;
 use App\Domains\Reviews\Http\Controllers\WeeklyReviewController;
@@ -30,6 +32,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('family/gifts/{gift}', [FamilyRecordController::class, 'destroyGift'])->name('family.gifts.destroy');
     Route::post('family/{member}/check-ins', [FamilyRecordController::class, 'storeCheckIn'])->name('family.check-ins.store');
 
+    Route::resource('projects', ProjectController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+    Route::patch('projects/{project}/status', [ProjectController::class, 'status'])->name('projects.status');
+    Route::post('projects/{project}/milestones', [ProjectRecordController::class, 'storeMilestone'])->name('projects.milestones.store');
+    Route::patch('project-milestones/{milestone}', [ProjectRecordController::class, 'updateMilestone'])->name('projects.milestones.update');
+    Route::delete('project-milestones/{milestone}', [ProjectRecordController::class, 'destroyMilestone'])->name('projects.milestones.destroy');
+    Route::post('projects/{project}/resources', [ProjectRecordController::class, 'storeResource'])->name('projects.resources.store');
+    Route::delete('project-resources/{resource}', [ProjectRecordController::class, 'destroyResource'])->name('projects.resources.destroy');
     Route::get('life-areas', [LifeAreaController::class, 'index'])->name('life-areas.index');
     Route::post('life-areas', [LifeAreaController::class, 'store'])->name('life-areas.store');
     Route::put('life-areas/{lifeArea}', [LifeAreaController::class, 'update'])->name('life-areas.update');

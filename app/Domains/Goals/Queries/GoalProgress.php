@@ -9,6 +9,7 @@ use App\Domains\Identity\Models\Household;
 use App\Domains\Tasks\Enums\TaskStatus;
 use App\Domains\Tasks\Models\Task;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Works out each goal's progress, 0–100, as its progress mode defines it.
@@ -32,10 +33,14 @@ class GoalProgress
             ->get()
             ->keyBy('goal_id');
 
-        $tasks = Task::query()->whereIn('goal_id', $ids)
-            ->where('status', '!=', TaskStatus::Cancelled)
-            ->selectRaw('goal_id, count(*) as total, sum(case when status = ? then 1 else 0 end) as done', [TaskStatus::Completed->value])
-            ->groupBy('goal_id')
+        $goalOfTask = DB::raw('coalesce(tasks.goal_id, projects.goal_id)');
+        $tasks = Task::query()
+            ->leftJoin('projects', 'projects.id', '=', 'tasks.project_id')
+            ->whereIn($goalOfTask, $ids)
+            ->whereNull('tasks.archived_at')
+            ->where('tasks.status', '!=', TaskStatus::Cancelled)
+            ->selectRaw('coalesce(tasks.goal_id, projects.goal_id) as goal_id, count(*) as total, sum(case when tasks.status = ? then 1 else 0 end) as done', [TaskStatus::Completed->value])
+            ->groupBy($goalOfTask)
             ->get()
             ->keyBy('goal_id');
 

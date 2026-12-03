@@ -8,6 +8,9 @@ use App\Domains\Goals\Models\GoalUpdate;
 use App\Domains\Household\Models\MaintenanceItem;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
+use App\Domains\Projects\Enums\ProjectStatus;
+use App\Domains\Projects\Models\Project;
+use App\Domains\Projects\Queries\ProjectProgress;
 use App\Domains\Reviews\Enums\ReviewStatus;
 use App\Domains\Reviews\Enums\ReviewType;
 use App\Domains\Reviews\Models\DailyReview;
@@ -30,7 +33,7 @@ class BuildWeeklyReviewSummary
 {
     private const array TASK_COLUMNS = ['id', 'title', 'status', 'priority', 'due_on', 'scheduled_on', 'assignee_family_member_id'];
 
-    public function __construct(private CalendarAgenda $agenda, private UpcomingDates $upcomingDates) {}
+    public function __construct(private CalendarAgenda $agenda, private UpcomingDates $upcomingDates, private ProjectProgress $projectProgress) {}
 
     /**
      * @return array<string, mixed>
@@ -128,8 +131,26 @@ class BuildWeeklyReviewSummary
                     ->whereBetween('recorded_at', [$startsAt, $endsAt->subSecond()])
                     ->count(),
             ],
-            'projects' => null,
+            'projects' => $this->activeProjects($household),
         ];
+    }
+
+    /**
+     * Active projects with their next action, so stalled ones stand out.
+     *
+     * @return list<array{id: int, title: string, next_action: string|null, tasks_percent: int|null}>
+     */
+    private function activeProjects(Household $household): array
+    {
+        $projects = Project::query()->forHousehold($household)->where('status', ProjectStatus::Active)->orderBy('title')->get(['id', 'title']);
+        $progress = $this->projectProgress->handle(array_values($projects->map(fn (Project $project): int => $project->id)->all()));
+
+        return array_values($projects->map(fn (Project $project): array => [
+            'id' => $project->id,
+            'title' => $project->title,
+            'next_action' => $progress[$project->id]['next_action']['title'] ?? null,
+            'tasks_percent' => $progress[$project->id]['tasks']['percent'],
+        ])->all());
     }
 
     /**

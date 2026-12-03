@@ -71,7 +71,7 @@ test('the summary matches the week\'s records in the user\'s time zone', functio
             ->where('summary.reviews.evening', 1)
             ->where('summary.reviews.mood', 3.5)
             ->where('summary.reviews.energy', null)
-            ->where('summary.projects', null));
+            ->where('summary.projects', []));
 });
 
 test('a quiet week reads as zero activity while missing ratings and days before sign-up read as no data', function (string $joined, int $trackedDays) {

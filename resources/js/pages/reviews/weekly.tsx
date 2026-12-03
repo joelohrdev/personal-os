@@ -15,6 +15,7 @@ import { TaskRow } from '@/features/tasks/task-row';
 import { formatDate } from '@/lib/format';
 import { index as inbox } from '@/routes/inbox';
 import { show as showMaintenance } from '@/routes/maintenance';
+import { show as showProject } from '@/routes/projects';
 import { index, weekly } from '@/routes/reviews';
 import { edit as weeklyEdit } from '@/routes/reviews/weekly';
 import { show as showTask } from '@/routes/tasks';
@@ -89,6 +90,8 @@ export default function WeeklyReviewPage({
     canManageTasks,
 }: Props) {
     const { period, tasks, reviews } = summary;
+    /** Snapshots saved before projects existed have none. */
+    const activeProjects = summary.projects ?? [];
     const completed = review?.status === 'completed';
     const [rows, setRows] = useState(
         Math.max(1, review?.priorities.length ?? 0),
@@ -278,6 +281,38 @@ export default function WeeklyReviewPage({
                         canManage={canManageTasks}
                         empty="No tasks due or scheduled next week."
                     />
+                </Section>
+
+                <Section title="Active projects">
+                    {activeProjects.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            No active projects.
+                        </p>
+                    ) : (
+                        <ul className="space-y-1 text-sm">
+                            {activeProjects.map((project) => (
+                                <li key={project.id}>
+                                    <Link
+                                        href={showProject(project.id)}
+                                        className="underline"
+                                    >
+                                        {project.title}
+                                    </Link>{' '}
+                                    <span
+                                        className={
+                                            project.next_action
+                                                ? 'text-muted-foreground'
+                                                : 'text-amber-700 dark:text-amber-400'
+                                        }
+                                    >
+                                        {project.next_action
+                                            ? `Next: ${project.next_action}`
+                                            : 'No next action'}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </Section>
 
                 <Section title="5. Family and home">

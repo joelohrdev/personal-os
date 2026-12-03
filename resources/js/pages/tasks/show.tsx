@@ -25,6 +25,7 @@ type Props = {
     members: { id: number; name: string }[];
     lifeAreas: { id: number; name: string }[];
     goals: { id: number; title: string }[];
+    projects: { id: number; title: string }[];
     statuses: string[];
     priorities: string[];
     reminders: Reminder[];
@@ -46,6 +47,7 @@ export default function TaskShow({
     members,
     lifeAreas,
     goals,
+    projects,
     statuses,
     priorities,
     reminders,
@@ -170,6 +172,17 @@ export default function TaskShow({
                                     label: area.name,
                                 }))}
                                 error={errors.life_area_id}
+                            />
+                            <SelectField
+                                label="Project"
+                                name="project_id"
+                                placeholder="No project"
+                                defaultValue={task.project_id ?? ''}
+                                options={projects.map((project) => ({
+                                    value: project.id,
+                                    label: project.title,
+                                }))}
+                                error={errors.project_id}
                             />
                             <SelectField
                                 label="Moves this goal forward"

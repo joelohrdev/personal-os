@@ -2,6 +2,7 @@ export type * from './calendar';
 export type * from './family';
 export type * from './goals';
 export type * from './inbox';
+export type * from './projects';
 export type * from './maintenance';
 export type * from './reminders';
 export type * from './reviews';

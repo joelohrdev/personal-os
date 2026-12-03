@@ -5,6 +5,7 @@ export type Task = {
     assignee_family_member_id: number | null;
     life_area_id?: number | null;
     goal_id?: number | null;
+    project_id?: number | null;
     title: string;
     description: string | null;
     status: string;
