@@ -17,6 +17,7 @@ use App\Domains\Household\Http\Controllers\AssetController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
 use App\Domains\Insights\Http\Controllers\InsightsController;
+use App\Domains\Intelligence\Http\Controllers\BriefingController;
 use App\Domains\Journal\Http\Controllers\JournalController;
 use App\Domains\Journal\Http\Controllers\LearningController;
 use App\Domains\Meals\Http\Controllers\MealPlanController;
@@ -75,6 +76,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
     Route::post('inbox', [InboxController::class, 'store'])->name('inbox.store');
     Route::post('inbox/{item}/process', [InboxController::class, 'process'])->name('inbox.process');
+    Route::post('inbox/{item}/split', [InboxController::class, 'split'])->name('inbox.split');
+    Route::post('inbox/{item}/suggest', [BriefingController::class, 'suggestSplit'])->middleware('throttle:20,1')->name('inbox.suggest');
+    Route::get('briefings/{kind}', [BriefingController::class, 'show'])->middleware('throttle:30,1')->name('briefings.show');
 
     Route::get('calendar', [CalendarEventController::class, 'index'])->name('calendar.index');
     Route::resource('calendar/events', CalendarEventController::class)

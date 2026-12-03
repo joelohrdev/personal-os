@@ -6,6 +6,7 @@ import InputError from '@/components/input-error';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { openQuickCapture } from '@/features/inbox/quick-capture';
+import { SplitSuggestion } from '@/features/inbox/split-suggestion';
 import { options } from '@/lib/format';
 import { index } from '@/routes/inbox';
 import { show } from '@/routes/tasks';
@@ -14,9 +15,11 @@ import type { InboxItem, Paginated } from '@/types';
 function PendingItem({
     item,
     canManage,
+    canSuggest,
 }: {
     item: InboxItem;
     canManage: boolean;
+    canSuggest: boolean;
 }) {
     const [converting, setConverting] = useState(false);
 
@@ -56,6 +59,9 @@ function PendingItem({
                         )}
                     </Form>
                 </div>
+            )}
+            {canManage && canSuggest && !converting && (
+                <SplitSuggestion itemId={item.id} />
             )}
             {converting && (
                 <Form
@@ -133,9 +139,15 @@ type Props = {
     items: Paginated<InboxItem>;
     processed: InboxItem[];
     canManage: boolean;
+    canSuggest: boolean;
 };
 
-export default function InboxIndex({ items, processed, canManage }: Props) {
+export default function InboxIndex({
+    items,
+    processed,
+    canManage,
+    canSuggest,
+}: Props) {
     return (
         <>
             <Head title="Inbox" />
@@ -157,6 +169,7 @@ export default function InboxIndex({ items, processed, canManage }: Props) {
                                 key={item.id}
                                 item={item}
                                 canManage={canManage}
+                                canSuggest={canSuggest}
                             />
                         ))}
                     </ul>

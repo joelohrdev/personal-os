@@ -12,6 +12,7 @@ import { show as showHabit } from '@/routes/habits';
 import { index as inbox } from '@/routes/inbox';
 import { show as showMaintenance } from '@/routes/maintenance';
 import { show as showBill } from '@/routes/bills';
+import { show as showBriefing } from '@/routes/briefings';
 import { money } from '@/features/finance/money';
 import { index as reminders } from '@/routes/reminders';
 import { edit as review } from '@/routes/reviews';
@@ -53,6 +54,7 @@ type Props = {
     }[];
     habits: TodayHabit[];
     canManageTasks: boolean;
+    aiEnabled: boolean;
 };
 
 function Stat({
@@ -121,6 +123,7 @@ export default function Dashboard(props: Props) {
         bills,
         habits,
         canManageTasks,
+        aiEnabled,
     } = props;
     const needsAttention =
         overdueTasks.length > 0 ||
@@ -139,7 +142,18 @@ export default function Dashboard(props: Props) {
                     month: 'long',
                     day: 'numeric',
                 })}
-                actions={<Button onClick={openQuickCapture}>Capture</Button>}
+                actions={
+                    <div className="flex gap-2">
+                        {aiEnabled && (
+                            <Button variant="outline" asChild>
+                                <Link href={showBriefing('daily')}>
+                                    Briefing
+                                </Link>
+                            </Button>
+                        )}
+                        <Button onClick={openQuickCapture}>Capture</Button>
+                    </div>
+                }
             >
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <Stat

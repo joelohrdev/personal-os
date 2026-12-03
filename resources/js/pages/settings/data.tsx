@@ -6,6 +6,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { xsrfToken } from '@/lib/xsrf';
 import { edit, exportMethod } from '@/routes/data';
 import { destroy as cancelDeletion } from '@/routes/data/deletion';
 
@@ -18,14 +19,6 @@ type Props = {
         shoppingItemDays: number;
     };
 };
-
-const xsrfToken = (): string =>
-    decodeURIComponent(
-        document.cookie
-            .split('; ')
-            .find((cookie) => cookie.startsWith('XSRF-TOKEN='))
-            ?.slice('XSRF-TOKEN='.length) ?? '',
-    );
 
 /**
  * The export is a file, so it is fetched and saved directly rather than as an Inertia visit.
