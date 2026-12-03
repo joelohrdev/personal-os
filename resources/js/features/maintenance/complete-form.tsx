@@ -55,6 +55,14 @@ export function CompleteMaintenanceForm({
                         error={errors.provider}
                     />
                     <TextField
+                        label="Odometer (optional)"
+                        id={`mileage-${item.id}`}
+                        name="mileage"
+                        type="number"
+                        min={0}
+                        error={errors.mileage}
+                    />
+                    <TextField
                         label="Notes"
                         id={`notes-${item.id}`}
                         name="notes"

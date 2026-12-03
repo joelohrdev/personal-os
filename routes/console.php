@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Household\Actions\ScheduleRenewalReminders;
 use App\Domains\Reminders\Actions\DispatchDueReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -14,4 +15,9 @@ Schedule::command('queue:prune-failed --hours=720')->daily();
 Schedule::call(fn () => app(DispatchDueReminders::class)->handle())
     ->name('reminders:dispatch')
     ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::call(fn () => app(ScheduleRenewalReminders::class)->handleAll())
+    ->name('renewals:schedule-reminders')
+    ->dailyAt('03:00')
     ->withoutOverlapping();

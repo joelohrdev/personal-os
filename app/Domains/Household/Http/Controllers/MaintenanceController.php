@@ -3,6 +3,7 @@
 namespace App\Domains\Household\Http\Controllers;
 
 use App\Domains\Household\Actions\CompleteMaintenanceItem;
+use App\Domains\Household\Actions\ScheduleRenewalReminders;
 use App\Domains\Household\Enums\AssetType;
 use App\Domains\Household\Http\Requests\AssetRequest;
 use App\Domains\Household\Http\Requests\CompleteMaintenanceRequest;
@@ -25,21 +26,23 @@ class MaintenanceController extends Controller
         return Inertia::render('maintenance/index', [
             'today' => $request->user()->localDate(),
             'items' => MaintenanceItem::query()->forHousehold($household)
-                ->with('asset:id,name,type')
+                ->with('asset:id,name,type,current_mileage')
+                ->whereHas('asset', fn ($query) => $query->whereNull('archived_at'))
                 ->orderByRaw('due_on is null')->orderBy('due_on')->orderBy('id')
-                ->get(['id', 'asset_id', 'title', 'recurrence_rule', 'mode', 'due_on', 'provider']),
-            'assets' => Asset::query()->forHousehold($household)->orderBy('name')->get(['id', 'name', 'type']),
+                ->get(['id', 'asset_id', 'title', 'recurrence_rule', 'mode', 'due_on', 'mileage_interval', 'due_mileage', 'provider']),
+            'assets' => Asset::query()->forHousehold($household)->whereNull('archived_at')->orderBy('name')->get(['id', 'name', 'type']),
             'assetTypes' => array_column(AssetType::cases(), 'value'),
             'canManage' => $request->user()->can('create', MaintenanceItem::class),
         ]);
     }
 
-    public function storeAsset(AssetRequest $request): RedirectResponse
+    public function storeAsset(AssetRequest $request, ScheduleRenewalReminders $reminders): RedirectResponse
     {
         Gate::authorize('create', Asset::class);
 
         $asset = new Asset($request->validated());
         $asset->household()->associate($request->household())->save();
+        $reminders->handle($asset);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Added :name.', ['name' => $asset->name])]);
 
@@ -66,11 +69,12 @@ class MaintenanceController extends Controller
 
         return Inertia::render('maintenance/show', [
             'item' => [
-                ...$item->only('id', 'asset_id', 'title', 'provider', 'notes'),
+                ...$item->only('id', 'asset_id', 'title', 'provider', 'notes', 'mileage_interval', 'due_mileage'),
                 'due_on' => $item->due_on?->toDateString(),
                 'mode' => $item->mode->value,
-                'repeat' => $rule->frequency->value,
-                'repeat_interval' => $rule->interval,
+                'repeat' => $rule?->frequency->value ?? '',
+                'repeat_interval' => $rule->interval ?? 3,
+                'asset' => $item->asset->only('id', 'name', 'type', 'current_mileage'),
             ],
             'logs' => $item->logs()->latest('completed_on')->latest('id')->limit(50)->get(),
             'assets' => Asset::query()->forHousehold($this->household($request))->orderBy('name')->get(['id', 'name']),

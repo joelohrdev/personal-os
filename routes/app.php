@@ -10,6 +10,7 @@ use App\Domains\Goals\Http\Controllers\GoalRecordController;
 use App\Domains\Goals\Http\Controllers\LifeAreaController;
 use App\Domains\Habits\Http\Controllers\HabitController;
 use App\Domains\Habits\Http\Controllers\HabitLogController;
+use App\Domains\Household\Http\Controllers\AssetController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
 use App\Domains\Insights\Http\Controllers\InsightsController;
@@ -84,6 +85,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::put('priorities/{date}', [DailyPriorityController::class, 'update'])->name('priorities.update')->where('date', '\d{4}-\d{2}-\d{2}');
     Route::post('priorities/{date}/carry-over', [DailyPriorityController::class, 'carryOver'])->name('priorities.carry-over')->where('date', '\d{4}-\d{2}-\d{2}');
+
+    Route::get('assets', [AssetController::class, 'index'])->name('assets.index');
+    Route::get('assets/{asset}', [AssetController::class, 'show'])->name('assets.show');
+    Route::put('assets/{asset}', [AssetController::class, 'update'])->name('assets.update');
+    Route::post('assets/{asset}/archive', [AssetController::class, 'archive'])->name('assets.archive');
+    Route::post('assets/{asset}/mileage', [AssetController::class, 'storeMileage'])->name('assets.mileage.store');
+    Route::post('assets/{asset}/documents', [AssetController::class, 'storeDocument'])->name('assets.documents.store');
+    Route::get('asset-documents/{document}', [AssetController::class, 'showDocument'])->name('assets.documents.show');
+    Route::delete('asset-documents/{document}', [AssetController::class, 'destroyDocument'])->name('assets.documents.destroy');
 
     Route::get('maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
     Route::post('maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');

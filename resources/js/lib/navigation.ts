@@ -18,6 +18,7 @@ import {
     Lightbulb,
     CalendarRange,
     ChartLine,
+    Package,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
 import { index as inbox } from '@/routes/inbox';
@@ -27,6 +28,7 @@ import { index as reviews, monthly, weekly } from '@/routes/reviews';
 import { index as maintenance } from '@/routes/maintenance';
 import { index as goals } from '@/routes/goals';
 import { index as projects } from '@/routes/projects';
+import { index as assets } from '@/routes/assets';
 import { index as habits } from '@/routes/habits';
 import { index as journal } from '@/routes/journal';
 import { index as learning } from '@/routes/learning';
@@ -64,6 +66,7 @@ export const navigationGroups: NavGroup[] = [
             { title: 'Goals', href: goals(), icon: Target },
             { title: 'Projects', href: projects(), icon: FolderKanban },
             { title: 'Habits', href: habits(), icon: Repeat },
+            { title: 'Assets', href: assets(), icon: Package },
             { title: 'Maintenance', href: maintenance(), icon: Wrench },
         ],
     },

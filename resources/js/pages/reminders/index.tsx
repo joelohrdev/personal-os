@@ -2,15 +2,22 @@ import { Head, Link, router } from '@inertiajs/react';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { show as showAsset } from '@/routes/assets';
 import { show as showEvent } from '@/routes/calendar/events';
 import { destroy, index, read } from '@/routes/reminders';
 import { show as showTask } from '@/routes/tasks';
 import type { Reminder } from '@/types';
 
-const href = (reminder: Reminder) =>
-    reminder.subject_type === 'task'
-        ? showTask(reminder.subject_id)
-        : showEvent(reminder.subject_id);
+const href = (reminder: Reminder) => {
+    switch (reminder.subject_type) {
+        case 'task':
+            return showTask(reminder.subject_id);
+        case 'asset':
+            return showAsset(reminder.subject_id);
+        default:
+            return showEvent(reminder.subject_id);
+    }
+};
 
 function ReminderList({
     reminders,

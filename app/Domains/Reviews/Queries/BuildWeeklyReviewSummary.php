@@ -123,8 +123,8 @@ class BuildWeeklyReviewSummary
                 'dates' => $this->upcomingDates->handle($household, $nextFrom->toDateString(), 13),
             ],
             'maintenance' => MaintenanceItem::query()->forHousehold($household)
-                ->where('due_on', '<=', $nextTo->toDateString())
-                ->orderBy('due_on')
+                ->dueBy($nextTo->toDateString())
+                ->orderByRaw('due_on is null desc')->orderBy('due_on')
                 ->limit(10)
                 ->get(['id', 'title', 'due_on'])
                 ->all(),

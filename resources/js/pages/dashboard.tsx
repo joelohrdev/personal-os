@@ -40,7 +40,7 @@ type Props = {
     upcoming: CalendarEntry[];
     reviews: Partial<Record<ReviewType, 'draft' | 'completed'>>;
     reminders: Reminder[];
-    maintenance: { id: number; title: string; due_on: string }[];
+    maintenance: { id: number; title: string; due_on: string | null }[];
     habits: TodayHabit[];
     canManageTasks: boolean;
 };
@@ -284,7 +284,9 @@ export default function Dashboard(props: Props) {
                                                 {item.title}
                                             </span>
                                             <span className="shrink-0 text-muted-foreground">
-                                                Due {formatDate(item.due_on)}
+                                                {item.due_on
+                                                    ? `Due ${formatDate(item.due_on)}`
+                                                    : 'Due by mileage'}
                                             </span>
                                         </Link>
                                     </li>

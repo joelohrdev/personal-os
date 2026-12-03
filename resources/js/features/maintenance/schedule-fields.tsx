@@ -23,6 +23,8 @@ export function ScheduleFields({
         repeat_interval: number;
         mode: string;
         due_on: string | null;
+        mileage_interval?: number | null;
+        due_mileage?: number | null;
         provider: string | null;
         notes?: string | null;
     };
@@ -56,7 +58,6 @@ export function ScheduleFields({
                 type="number"
                 min={1}
                 max={99}
-                required
                 defaultValue={item?.repeat_interval ?? 3}
                 error={errors.repeat_interval}
             />
@@ -64,7 +65,10 @@ export function ScheduleFields({
                 label="Unit"
                 name="repeat"
                 defaultValue={item?.repeat ?? 'MONTHLY'}
-                options={frequencyOptions}
+                options={[
+                    { value: '', label: 'No date schedule' },
+                    ...frequencyOptions,
+                ]}
                 error={errors.repeat}
             />
             <SelectField
@@ -84,10 +88,30 @@ export function ScheduleFields({
                 label="Next due"
                 name="due_on"
                 type="date"
-                required
                 defaultValue={item?.due_on ?? ''}
                 error={errors.due_on}
             />
+            <TextField
+                label="Or every (miles)"
+                name="mileage_interval"
+                type="number"
+                min={1}
+                placeholder="5000"
+                defaultValue={item?.mileage_interval ?? ''}
+                error={errors.mileage_interval}
+            />
+            <TextField
+                label="Next due at (miles)"
+                name="due_mileage"
+                type="number"
+                min={0}
+                defaultValue={item?.due_mileage ?? ''}
+                error={errors.due_mileage}
+            />
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+                Use a date, a mileage, or both. With both, it comes due at
+                whichever is reached first.
+            </p>
             <TextField
                 label="Provider (optional)"
                 name="provider"

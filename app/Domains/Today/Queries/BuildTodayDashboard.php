@@ -66,8 +66,8 @@ class BuildTodayDashboard
             'overdueTasks' => $overdue->limit(5)->get(self::TASK_COLUMNS),
             'upcoming' => collect($this->agenda->between($household, $now->addDay()->toDateString(), $week, $timezone))->take(6)->values(),
             'maintenance' => MaintenanceItem::query()->forHousehold($household)
-                ->where('due_on', '<=', $week)
-                ->orderBy('due_on')
+                ->dueBy($week)
+                ->orderByRaw('due_on is null desc')->orderBy('due_on')
                 ->limit(5)
                 ->get(['id', 'title', 'due_on']),
             'habits' => $this->habits($user, $today),

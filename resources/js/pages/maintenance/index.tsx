@@ -8,6 +8,7 @@ import { CompleteMaintenanceForm } from '@/features/maintenance/complete-form';
 import { ScheduleFields } from '@/features/maintenance/schedule-fields';
 import { formatDate, options } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { index as assetsIndex } from '@/routes/assets';
 import { index, show } from '@/routes/maintenance';
 import type { MaintenanceItem } from '@/types';
 
@@ -29,6 +30,20 @@ function ItemRow({
     canManage: boolean;
 }) {
     const [logging, setLogging] = useState(false);
+    const mileage = item.asset?.current_mileage ?? null;
+    const scheduled = item.due_on !== null || item.due_mileage != null;
+    const mileageDue =
+        item.due_mileage != null &&
+        mileage !== null &&
+        mileage >= item.due_mileage;
+    const due = [
+        item.due_on &&
+            `Due ${formatDate(item.due_on, { month: 'short', day: 'numeric', year: 'numeric' })}`,
+        item.due_mileage != null &&
+            `${item.due_on ? 'or at' : 'Due at'} ${item.due_mileage.toLocaleString()} mi`,
+    ]
+        .filter(Boolean)
+        .join(' ');
 
     return (
         <li className="space-y-3 p-3">
@@ -40,21 +55,22 @@ function ItemRow({
                     <span className="block truncate text-sm">{item.title}</span>
                     <span className="text-xs text-muted-foreground">
                         {item.asset?.name}
+                        {mileage !== null &&
+                            item.due_mileage != null &&
+                            ` · now ${mileage.toLocaleString()} mi`}
                     </span>
                 </Link>
                 <span
                     className={cn(
                         'shrink-0 text-sm',
-                        item.due_on && item.due_on < today
-                            ? 'text-destructive-foreground'
+                        (item.due_on && item.due_on < today) || mileageDue
+                            ? 'text-destructive'
                             : 'text-muted-foreground',
                     )}
                 >
-                    {item.due_on
-                        ? `Due ${formatDate(item.due_on, { month: 'short', day: 'numeric', year: 'numeric' })}`
-                        : 'No longer scheduled'}
+                    {due || 'No longer scheduled'}
                 </span>
-                {canManage && item.due_on && !logging && (
+                {canManage && scheduled && !logging && (
                     <Button
                         size="sm"
                         variant="secondary"
@@ -89,6 +105,13 @@ export default function MaintenanceIndex({
                 title="Maintenance"
                 description="Recurring upkeep for your home, vehicles and appliances."
             >
+                <p className="text-sm">
+                    Details, warranties and files live under{' '}
+                    <Link href={assetsIndex()} className="underline">
+                        Assets
+                    </Link>
+                    .
+                </p>
                 {items.length === 0 ? (
                     <EmptyState>No maintenance scheduled yet.</EmptyState>
                 ) : (

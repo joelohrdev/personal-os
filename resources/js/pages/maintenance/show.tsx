@@ -20,6 +20,14 @@ type Props = {
         mode: string;
         repeat: string;
         repeat_interval: number;
+        mileage_interval: number | null;
+        due_mileage: number | null;
+        asset: {
+            id: number;
+            name: string;
+            type: string;
+            current_mileage: number | null;
+        };
     };
     logs: MaintenanceLog[];
     assets: { id: number; name: string }[];
@@ -40,9 +48,14 @@ export default function MaintenanceShow({
             <Page
                 title={item.title}
                 description={
-                    item.due_on
-                        ? `Next due ${formatDate(item.due_on, { month: 'long', day: 'numeric', year: 'numeric' })}`
-                        : 'No longer scheduled'
+                    [
+                        item.due_on &&
+                            `Next due ${formatDate(item.due_on, { month: 'long', day: 'numeric', year: 'numeric' })}`,
+                        item.due_mileage !== null &&
+                            `${item.due_on ? 'or at' : 'Next due at'} ${item.due_mileage.toLocaleString()} mi${item.asset.current_mileage !== null ? ` (now ${item.asset.current_mileage.toLocaleString()})` : ''}`,
+                    ]
+                        .filter(Boolean)
+                        .join(' ') || 'No longer scheduled'
                 }
                 actions={
                     canManage && (
@@ -54,7 +67,7 @@ export default function MaintenanceShow({
                     )
                 }
             >
-                {canManage && item.due_on && (
+                {canManage && (item.due_on || item.due_mileage !== null) && (
                     <Section title="Mark done">
                         <CompleteMaintenanceForm item={item} today={today} />
                     </Section>
@@ -110,6 +123,8 @@ export default function MaintenanceShow({
                                     </span>
                                     <span className="text-muted-foreground">
                                         {[
+                                            log.mileage !== null &&
+                                                `${log.mileage.toLocaleString()} mi`,
                                             log.cost && `Cost ${log.cost}`,
                                             log.provider,
                                             log.notes,
