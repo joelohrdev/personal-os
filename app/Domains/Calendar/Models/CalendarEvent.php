@@ -4,9 +4,9 @@ namespace App\Domains\Calendar\Models;
 
 use App\Domains\Calendar\Data\RecurrenceRule;
 use App\Domains\Calendar\Enums\EventCategory;
+use App\Domains\Calendar\Policies\CalendarEventPolicy;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Identity\Models\Concerns\BelongsToHousehold;
-use App\Domains\Identity\Policies\HouseholdRecordPolicy;
 use App\Domains\Tasks\Models\Task;
 use Database\Factories\CalendarEventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $calendar_id
+ * @property int|null $subscription_id
  * @property string $title
  * @property bool $all_day
  * @property Carbon|null $starts_at
@@ -45,7 +46,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['calendar_id', 'title', 'all_day', 'starts_at', 'ends_at', 'local_start_date', 'local_end_date', 'timezone', 'location', 'notes', 'recurrence_rule', 'recurrence_until', 'category', 'ical_uid'])]
 #[UseFactory(CalendarEventFactory::class)]
-#[UsePolicy(HouseholdRecordPolicy::class)]
+#[UsePolicy(CalendarEventPolicy::class)]
 class CalendarEvent extends Model
 {
     /** @use HasFactory<CalendarEventFactory> */

@@ -2,6 +2,7 @@
 
 use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\CalendarEventController;
+use App\Domains\Calendar\Http\Controllers\CalendarSubscriptionController;
 use App\Domains\Calendar\Http\Controllers\CalendarTransferController;
 use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
@@ -93,6 +94,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('calendar.events.occurrences.destroy')
         ->where('occurrence', '\d{4}-\d{2}-\d{2}');
     Route::get('calendars/{calendar}/export.ics', [CalendarTransferController::class, 'export'])->name('calendars.export');
+    Route::post('calendar-subscriptions', [CalendarSubscriptionController::class, 'store'])->middleware('throttle:10,1')->name('calendar-subscriptions.store');
+    Route::post('calendar-subscriptions/{subscription}/sync', [CalendarSubscriptionController::class, 'sync'])->middleware('throttle:10,1')->name('calendar-subscriptions.sync');
+    Route::delete('calendar-subscriptions/{subscription}', [CalendarSubscriptionController::class, 'destroy'])->name('calendar-subscriptions.destroy');
     Route::post('calendars/{calendar}/import', [CalendarTransferController::class, 'store'])->name('calendars.import.store');
     Route::get('calendars/{calendar}/import/{token}', [CalendarTransferController::class, 'show'])->name('calendars.import.show');
     Route::post('calendars/{calendar}/import/{token}', [CalendarTransferController::class, 'confirm'])->name('calendars.import.confirm');

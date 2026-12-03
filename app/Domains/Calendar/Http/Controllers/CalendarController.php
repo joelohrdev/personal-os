@@ -4,6 +4,7 @@ namespace App\Domains\Calendar\Http\Controllers;
 
 use App\Domains\Calendar\Http\Requests\CalendarRequest;
 use App\Domains\Calendar\Models\Calendar;
+use App\Domains\Calendar\Models\CalendarSubscription;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,16 @@ class CalendarController extends Controller
             'calendars' => Calendar::query()->forHousehold($this->household($request))->withCount('events')->orderBy('name')->get(),
             'timezones' => timezone_identifiers_list(),
             'defaultTimezone' => $request->user()->displayTimezone(),
+            'subscriptions' => CalendarSubscription::query()->forHousehold($this->household($request))->with('calendar:id,name,color')->withCount('events')->oldest('id')->get()
+                ->map(fn (CalendarSubscription $subscription): array => [
+                    'id' => $subscription->id,
+                    'host' => $subscription->host(),
+                    'calendar' => $subscription->calendar->only('id', 'name', 'color'),
+                    'events_count' => $subscription->getAttribute('events_count'),
+                    'last_synced_at' => $subscription->last_synced_at?->toIso8601String(),
+                    'last_error' => $subscription->last_error,
+                    'paused' => $subscription->paused_at !== null,
+                ]),
             'canManage' => $request->user()->can('create', Calendar::class),
         ]);
     }

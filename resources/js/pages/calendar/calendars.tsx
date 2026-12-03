@@ -5,6 +5,10 @@ import InputError from '@/components/input-error';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { CalendarFields } from '@/features/calendar/calendar-fields';
+import {
+    Subscriptions,
+    type Subscription,
+} from '@/features/calendar/subscriptions';
 import { index } from '@/routes/calendar';
 import {
     destroy,
@@ -18,6 +22,7 @@ type Props = {
     calendars: CalendarSummary[];
     timezones: string[];
     defaultTimezone: string;
+    subscriptions: Subscription[];
     canManage: boolean;
 };
 
@@ -25,6 +30,7 @@ export default function Calendars({
     calendars,
     timezones,
     defaultTimezone,
+    subscriptions,
     canManage,
 }: Props) {
     return (
@@ -154,6 +160,11 @@ export default function Calendars({
                         </Form>
                     </Section>
                 )}
+
+                <Subscriptions
+                    subscriptions={subscriptions}
+                    canManage={canManage}
+                />
             </Page>
         </>
     );

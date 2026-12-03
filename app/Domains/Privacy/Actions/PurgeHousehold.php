@@ -31,6 +31,7 @@ class PurgeHousehold
         'assets',
         'documents',
         'calendar_events',
+        'calendar_subscriptions',
         'calendars',
         'meal_plan_entries',
         'shopping_lists',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Calendar\Actions\SyncCalendarSubscription;
 use App\Domains\Documents\Actions\ScheduleDocumentReminders;
 use App\Domains\Finance\Actions\ScheduleBillReminders;
 use App\Domains\Household\Actions\ScheduleRenewalReminders;
@@ -35,6 +36,11 @@ Schedule::call(fn () => app(ScheduleDocumentReminders::class)->handleAll())
 Schedule::call(fn () => app(ScheduleBillReminders::class)->handleAll())
     ->name('bills:schedule-reminders')
     ->dailyAt('03:10')
+    ->withoutOverlapping();
+
+Schedule::call(fn () => app(SyncCalendarSubscription::class)->handleAll())
+    ->name('calendars:sync-subscriptions')
+    ->hourly()
     ->withoutOverlapping();
 
 Schedule::call(fn () => app(PurgeHousehold::class)->handleDue())
