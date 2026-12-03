@@ -88,6 +88,7 @@ class Document extends Model
             'is_private' => 'boolean',
             'expires_on' => 'date:Y-m-d',
             'size' => 'integer',
+            'notes' => 'encrypted',
         ];
     }
 }

@@ -62,6 +62,7 @@ class FamilyMember extends Model
         return [
             'relationship' => Relationship::class,
             'birthday' => 'date:Y-m-d',
+            'notes' => 'encrypted',
         ];
     }
 }

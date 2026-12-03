@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Identity\Http\Controllers\HouseholdController;
+use App\Domains\Privacy\Http\Controllers\DataController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -28,6 +29,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/household', [HouseholdController::class, 'edit'])->name('household.edit');
     Route::patch('settings/households/{household}', [HouseholdController::class, 'update'])->name('household.update');
+
+    Route::get('settings/data', [DataController::class, 'edit'])->name('data.edit');
+    Route::post('settings/data/export', [DataController::class, 'export'])->middleware('throttle:5,60')->name('data.export');
+    Route::post('settings/data/deletion', [DataController::class, 'scheduleDeletion'])->middleware('throttle:6,1')->name('data.deletion.store');
+    Route::delete('settings/data/deletion', [DataController::class, 'cancelDeletion'])->name('data.deletion.destroy');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $creator_id
+ * @property int|null $creator_id
  * @property int|null $assignee_family_member_id
  * @property int|null $parent_id
  * @property int|null $event_id

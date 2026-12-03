@@ -18,6 +18,8 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property int $owner_user_id
+ * @property Carbon|null $deletion_scheduled_for
+ * @property int|null $deletion_requested_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -28,6 +30,14 @@ class Household extends Model
 {
     /** @use HasFactory<HouseholdFactory> */
     use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['deletion_scheduled_for' => 'datetime'];
+    }
 
     /**
      * @return BelongsTo<User, $this>

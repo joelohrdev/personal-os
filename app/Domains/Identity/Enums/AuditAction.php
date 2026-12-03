@@ -6,4 +6,7 @@ enum AuditAction: string
 {
     case HouseholdCreated = 'household.created';
     case HouseholdUpdated = 'household.updated';
+    case DataExported = 'data.exported';
+    case DeletionScheduled = 'household.deletion_scheduled';
+    case DeletionCancelled = 'household.deletion_cancelled';
 }

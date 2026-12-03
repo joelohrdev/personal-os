@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $created_by
+ * @property int|null $created_by
  * @property string $raw_text
  * @property Carbon|null $processed_at
  * @property string|null $target_type

@@ -40,6 +40,6 @@ class FamilyContact extends Model
      */
     protected function casts(): array
     {
-        return ['is_emergency' => 'boolean'];
+        return ['is_emergency' => 'boolean', 'notes' => 'encrypted'];
     }
 }

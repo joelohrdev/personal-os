@@ -3,6 +3,9 @@
 use App\Domains\Documents\Actions\ScheduleDocumentReminders;
 use App\Domains\Finance\Actions\ScheduleBillReminders;
 use App\Domains\Household\Actions\ScheduleRenewalReminders;
+use App\Domains\Privacy\Actions\PruneExpiredRecords;
+use App\Domains\Privacy\Actions\PurgeHousehold;
+use App\Domains\Privacy\Support\EncryptedColumns;
 use App\Domains\Reminders\Actions\DispatchDueReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -33,3 +36,17 @@ Schedule::call(fn () => app(ScheduleBillReminders::class)->handleAll())
     ->name('bills:schedule-reminders')
     ->dailyAt('03:10')
     ->withoutOverlapping();
+
+Schedule::call(fn () => app(PurgeHousehold::class)->handleDue())
+    ->name('households:purge-deleted')
+    ->dailyAt('04:00')
+    ->withoutOverlapping();
+
+Schedule::call(fn () => app(PruneExpiredRecords::class)->handle())
+    ->name('records:prune-expired')
+    ->dailyAt('04:30')
+    ->withoutOverlapping();
+
+Artisan::command('privacy:reencrypt', function (EncryptedColumns $columns) {
+    $this->info(sprintf('Re-encrypted %d values with the current key.', $columns->reencrypt()));
+})->purpose('Re-encrypt sensitive columns with the current APP_KEY after a key rotation');
