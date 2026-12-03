@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\User;
+use App\Domains\Identity\Models\Household;
 
 test('a user can log in and reach the dashboard', function (string $device) {
-    $user = User::factory()->create();
+    $user = Household::factory()->create()->owner;
 
     $page = visit('/login');
 

@@ -1,16 +1,304 @@
-import { Head } from '@inertiajs/react';
-import { EmptyState, Page } from '@/components/page';
+import { Head, Link } from '@inertiajs/react';
+import { EmptyState, Page, Section } from '@/components/page';
+import { Button } from '@/components/ui/button';
+import { EntryList } from '@/features/calendar/entries';
+import { openQuickCapture } from '@/features/inbox/quick-capture';
+import { TaskRow } from '@/features/tasks/task-row';
+import { formatDate, label } from '@/lib/format';
 import { dashboard } from '@/routes';
+import { show as showEvent } from '@/routes/calendar/events';
+import { index as inbox } from '@/routes/inbox';
+import { index as reminders } from '@/routes/reminders';
+import { edit as review } from '@/routes/reviews';
+import { index as tasksIndex, show as showTask } from '@/routes/tasks';
+import type {
+    CalendarEntry,
+    DailyPriority,
+    Reminder,
+    ReviewType,
+    Task,
+} from '@/types';
 
-export default function Dashboard() {
+type Props = {
+    today: string;
+    period: 'morning' | 'afternoon' | 'evening';
+    counts: {
+        events: number;
+        openTasks: number;
+        overdue: number;
+        inbox: number;
+        completedToday: number;
+    };
+    priorities: DailyPriority[];
+    schedule: CalendarEntry[];
+    tasks: Task[];
+    overdueTasks: Task[];
+    upcoming: CalendarEntry[];
+    reviews: Partial<Record<ReviewType, 'draft' | 'completed'>>;
+    reminders: Reminder[];
+    canManageTasks: boolean;
+};
+
+function Stat({
+    label: text,
+    value,
+    href,
+}: {
+    label: string;
+    value: number;
+    href: Parameters<typeof Link>[0]['href'];
+}) {
+    return (
+        <Link href={href} className="rounded-lg border p-3 hover:bg-accent">
+            <span className="block text-2xl font-semibold tabular-nums">
+                {value}
+            </span>
+            <span className="text-xs text-muted-foreground">{text}</span>
+        </Link>
+    );
+}
+
+function Rituals({
+    today,
+    reviews,
+    period,
+}: Pick<Props, 'today' | 'reviews' | 'period'>) {
+    const order: ReviewType[] =
+        period === 'evening' ? ['evening', 'morning'] : ['morning', 'evening'];
+
+    return (
+        <Section title="Daily rituals">
+            <ul className="divide-y rounded-lg border">
+                {order.map((type) => (
+                    <li key={type}>
+                        <Link
+                            href={review({ date: today, type })}
+                            className="flex justify-between p-3 text-sm hover:bg-accent"
+                        >
+                            <span>{label(type)} review</span>
+                            <span className="text-muted-foreground">
+                                {reviews[type]
+                                    ? label(reviews[type])
+                                    : 'Not started'}
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </Section>
+    );
+}
+
+export default function Dashboard(props: Props) {
+    const {
+        today,
+        period,
+        counts,
+        priorities,
+        schedule,
+        tasks,
+        overdueTasks,
+        upcoming,
+        reviews,
+        reminders: unread,
+        canManageTasks,
+    } = props;
+    const needsAttention =
+        overdueTasks.length > 0 || counts.inbox > 0 || unread.length > 0;
+
     return (
         <>
             <Head title="Today" />
-            <Page title="Today">
-                <EmptyState>
-                    Nothing to show yet. Your day will appear here as you add
-                    tasks and events.
-                </EmptyState>
+            <Page
+                title={`Good ${period}.`}
+                description={formatDate(today, {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                })}
+                actions={<Button onClick={openQuickCapture}>Capture</Button>}
+            >
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <Stat
+                        label="Events today"
+                        value={counts.events}
+                        href={dashboard()}
+                    />
+                    <Stat
+                        label="Open tasks today"
+                        value={counts.openTasks}
+                        href={tasksIndex({ query: { view: 'today' } })}
+                    />
+                    <Stat
+                        label="Overdue"
+                        value={counts.overdue}
+                        href={tasksIndex({ query: { view: 'overdue' } })}
+                    />
+                    <Stat
+                        label="Completed today"
+                        value={counts.completedToday}
+                        href={tasksIndex({ query: { view: 'completed' } })}
+                    />
+                </div>
+
+                {period === 'evening' && (
+                    <Rituals today={today} reviews={reviews} period={period} />
+                )}
+
+                <div className="grid gap-6 md:grid-cols-2">
+                    <Section title="Today’s three priorities">
+                        {priorities.length === 0 ? (
+                            <EmptyState>
+                                No priorities yet.{' '}
+                                <Link
+                                    href={review({
+                                        date: today,
+                                        type: 'morning',
+                                    })}
+                                    className="underline"
+                                >
+                                    Choose them in your morning review
+                                </Link>
+                                .
+                            </EmptyState>
+                        ) : (
+                            <ul className="divide-y rounded-lg border">
+                                {priorities.map((priority) => (
+                                    <TaskRow
+                                        key={priority.id}
+                                        task={priority.task}
+                                        today={today}
+                                        canManage={canManageTasks}
+                                    />
+                                ))}
+                            </ul>
+                        )}
+                    </Section>
+
+                    <Section title="Today’s schedule">
+                        {schedule.length === 0 ? (
+                            <EmptyState>Nothing scheduled today.</EmptyState>
+                        ) : (
+                            <EntryList entries={schedule} day={today} />
+                        )}
+                    </Section>
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-2">
+                    <Section title="Tasks for today">
+                        {tasks.length === 0 ? (
+                            <EmptyState>
+                                Nothing planned or due today.
+                            </EmptyState>
+                        ) : (
+                            <ul className="divide-y rounded-lg border">
+                                {tasks.map((task) => (
+                                    <TaskRow
+                                        key={task.id}
+                                        task={task}
+                                        today={today}
+                                        canManage={canManageTasks}
+                                    />
+                                ))}
+                            </ul>
+                        )}
+                    </Section>
+
+                    <Section title="Needs attention">
+                        {!needsAttention ? (
+                            <EmptyState>All clear.</EmptyState>
+                        ) : (
+                            <ul className="divide-y rounded-lg border text-sm">
+                                {counts.inbox > 0 && (
+                                    <li>
+                                        <Link
+                                            href={inbox()}
+                                            className="block p-3 hover:bg-accent"
+                                        >
+                                            {counts.inbox} item
+                                            {counts.inbox === 1 ? '' : 's'} in
+                                            your inbox to process
+                                        </Link>
+                                    </li>
+                                )}
+                                {unread.map((reminder) => (
+                                    <li key={`reminder-${reminder.id}`}>
+                                        <Link
+                                            href={reminders()}
+                                            className="block p-3 hover:bg-accent"
+                                        >
+                                            Reminder: {reminder.title}
+                                        </Link>
+                                    </li>
+                                ))}
+                                {overdueTasks.map((task) => (
+                                    <li key={task.id}>
+                                        <Link
+                                            href={showTask(task.id)}
+                                            className="flex justify-between gap-3 p-3 hover:bg-accent"
+                                        >
+                                            <span className="truncate">
+                                                {task.title}
+                                            </span>
+                                            <span className="shrink-0 text-destructive-foreground">
+                                                Due{' '}
+                                                {formatDate(
+                                                    task.due_on ?? today,
+                                                )}
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Section>
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-2">
+                    <Section title="Coming up this week">
+                        {upcoming.length === 0 ? (
+                            <EmptyState>
+                                Nothing in the next seven days.
+                            </EmptyState>
+                        ) : (
+                            <ul className="divide-y rounded-lg border text-sm">
+                                {upcoming.map((entry) => (
+                                    <li key={entry.key}>
+                                        <Link
+                                            href={
+                                                entry.kind === 'task'
+                                                    ? showTask(entry.id)
+                                                    : showEvent(entry.id)
+                                            }
+                                            className="flex justify-between gap-3 p-3 hover:bg-accent"
+                                        >
+                                            <span className="truncate">
+                                                {entry.kind === 'task'
+                                                    ? `Due: ${entry.title}`
+                                                    : entry.title}
+                                            </span>
+                                            <span className="shrink-0 text-muted-foreground">
+                                                {formatDate(entry.start_date, {
+                                                    weekday: 'short',
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                })}{' '}
+                                                {entry.start_time}
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Section>
+                    {period !== 'evening' && (
+                        <Rituals
+                            today={today}
+                            reviews={reviews}
+                            period={period}
+                        />
+                    )}
+                </div>
             </Page>
         </>
     );

@@ -1,11 +1,12 @@
 <?php
 
+use App\Domains\Today\Http\Controllers\TodayController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', TodayController::class)->name('dashboard');
 });
 
 require __DIR__.'/settings.php';
