@@ -7,11 +7,12 @@ import {
 } from '@/components/form-fields';
 import InputError from '@/components/input-error';
 import { Page, Section } from '@/components/page';
+import { ReminderPanel } from '@/features/reminders/reminder-panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate, label, options } from '@/lib/format';
 import { archive, complete, index, reopen, show } from '@/routes/tasks';
-import type { Task } from '@/types';
+import type { Reminder, Task } from '@/types';
 
 type Props = {
     task: Task;
@@ -20,6 +21,7 @@ type Props = {
     members: { id: number; name: string }[];
     statuses: string[];
     priorities: string[];
+    reminders: Reminder[];
     canManage: boolean;
 };
 
@@ -30,6 +32,7 @@ export default function TaskShow({
     members,
     statuses,
     priorities,
+    reminders,
     canManage,
 }: Props) {
     const done = task.status === 'completed';
@@ -251,6 +254,11 @@ export default function TaskShow({
                         </ul>
                     </Section>
                 )}
+                <ReminderPanel
+                    subjectType="task"
+                    subjectId={task.id}
+                    reminders={reminders}
+                />
             </Page>
         </>
     );

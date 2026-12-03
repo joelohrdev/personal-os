@@ -10,6 +10,8 @@ use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Calendar\Queries\CalendarAgenda;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Identity\Models\Household;
+use App\Domains\Reminders\Enums\ReminderStatus;
+use App\Domains\Reminders\Models\Reminder;
 use App\Http\Controllers\Controller;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -90,6 +92,10 @@ class CalendarEventController extends Controller
             'tasks' => $event->tasks()->whereNull('archived_at')->orderBy('id')->get(['id', 'title', 'status']),
             'timezones' => timezone_identifiers_list(),
             ...$this->choices($this->household($request)),
+            'reminders' => Reminder::query()->for($request->user())->whereMorphedTo('subject', $event)
+                ->whereIn('status', [ReminderStatus::Pending, ReminderStatus::Queued, ReminderStatus::Sent])
+                ->orderBy('scheduled_at')->limit(20)->get()
+                ->map(fn (Reminder $reminder): array => $reminder->present($request->user()->displayTimezone())),
             'canManage' => $request->user()->can('update', $event),
         ]);
     }

@@ -4,6 +4,7 @@ use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\CalendarEventController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
+use App\Domains\Reminders\Http\Controllers\ReminderController;
 use App\Domains\Reviews\Http\Controllers\DailyReviewController;
 use App\Domains\Tasks\Http\Controllers\DailyPriorityController;
 use App\Domains\Tasks\Http\Controllers\TaskController;
@@ -27,6 +28,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::put('priorities/{date}', [DailyPriorityController::class, 'update'])->name('priorities.update')->where('date', '\d{4}-\d{2}-\d{2}');
     Route::post('priorities/{date}/carry-over', [DailyPriorityController::class, 'carryOver'])->name('priorities.carry-over')->where('date', '\d{4}-\d{2}-\d{2}');
+
+    Route::get('reminders', [ReminderController::class, 'index'])->name('reminders.index');
+    Route::post('reminders', [ReminderController::class, 'store'])->name('reminders.store');
+    Route::post('reminders/{reminder}/read', [ReminderController::class, 'read'])->name('reminders.read');
+    Route::delete('reminders/{reminder}', [ReminderController::class, 'destroy'])->name('reminders.destroy');
 
     Route::get('reviews', [DailyReviewController::class, 'index'])->name('reviews.index');
     Route::get('reviews/{date}/{type}', [DailyReviewController::class, 'edit'])->name('reviews.edit')->where('date', '\d{4}-\d{2}-\d{2}');

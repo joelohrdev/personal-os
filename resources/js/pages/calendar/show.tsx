@@ -4,6 +4,7 @@ import TaskController from '@/actions/App/Domains/Tasks/Http/Controllers/TaskCon
 import { DeleteButton } from '@/components/delete-button';
 import InputError from '@/components/input-error';
 import { Page, Section } from '@/components/page';
+import { ReminderPanel } from '@/features/reminders/reminder-panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { EventFields } from '@/features/calendar/event-fields';
@@ -11,7 +12,7 @@ import { label } from '@/lib/format';
 import { index } from '@/routes/calendar';
 import { destroy } from '@/routes/calendar/events';
 import { show as showTask } from '@/routes/tasks';
-import type { CalendarEventForm, CalendarSummary } from '@/types';
+import type { Reminder, CalendarEventForm, CalendarSummary } from '@/types';
 
 type Props = {
     event: CalendarEventForm;
@@ -19,6 +20,7 @@ type Props = {
     timezones: string[];
     calendars: CalendarSummary[];
     members: { id: number; name: string }[];
+    reminders: Reminder[];
     canManage: boolean;
 };
 
@@ -28,6 +30,7 @@ export default function CalendarEventShow({
     timezones,
     calendars,
     members,
+    reminders,
     canManage,
 }: Props) {
     return (
@@ -123,6 +126,11 @@ export default function CalendarEventShow({
                         </Form>
                     )}
                 </Section>
+                <ReminderPanel
+                    subjectType="event"
+                    subjectId={event.id}
+                    reminders={reminders}
+                />
             </Page>
         </>
     );

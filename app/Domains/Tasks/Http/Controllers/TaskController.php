@@ -4,6 +4,8 @@ namespace App\Domains\Tasks\Http\Controllers;
 
 use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Family\Models\FamilyMember;
+use App\Domains\Reminders\Enums\ReminderStatus;
+use App\Domains\Reminders\Models\Reminder;
 use App\Domains\Tasks\Actions\CreateTask;
 use App\Domains\Tasks\Actions\SyncTaskTags;
 use App\Domains\Tasks\Enums\TaskPriority;
@@ -71,6 +73,10 @@ class TaskController extends Controller
             'members' => FamilyMember::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
             'statuses' => array_column($task->status === TaskStatus::Completed ? [TaskStatus::Completed] : TaskStatus::selectable(), 'value'),
             'priorities' => array_column(TaskPriority::cases(), 'value'),
+            'reminders' => Reminder::query()->for($request->user())->whereMorphedTo('subject', $task)
+                ->whereIn('status', [ReminderStatus::Pending, ReminderStatus::Queued, ReminderStatus::Sent])
+                ->orderBy('scheduled_at')->limit(20)->get()
+                ->map(fn (Reminder $reminder): array => $reminder->present($request->user()->displayTimezone())),
             'canManage' => $request->user()->can('update', $task),
         ]);
     }
