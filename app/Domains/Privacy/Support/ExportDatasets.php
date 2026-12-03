@@ -26,6 +26,7 @@ use App\Domains\Household\Models\MaintenanceLog;
 use App\Domains\Household\Models\MileageReading;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
+use App\Domains\Intelligence\Models\AiProposal;
 use App\Domains\Journal\Models\JournalEntry;
 use App\Domains\Journal\Models\LearningItem;
 use App\Domains\Meals\Models\MealPlanEntry;
@@ -113,6 +114,7 @@ class ExportDatasets
             'weekly_reviews' => WeeklyReview::query()->whereBelongsTo($user),
             'monthly_reviews' => MonthlyReview::query()->whereBelongsTo($user),
             'daily_priorities' => DailyPriority::query()->whereBelongsTo($user),
+            'ai_proposals' => AiProposal::query()->forHousehold($household)->whereBelongsTo($user),
             'reminders' => Reminder::query()->forHousehold($household)->where('recipient_user_id', $user->id),
         ];
     }

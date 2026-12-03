@@ -23,9 +23,12 @@ import {
     PiggyBank,
     Receipt,
     ShoppingCart,
+    Sparkles,
     UtensilsCrossed,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
+import { index as assistant } from '@/routes/assistant';
+import { show as briefing } from '@/routes/briefings';
 import { index as inbox } from '@/routes/inbox';
 import { index as calendar } from '@/routes/calendar';
 import { index as insights } from '@/routes/insights';
@@ -99,6 +102,7 @@ export const navigationGroups: NavGroup[] = [
     {
         title: 'Resources',
         items: [
+            { title: 'Assistant', href: assistant(), icon: Sparkles },
             {
                 title: 'Settings',
                 href: profile(),
@@ -111,6 +115,7 @@ export const navigationGroups: NavGroup[] = [
 
 /** Destinations reachable from the command palette but not listed in the sidebar. */
 export const extraCommands: NavItem[] = [
+    { title: 'Briefing', href: briefing('daily'), icon: Sparkles },
     { title: 'Household settings', href: household(), icon: House },
     { title: 'Security settings', href: security(), icon: ShieldCheck },
     { title: 'Appearance settings', href: appearance(), icon: Palette },

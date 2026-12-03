@@ -17,6 +17,7 @@ use App\Domains\Household\Http\Controllers\AssetController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
 use App\Domains\Insights\Http\Controllers\InsightsController;
+use App\Domains\Intelligence\Http\Controllers\AssistantController;
 use App\Domains\Intelligence\Http\Controllers\BriefingController;
 use App\Domains\Journal\Http\Controllers\JournalController;
 use App\Domains\Journal\Http\Controllers\LearningController;
@@ -78,6 +79,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('inbox/{item}/process', [InboxController::class, 'process'])->name('inbox.process');
     Route::post('inbox/{item}/split', [InboxController::class, 'split'])->name('inbox.split');
     Route::post('inbox/{item}/suggest', [BriefingController::class, 'suggestSplit'])->middleware('throttle:20,1')->name('inbox.suggest');
+    Route::get('assistant', [AssistantController::class, 'index'])->name('assistant.index');
+    Route::post('assistant/proposals', [AssistantController::class, 'store'])->middleware('throttle:10,1')->name('assistant.proposals.store');
+    Route::post('assistant/proposals/{proposal}/approve', [AssistantController::class, 'approve'])->name('assistant.proposals.approve');
+    Route::post('assistant/proposals/{proposal}/reject', [AssistantController::class, 'reject'])->name('assistant.proposals.reject');
     Route::get('briefings/{kind}', [BriefingController::class, 'show'])->middleware('throttle:30,1')->name('briefings.show');
 
     Route::get('calendar', [CalendarEventController::class, 'index'])->name('calendar.index');

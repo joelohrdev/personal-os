@@ -21,6 +21,7 @@ class PurgeHousehold
      * @var list<string>
      */
     public const array TABLES = [
+        'ai_proposals',
         'reminders',
         'tasks',
         'inbox_items',
