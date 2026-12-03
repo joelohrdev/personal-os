@@ -29,6 +29,7 @@ type Props = {
     freeSlot: string | null;
     tasks: { id: number; title: string; status: string }[];
     timezones: string[];
+    categories: string[];
     calendars: CalendarSummary[];
     members: { id: number; name: string }[];
     reminders: Reminder[];
@@ -43,6 +44,7 @@ export default function CalendarEventShow({
     freeSlot,
     tasks,
     timezones,
+    categories,
     calendars,
     members,
     reminders,
@@ -157,6 +159,7 @@ export default function CalendarEventShow({
                                 date={event.start_date}
                                 timezone={event.timezone}
                                 timezones={timezones}
+                                categories={categories}
                                 calendars={calendars}
                                 members={members}
                                 errors={errors}

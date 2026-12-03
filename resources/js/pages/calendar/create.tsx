@@ -11,6 +11,7 @@ type Props = {
     date: string;
     timezone: string;
     timezones: string[];
+    categories: string[];
     calendars: CalendarSummary[];
     members: { id: number; name: string }[];
 };

@@ -3,6 +3,7 @@
 use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\CalendarEventController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
+use App\Domains\Family\Http\Controllers\FamilyRecordController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
 use App\Domains\Reminders\Http\Controllers\ReminderController;
@@ -15,6 +16,15 @@ use App\Domains\Tasks\Http\Controllers\TimeBlockController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('family/contacts', [FamilyRecordController::class, 'storeContact'])->name('family.contacts.store');
+    Route::delete('family/contacts/{contact}', [FamilyRecordController::class, 'destroyContact'])->name('family.contacts.destroy');
+    Route::post('family/dates', [FamilyRecordController::class, 'storeDate'])->name('family.dates.store');
+    Route::delete('family/dates/{date}', [FamilyRecordController::class, 'destroyDate'])->name('family.dates.destroy');
+    Route::post('family/gifts', [FamilyRecordController::class, 'storeGift'])->name('family.gifts.store');
+    Route::patch('family/gifts/{gift}', [FamilyRecordController::class, 'updateGift'])->name('family.gifts.update');
+    Route::delete('family/gifts/{gift}', [FamilyRecordController::class, 'destroyGift'])->name('family.gifts.destroy');
+    Route::post('family/{member}/check-ins', [FamilyRecordController::class, 'storeCheckIn'])->name('family.check-ins.store');
+
     Route::resource('family', FamilyMemberController::class)
         ->parameters(['family' => 'member'])
         ->only(['index', 'store', 'show', 'update', 'destroy']);

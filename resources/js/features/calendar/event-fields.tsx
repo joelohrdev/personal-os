@@ -8,6 +8,7 @@ import InputError from '@/components/input-error';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { RepeatFields } from '@/features/calendar/repeat-fields';
+import { options } from '@/lib/format';
 import type { CalendarEventForm, CalendarSummary } from '@/types';
 
 export function EventFields({
@@ -15,6 +16,7 @@ export function EventFields({
     date,
     timezone,
     timezones,
+    categories,
     calendars,
     members,
     errors,
@@ -24,6 +26,7 @@ export function EventFields({
     date: string;
     timezone: string;
     timezones: string[];
+    categories: string[];
     calendars: CalendarSummary[];
     members: { id: number; name: string }[];
     errors: Record<string, string>;
@@ -142,6 +145,13 @@ export function EventFields({
                 </fieldset>
             )}
             {!oneOccurrence && <RepeatFields event={event} errors={errors} />}
+            <SelectField
+                label="Category"
+                name="category"
+                defaultValue={event?.category ?? 'general'}
+                options={options(categories)}
+                error={errors.category}
+            />
             <TextareaField
                 label="Notes"
                 name="notes"

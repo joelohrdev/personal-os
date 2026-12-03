@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
  * Events (with recurring occurrences expanded) and task deadlines for a range of the
  * viewer's local days.
  *
- * @phpstan-type Entry array{key: string, kind: 'event'|'task', id: int, occurrence: string|null, title: string, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
+ * @phpstan-type Entry array{key: string, kind: 'event'|'task', id: int, occurrence: string|null, title: string, category: string|null, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
  */
 class CalendarAgenda
 {
@@ -189,6 +189,7 @@ class CalendarAgenda
             'id' => $event->id,
             'occurrence' => $occurrence,
             'title' => $overrides['title'] ?? $event->title,
+            'category' => $event->category->value,
             'all_day' => $event->all_day,
             'start_date' => $start?->toDateString() ?? $startDate,
             'end_date' => $lastInstant?->toDateString() ?? $endDate,
@@ -230,6 +231,7 @@ class CalendarAgenda
             'id' => $task->id,
             'occurrence' => null,
             'title' => $task->title,
+            'category' => null,
             'all_day' => true,
             'start_date' => (string) $task->due_on?->toDateString(),
             'end_date' => (string) $task->due_on?->toDateString(),

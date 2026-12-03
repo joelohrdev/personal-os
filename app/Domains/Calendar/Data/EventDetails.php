@@ -2,6 +2,7 @@
 
 namespace App\Domains\Calendar\Data;
 
+use App\Domains\Calendar\Enums\EventCategory;
 use Carbon\CarbonImmutable;
 
 /**
@@ -25,6 +26,7 @@ class EventDetails
         public ?string $notes = null,
         public array $familyMemberIds = [],
         public ?RecurrenceRule $recurrence = null,
+        public EventCategory $category = EventCategory::General,
     ) {}
 
     public function startsAt(): ?CarbonImmutable

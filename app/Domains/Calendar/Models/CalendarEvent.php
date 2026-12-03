@@ -3,6 +3,7 @@
 namespace App\Domains\Calendar\Models;
 
 use App\Domains\Calendar\Data\RecurrenceRule;
+use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Identity\Models\Concerns\BelongsToHousehold;
 use App\Domains\Identity\Policies\HouseholdRecordPolicy;
@@ -35,18 +36,24 @@ use Illuminate\Support\Carbon;
  * @property string|null $location
  * @property string|null $notes
  * @property string|null $recurrence_rule
+ * @property EventCategory $category
  * @property Carbon|null $recurrence_until
  * @property-read Collection<int, EventException> $exceptions
  * @property-read Calendar $calendar
  * @property-read Collection<int, FamilyMember> $familyMembers
  */
-#[Fillable(['calendar_id', 'title', 'all_day', 'starts_at', 'ends_at', 'local_start_date', 'local_end_date', 'timezone', 'location', 'notes', 'recurrence_rule', 'recurrence_until'])]
+#[Fillable(['calendar_id', 'title', 'all_day', 'starts_at', 'ends_at', 'local_start_date', 'local_end_date', 'timezone', 'location', 'notes', 'recurrence_rule', 'recurrence_until', 'category'])]
 #[UseFactory(CalendarEventFactory::class)]
 #[UsePolicy(HouseholdRecordPolicy::class)]
 class CalendarEvent extends Model
 {
     /** @use HasFactory<CalendarEventFactory> */
     use BelongsToHousehold, HasFactory;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['category' => 'general'];
 
     /**
      * @return BelongsTo<Calendar, $this>
@@ -120,6 +127,7 @@ class CalendarEvent extends Model
             'local_start_date' => 'date:Y-m-d',
             'local_end_date' => 'date:Y-m-d',
             'recurrence_until' => 'date:Y-m-d',
+            'category' => EventCategory::class,
         ];
     }
 }

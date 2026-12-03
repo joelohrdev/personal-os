@@ -2,18 +2,47 @@ import { Form, Head, Link } from '@inertiajs/react';
 import FamilyMemberController from '@/actions/App/Domains/Family/Http/Controllers/FamilyMemberController';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { ContactForm } from '@/features/family/contact-form';
+import { ContactList } from '@/features/family/contact-list';
 import { MemberFields } from '@/features/family/member-fields';
+import { UpcomingDates } from '@/features/family/upcoming-dates';
+import { TaskRow } from '@/features/tasks/task-row';
+import { formatDate } from '@/lib/format';
 import { index, show } from '@/routes/family';
-import type { FamilyMember } from '@/types';
+import type {
+    CalendarEntry,
+    FamilyContact,
+    FamilyMember,
+    Task,
+    UpcomingDate,
+} from '@/types';
+
+type MemberCard = Pick<
+    FamilyMember,
+    'id' | 'name' | 'relationship' | 'color'
+> & {
+    open_tasks_count: number;
+    next_event: CalendarEntry | null;
+};
 
 type Props = {
-    members: FamilyMember[];
+    members: MemberCard[];
+    upcomingDates: UpcomingDate[];
+    emergencyContacts: FamilyContact[];
+    chores: (Task & {
+        assignee: { id: number; name: string; color: string };
+    })[];
+    today: string;
     relationships: string[];
     canManage: boolean;
 };
 
 export default function FamilyIndex({
     members,
+    upcomingDates,
+    emergencyContacts,
+    chores,
+    today,
     relationships,
     canManage,
 }: Props) {
@@ -24,31 +53,78 @@ export default function FamilyIndex({
                 {members.length === 0 ? (
                     <EmptyState>No family profiles yet.</EmptyState>
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="grid gap-3 sm:grid-cols-2">
                         {members.map((member) => (
                             <li key={member.id}>
                                 <Link
                                     href={show(member.id)}
-                                    className="flex items-center gap-3 p-3 hover:bg-accent"
+                                    className="block rounded-lg border p-3 hover:bg-accent"
                                 >
-                                    <span
-                                        aria-hidden
-                                        className="size-3 rounded-full"
-                                        style={{
-                                            backgroundColor: member.color,
-                                        }}
-                                    />
-                                    <span className="font-medium">
-                                        {member.name}
+                                    <span className="flex items-center gap-2">
+                                        <span
+                                            aria-hidden
+                                            className="size-3 rounded-full"
+                                            style={{
+                                                backgroundColor: member.color,
+                                            }}
+                                        />
+                                        <span className="font-medium">
+                                            {member.name}
+                                        </span>
+                                        <span className="text-sm text-muted-foreground capitalize">
+                                            {member.relationship}
+                                        </span>
                                     </span>
-                                    <span className="text-sm text-muted-foreground capitalize">
-                                        {member.relationship}
+                                    <span className="mt-1 block text-sm text-muted-foreground">
+                                        {member.next_event
+                                            ? `Next: ${member.next_event.title}, ${formatDate(member.next_event.start_date)} ${member.next_event.start_time ?? ''}`
+                                            : 'Nothing this week'}
+                                        {' · '}
+                                        {member.open_tasks_count} open{' '}
+                                        {member.open_tasks_count === 1
+                                            ? 'task'
+                                            : 'tasks'}
                                     </span>
                                 </Link>
                             </li>
                         ))}
                     </ul>
                 )}
+
+                <Section title="Coming up">
+                    <UpcomingDates dates={upcomingDates} />
+                </Section>
+
+                <Section title="Chores and shared responsibilities">
+                    {chores.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            Repeating tasks assigned to someone show here.
+                        </p>
+                    ) : (
+                        <ul className="divide-y rounded-lg border">
+                            {chores.map((chore) => (
+                                <TaskRow
+                                    key={chore.id}
+                                    task={{
+                                        ...chore,
+                                        title: `${chore.title} · ${chore.assignee.name}`,
+                                    }}
+                                    today={today}
+                                    canManage={canManage}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                </Section>
+
+                <Section title="Emergency contacts">
+                    <ContactList
+                        contacts={emergencyContacts}
+                        canManage={canManage}
+                        showPerson
+                    />
+                    {canManage && <ContactForm />}
+                </Section>
 
                 {canManage && (
                     <Section title="Add a person">

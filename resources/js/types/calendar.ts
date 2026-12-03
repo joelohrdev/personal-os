@@ -4,6 +4,7 @@ export type CalendarEntry = {
     id: number;
     occurrence: string | null;
     title: string;
+    category: string | null;
     all_day: boolean;
     start_date: string;
     end_date: string;
@@ -33,6 +34,7 @@ export type CalendarEventForm = {
     timezone: string;
     location: string | null;
     notes: string | null;
+    category: string;
     start_date: string;
     end_date: string;
     start_time: string | null;

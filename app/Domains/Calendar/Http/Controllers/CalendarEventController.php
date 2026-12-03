@@ -5,6 +5,7 @@ namespace App\Domains\Calendar\Http\Controllers;
 use App\Domains\Calendar\Actions\SaveCalendarEvent;
 use App\Domains\Calendar\Actions\UpdateEventOccurrence;
 use App\Domains\Calendar\Enums\CalendarView;
+use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Http\Requests\CalendarEventRequest;
 use App\Domains\Calendar\Models\Calendar;
 use App\Domains\Calendar\Models\CalendarEvent;
@@ -60,6 +61,7 @@ class CalendarEventController extends Controller
             'date' => $this->requestedDate($request) ?? $request->user()->localDate(),
             'timezone' => $request->user()->displayTimezone(),
             'timezones' => timezone_identifiers_list(),
+            'categories' => array_column(EventCategory::cases(), 'value'),
             ...$this->choices($this->household($request)),
         ]);
     }
@@ -88,6 +90,7 @@ class CalendarEventController extends Controller
         return Inertia::render('calendar/show', [
             'event' => [
                 ...$event->only('id', 'calendar_id', 'all_day', 'timezone', 'notes'),
+                'category' => $event->category->value,
                 'title' => $entry['title'],
                 'location' => $entry['location'],
                 'start_date' => $entry['start_date'],
@@ -112,6 +115,7 @@ class CalendarEventController extends Controller
             ),
             'tasks' => $event->tasks()->whereNull('archived_at')->orderBy('id')->get(['id', 'title', 'status']),
             'timezones' => timezone_identifiers_list(),
+            'categories' => array_column(EventCategory::cases(), 'value'),
             ...$this->choices($household),
             'reminders' => Reminder::query()->for($user)->whereMorphedTo('subject', $event)
                 ->whereIn('status', [ReminderStatus::Pending, ReminderStatus::Queued, ReminderStatus::Sent])

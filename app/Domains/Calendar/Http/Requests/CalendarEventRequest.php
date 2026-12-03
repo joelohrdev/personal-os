@@ -4,6 +4,7 @@ namespace App\Domains\Calendar\Http\Requests;
 
 use App\Domains\Calendar\Data\EventDetails;
 use App\Domains\Calendar\Data\RecurrenceRule;
+use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Enums\RecurrenceFrequency;
 use App\Domains\Identity\Http\Requests\HouseholdFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -28,6 +29,7 @@ class CalendarEventRequest extends HouseholdFormRequest
             'timezone' => ['required', 'timezone:all'],
             'location' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'category' => ['nullable', Rule::enum(EventCategory::class)],
             'family_member_ids' => ['nullable', 'array', 'max:50'],
             'family_member_ids.*' => ['integer', 'distinct', $this->inHousehold('family_members')],
             'repeat' => ['nullable', Rule::enum(RecurrenceFrequency::class)],
@@ -86,6 +88,7 @@ class CalendarEventRequest extends HouseholdFormRequest
                 until: $this->filled('repeat_until') ? $this->string('repeat_until')->toString() : null,
                 count: $this->filled('repeat_count') ? $this->integer('repeat_count') : null,
             ) : null,
+            category: EventCategory::tryFrom($this->string('category')->toString()) ?? EventCategory::General,
         );
     }
 
