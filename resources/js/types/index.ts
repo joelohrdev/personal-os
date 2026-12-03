@@ -1,4 +1,5 @@
 export type * from './family';
+export type * from './inbox';
 export type * from './tasks';
 export type * from './auth';
 export type * from './navigation';

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domains\Identity\Models\Household;
+use App\Domains\Tasks\Models\Task;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -27,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        Relation::morphMap(['household' => Household::class]);
+        Relation::morphMap(['household' => Household::class, 'task' => Task::class]);
     }
 
     /**

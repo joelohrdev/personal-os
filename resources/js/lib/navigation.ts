@@ -6,8 +6,10 @@ import {
     House,
     Users,
     ListTodo,
+    Inbox,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
+import { index as inbox } from '@/routes/inbox';
 import { index as family } from '@/routes/family';
 import { edit as appearance } from '@/routes/appearance';
 import { dashboard } from '@/routes';
@@ -25,6 +27,7 @@ export const navigationGroups: NavGroup[] = [
         title: 'Workspace',
         items: [
             { title: 'Today', href: dashboard(), icon: Sun, mobile: true },
+            { title: 'Inbox', href: inbox(), icon: Inbox, mobile: true },
             { title: 'Tasks', href: tasks(), icon: ListTodo, mobile: true },
         ],
     },
