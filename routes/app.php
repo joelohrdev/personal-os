@@ -8,6 +8,8 @@ use App\Domains\Family\Http\Controllers\FamilyRecordController;
 use App\Domains\Goals\Http\Controllers\GoalController;
 use App\Domains\Goals\Http\Controllers\GoalRecordController;
 use App\Domains\Goals\Http\Controllers\LifeAreaController;
+use App\Domains\Habits\Http\Controllers\HabitController;
+use App\Domains\Habits\Http\Controllers\HabitLogController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
 use App\Domains\Projects\Http\Controllers\ProjectController;
@@ -32,6 +34,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('family/gifts/{gift}', [FamilyRecordController::class, 'destroyGift'])->name('family.gifts.destroy');
     Route::post('family/{member}/check-ins', [FamilyRecordController::class, 'storeCheckIn'])->name('family.check-ins.store');
 
+    Route::resource('habits', HabitController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+    Route::post('habits/{habit}/archive', [HabitController::class, 'archive'])->name('habits.archive');
+    Route::put('habits/{habit}/logs/{date}', [HabitLogController::class, 'update'])->name('habits.logs.update')->where('date', '\d{4}-\d{2}-\d{2}');
+    Route::delete('habits/{habit}/logs/{date}', [HabitLogController::class, 'destroy'])->name('habits.logs.destroy')->where('date', '\d{4}-\d{2}-\d{2}');
     Route::resource('projects', ProjectController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::patch('projects/{project}/status', [ProjectController::class, 'status'])->name('projects.status');
     Route::post('projects/{project}/milestones', [ProjectRecordController::class, 'storeMilestone'])->name('projects.milestones.store');

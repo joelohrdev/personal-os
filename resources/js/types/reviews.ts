@@ -62,6 +62,7 @@ export type WeeklySummary = {
     family: { dates: UpcomingDate[] };
     maintenance: { id: number; title: string; due_on: string | null }[];
     goals: { updates: number };
+    habits?: { id: number; name: string; done: number; expected: number }[];
     projects: {
         id: number;
         title: string;

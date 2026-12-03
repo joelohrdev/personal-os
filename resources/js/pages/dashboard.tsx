@@ -3,10 +3,12 @@ import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { EntryList } from '@/features/calendar/entries';
 import { openQuickCapture } from '@/features/inbox/quick-capture';
+import { HabitCheck } from '@/features/habits/habit-check';
 import { TaskRow } from '@/features/tasks/task-row';
 import { formatDate, label } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { show as showEvent } from '@/routes/calendar/events';
+import { show as showHabit } from '@/routes/habits';
 import { index as inbox } from '@/routes/inbox';
 import { show as showMaintenance } from '@/routes/maintenance';
 import { index as reminders } from '@/routes/reminders';
@@ -18,6 +20,7 @@ import type {
     Reminder,
     ReviewType,
     Task,
+    TodayHabit,
 } from '@/types';
 
 type Props = {
@@ -38,6 +41,7 @@ type Props = {
     reviews: Partial<Record<ReviewType, 'draft' | 'completed'>>;
     reminders: Reminder[];
     maintenance: { id: number; title: string; due_on: string }[];
+    habits: TodayHabit[];
     canManageTasks: boolean;
 };
 
@@ -104,6 +108,7 @@ export default function Dashboard(props: Props) {
         reviews,
         reminders: unread,
         maintenance,
+        habits,
         canManageTasks,
     } = props;
     const needsAttention =
@@ -180,6 +185,38 @@ export default function Dashboard(props: Props) {
                             </ul>
                         )}
                     </Section>
+
+                    {habits.length > 0 && (
+                        <Section title="Habits">
+                            <ul className="divide-y rounded-lg border">
+                                {habits.map((habit) => (
+                                    <li
+                                        key={habit.id}
+                                        className="flex items-center gap-3 p-3 text-sm"
+                                    >
+                                        <HabitCheck
+                                            habitId={habit.id}
+                                            name={habit.name}
+                                            day={habit.today}
+                                        />
+                                        <Link
+                                            href={showHabit(habit.id)}
+                                            className="flex-1"
+                                        >
+                                            {habit.name}
+                                        </Link>
+                                        <span className="text-xs text-muted-foreground">
+                                            {habit.week
+                                                ? `${habit.week.done}/${habit.week.target} this week`
+                                                : habit.streak > 0
+                                                  ? `${habit.streak}-day streak`
+                                                  : ''}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Section>
+                    )}
 
                     <Section title="Today’s schedule">
                         {schedule.length === 0 ? (

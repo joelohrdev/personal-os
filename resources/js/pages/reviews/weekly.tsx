@@ -283,6 +283,24 @@ export default function WeeklyReviewPage({
                     />
                 </Section>
 
+                {(summary.habits ?? []).length > 0 && (
+                    <Section title="Habits">
+                        <ul className="space-y-1 text-sm">
+                            {(summary.habits ?? []).map((habit) => (
+                                <li key={habit.id}>
+                                    {habit.name}{' '}
+                                    <span className="text-muted-foreground">
+                                        {habit.done} of {habit.expected}{' '}
+                                        {habit.expected === 1
+                                            ? 'time'
+                                            : 'times'}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </Section>
+                )}
+
                 <Section title="Active projects">
                     {activeProjects.length === 0 ? (
                         <p className="text-sm text-muted-foreground">

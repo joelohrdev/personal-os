@@ -16,6 +16,7 @@ import { ProgressBar } from '@/features/goals/progress-bar';
 import { TaskRow } from '@/features/tasks/task-row';
 import { formatDate, label, options } from '@/lib/format';
 import { destroy, index, show } from '@/routes/goals';
+import { show as showHabit } from '@/routes/habits';
 import { show as showProject } from '@/routes/projects';
 import {
     destroy as destroyMilestone,
@@ -34,6 +35,7 @@ type Props = GoalFormOptions & {
     goal: Goal;
     children: GoalSummary[];
     projects: { id: number; title: string; status: string }[];
+    habits: { id: number; name: string; archived_at: string | null }[];
     milestones: GoalMilestone[];
     updates: GoalUpdate[];
     tasks: Task[];
@@ -48,6 +50,7 @@ export default function GoalShow({
     goal,
     children,
     projects,
+    habits,
     milestones,
     updates,
     tasks,
@@ -325,6 +328,29 @@ export default function GoalShow({
                         </ul>
                     )}
                 </Section>
+
+                {habits.length > 0 && (
+                    <Section title="Your habits for this goal">
+                        <ul className="space-y-1 text-sm">
+                            {habits.map((habit) => (
+                                <li key={habit.id}>
+                                    <Link
+                                        href={showHabit(habit.id)}
+                                        className="underline"
+                                    >
+                                        {habit.name}
+                                    </Link>
+                                    {habit.archived_at && (
+                                        <span className="text-muted-foreground">
+                                            {' '}
+                                            · archived
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </Section>
+                )}
 
                 <Section title="Daily actions">
                     {tasks.length === 0 ? (

@@ -3,6 +3,8 @@
 namespace App\Domains\Today\Queries;
 
 use App\Domains\Calendar\Queries\CalendarAgenda;
+use App\Domains\Habits\Models\Habit;
+use App\Domains\Habits\Queries\HabitStats;
 use App\Domains\Household\Models\MaintenanceItem;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
@@ -22,7 +24,7 @@ class BuildTodayDashboard
 {
     private const array TASK_COLUMNS = ['id', 'title', 'status', 'priority', 'due_on', 'scheduled_on', 'assignee_family_member_id'];
 
-    public function __construct(private TaskList $taskList, private CalendarAgenda $agenda) {}
+    public function __construct(private TaskList $taskList, private CalendarAgenda $agenda, private HabitStats $habitStats) {}
 
     /**
      * @return array<string, mixed>
@@ -68,9 +70,31 @@ class BuildTodayDashboard
                 ->orderBy('due_on')
                 ->limit(5)
                 ->get(['id', 'title', 'due_on']),
+            'habits' => $this->habits($user, $today),
             'reviews' => DailyReview::query()->whereBelongsTo($user)->where('local_date', $today)->pluck('status', 'type'),
             'reminders' => Reminder::query()->for($user)->unread()->latest('scheduled_at')->limit(5)->get()
                 ->map(fn (Reminder $reminder): array => $reminder->present($timezone)),
         ];
+    }
+
+    /**
+     * Habits expected today, with today's value and, for flexible habits, the week so far.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function habits(User $user, string $today): array
+    {
+        $habits = Habit::query()->whereBelongsTo($user)->whereNull('archived_at')->orderBy('name')->get();
+        $stats = $this->habitStats->handle($habits, $today, 1);
+
+        return array_values($habits
+            ->filter(fn (Habit $habit): bool => $habit->isScheduledOn($today))
+            ->map(fn (Habit $habit): array => [
+                ...$habit->only('id', 'name', 'schedule', 'target', 'unit', 'times_per_week'),
+                'today' => $stats[$habit->id]['today'],
+                'week' => $stats[$habit->id]['week'],
+                'streak' => $stats[$habit->id]['streak'],
+            ])
+            ->all());
     }
 }

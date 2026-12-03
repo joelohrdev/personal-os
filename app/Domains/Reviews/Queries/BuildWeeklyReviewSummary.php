@@ -5,6 +5,9 @@ namespace App\Domains\Reviews\Queries;
 use App\Domains\Calendar\Queries\CalendarAgenda;
 use App\Domains\Family\Queries\UpcomingDates;
 use App\Domains\Goals\Models\GoalUpdate;
+use App\Domains\Habits\Enums\HabitSchedule;
+use App\Domains\Habits\Models\Habit;
+use App\Domains\Habits\Models\HabitLog;
 use App\Domains\Household\Models\MaintenanceItem;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
@@ -132,7 +135,39 @@ class BuildWeeklyReviewSummary
                     ->count(),
             ],
             'projects' => $this->activeProjects($household),
+            'habits' => $this->habits($user, $from),
         ];
+    }
+
+    /**
+     * How often each habit was done in the week, against how often it was expected.
+     * Extra days beyond a chosen-day schedule are not counted, matching adherence.
+     *
+     * @return list<array{id: int, name: string, done: int, expected: int}>
+     */
+    private function habits(User $user, CarbonImmutable $from): array
+    {
+        $to = $from->addDays(6)->toDateString();
+        $habits = Habit::query()->whereBelongsTo($user)
+            ->where('starts_on', '<=', $to)
+            ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhere('archived_at', '>=', $from))
+            ->with(['logs' => fn ($query) => $query->whereBetween('local_date', [$from->toDateString(), $to])])
+            ->orderBy('name')
+            ->get();
+
+        return array_values($habits->map(function (Habit $habit) use ($from): array {
+            $days = collect(range(0, 6))->map(fn (int $offset): string => $from->addDays($offset)->toDateString());
+            $values = $habit->logs->mapWithKeys(fn (HabitLog $log): array => [$log->local_date->toDateString() => $log->value]);
+
+            return [
+                'id' => $habit->id,
+                'name' => $habit->name,
+                'done' => $days->filter(fn (string $day): bool => $habit->isScheduledOn($day) && $habit->isMet($values->get($day)))->count(),
+                'expected' => $habit->schedule === HabitSchedule::Weekly
+                    ? (int) $habit->times_per_week
+                    : $days->filter(fn (string $day): bool => $habit->isScheduledOn($day))->count(),
+            ];
+        })->all());
     }
 
     /**

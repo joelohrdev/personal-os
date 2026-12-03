@@ -10,6 +10,7 @@ use App\Domains\Goals\Http\Requests\GoalRequest;
 use App\Domains\Goals\Models\Goal;
 use App\Domains\Goals\Models\LifeArea;
 use App\Domains\Goals\Queries\GoalProgress;
+use App\Domains\Habits\Models\Habit;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Projects\Models\Project;
 use App\Domains\Tasks\Models\Task;
@@ -71,6 +72,7 @@ class GoalController extends Controller
             'children' => $goal->children()->orderBy('title')->get(self::LIST_COLUMNS)
                 ->map(fn (Goal $child): array => [...$child->toArray(), 'percent' => $percentages[$child->id] ?? null]),
             'milestones' => $goal->milestones()->get(),
+            'habits' => Habit::query()->whereBelongsTo($request->user())->where('goal_id', $goal->id)->orderBy('name')->get(['id', 'name', 'archived_at']),
             'projects' => Project::query()->forHousehold($household)->where('goal_id', $goal->id)->orderBy('title')->get(['id', 'title', 'status']),
             'updates' => $goal->updates()->with('user:id,name')->latest('recorded_at')->latest('id')->limit(100)->get(),
             'tasks' => $goal->tasks()->whereNull('archived_at')->orderByRaw('status = ?', ['completed'])->orderBy('due_on')->limit(100)
