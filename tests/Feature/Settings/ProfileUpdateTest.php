@@ -124,3 +124,22 @@ test('correct password must be provided to delete account', function () {
 
     expect($user->fresh())->not->toBeNull();
 });
+
+test('timezone can be chosen and reset to the default', function () {
+    $user = User::factory()->create();
+    $profile = ['name' => $user->name, 'email' => $user->email];
+
+    $this->actingAs($user)->patch(route('profile.update'), [...$profile, 'timezone' => 'Asia/Tokyo']);
+    expect($user->refresh()->timezone)->toBe('Asia/Tokyo');
+
+    $this->actingAs($user)->patch(route('profile.update'), [...$profile, 'timezone' => '']);
+    expect($user->refresh()->timezone)->toBeNull();
+});
+
+test('an unknown timezone is rejected', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'timezone' => 'Mars/Olympus'])
+        ->assertSessionHasErrors('timezone');
+});

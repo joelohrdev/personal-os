@@ -18,9 +18,15 @@ type PageProps = {
 export default function Profile({
     mustVerifyEmail,
     status,
+    timezones,
+    defaultTimezone,
+    canDeleteAccount,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
+    timezones: string[];
+    defaultTimezone: string;
+    canDeleteAccount: boolean;
 }) {
     const { auth } = usePage<PageProps>().props;
 
@@ -34,7 +40,7 @@ export default function Profile({
                 <Heading
                     variant="small"
                     title="Profile"
-                    description="Update your name and email address"
+                    description="Update your name, email address and timezone"
                 />
 
                 <Form
@@ -85,6 +91,31 @@ export default function Profile({
                                 />
                             </div>
 
+                            <div className="grid gap-2">
+                                <Label htmlFor="timezone">Timezone</Label>
+
+                                <select
+                                    id="timezone"
+                                    name="timezone"
+                                    defaultValue={auth.user.timezone ?? ''}
+                                    className="mt-1 block h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                >
+                                    <option value="">
+                                        Default ({defaultTimezone})
+                                    </option>
+                                    {timezones.map((timezone) => (
+                                        <option key={timezone} value={timezone}>
+                                            {timezone}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.timezone}
+                                />
+                            </div>
+
                             {mustVerifyEmail &&
                                 auth.user.email_verified_at === null && (
                                     <div>
@@ -123,7 +154,7 @@ export default function Profile({
                 </Form>
             </div>
 
-            <DeleteUser />
+            {canDeleteAccount && <DeleteUser />}
         </>
     );
 }

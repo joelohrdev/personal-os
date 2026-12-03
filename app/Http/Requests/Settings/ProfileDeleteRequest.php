@@ -11,6 +11,14 @@ class ProfileDeleteRequest extends FormRequest
     use PasswordValidationRules;
 
     /**
+     * A household owner cannot delete their account, which would orphan the household's data.
+     */
+    public function authorize(): bool
+    {
+        return ! $this->user()->ownsHousehold();
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>

@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Domains\Identity\Models;
+
+use App\Domains\Identity\Policies\HouseholdPolicy;
+use App\Models\User;
+use Database\Factories\HouseholdFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property int $owner_user_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['name'])]
+#[UseFactory(HouseholdFactory::class)]
+#[UsePolicy(HouseholdPolicy::class)]
+class Household extends Model
+{
+    /** @use HasFactory<HouseholdFactory> */
+    use HasFactory;
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_user_id');
+    }
+
+    /**
+     * @return HasMany<HouseholdMembership, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(HouseholdMembership::class);
+    }
+
+    /**
+     * @return HasMany<AuditLog, $this>
+     */
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+}

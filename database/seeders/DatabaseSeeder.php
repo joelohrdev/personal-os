@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domains\Identity\Models\Household;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
+        $owner = User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        Household::factory()->for($owner, 'owner')->create();
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Identity\Http\Controllers\HouseholdController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -24,6 +25,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('user-password.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
+
+    Route::get('settings/household', [HouseholdController::class, 'edit'])->name('household.edit');
+    Route::patch('settings/households/{household}', [HouseholdController::class, 'update'])->name('household.update');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {
