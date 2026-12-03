@@ -11,6 +11,7 @@ export type DailyReview = {
     status: 'draft' | 'completed';
     mood: number | null;
     energy: number | null;
+    stress: number | null;
     sleep_quality: number | null;
     sleep_hours: string | null;
     answers: Record<string, string>;

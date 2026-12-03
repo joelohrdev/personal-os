@@ -4,8 +4,10 @@ namespace App\Domains\Tasks\Models;
 
 use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Family\Models\FamilyMember;
+use App\Domains\Goals\Models\Goal;
 use App\Domains\Identity\Models\Concerns\BelongsToHousehold;
 use App\Domains\Identity\Policies\HouseholdRecordPolicy;
+use App\Domains\Projects\Models\Project;
 use App\Domains\Tasks\Enums\TaskPriority;
 use App\Domains\Tasks\Enums\TaskStatus;
 use Database\Factories\TaskFactory;
@@ -28,6 +30,10 @@ use Illuminate\Support\Carbon;
  * @property int $creator_id
  * @property int|null $assignee_family_member_id
  * @property int|null $parent_id
+ * @property int|null $event_id
+ * @property int|null $life_area_id
+ * @property int|null $goal_id
+ * @property int|null $project_id
  * @property string $title
  * @property string|null $description
  * @property TaskStatus $status
@@ -38,6 +44,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $completed_at
  * @property Carbon|null $archived_at
  * @property-read Collection<int, Tag> $tags
+ * @property-read Goal|null $goal
+ * @property-read Project|null $project
  */
 #[Fillable(['assignee_family_member_id', 'parent_id', 'event_id', 'life_area_id', 'goal_id', 'project_id', 'title', 'description', 'status', 'priority', 'due_on', 'scheduled_on', 'estimated_minutes'])]
 #[UseFactory(TaskFactory::class)]
@@ -93,6 +101,22 @@ class Task extends Model
     public function completions(): HasMany
     {
         return $this->hasMany(TaskCompletion::class);
+    }
+
+    /**
+     * @return BelongsTo<Goal, $this>
+     */
+    public function goal(): BelongsTo
+    {
+        return $this->belongsTo(Goal::class);
+    }
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     /**

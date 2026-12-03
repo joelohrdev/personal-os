@@ -17,6 +17,7 @@ class DailyReviewRequest extends FormRequest
         return [
             'mood' => ['nullable', 'integer', 'between:1,5'],
             'energy' => ['nullable', 'integer', 'between:1,5'],
+            'stress' => ['nullable', 'integer', 'between:1,5'],
             'sleep_quality' => ['nullable', 'integer', 'between:1,5'],
             'sleep_hours' => ['nullable', 'numeric', 'between:0,24'],
             'answers' => ['nullable', 'array'],

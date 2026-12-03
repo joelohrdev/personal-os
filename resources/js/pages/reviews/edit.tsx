@@ -105,6 +105,14 @@ export default function ReviewEdit(props: Props) {
                                         options={scale}
                                         error={errors.energy}
                                     />
+                                    <SelectField
+                                        label="Stress (1–5, 5 = very stressed)"
+                                        name="stress"
+                                        placeholder="Skip"
+                                        defaultValue={review?.stress ?? ''}
+                                        options={scale}
+                                        error={errors.stress}
+                                    />
                                     {asksAboutSleep && (
                                         <>
                                             <SelectField

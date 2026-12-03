@@ -14,7 +14,7 @@ class SaveDailyReview
      * Save the user's review for a local date. Saving as a draft reopens a completed review.
      * Answers are only stored text: they never change tasks or other records.
      *
-     * @param  array{mood?: int|null, energy?: int|null, sleep_quality?: int|null, sleep_hours?: numeric-string|float|int|null, answers?: array<string, string|null>|null}  $data
+     * @param  array{mood?: int|null, energy?: int|null, stress?: int|null, sleep_quality?: int|null, sleep_hours?: numeric-string|float|int|null, answers?: array<string, string|null>|null}  $data
      */
     public function handle(User $user, string $localDate, ReviewType $type, array $data, ReviewStatus $status): DailyReview
     {
@@ -31,6 +31,7 @@ class SaveDailyReview
             $review->fill([
                 'mood' => $data['mood'] ?? null,
                 'energy' => $data['energy'] ?? null,
+                'stress' => $data['stress'] ?? null,
                 'sleep_quality' => $type->asksAboutSleep() ? $data['sleep_quality'] ?? null : null,
                 'sleep_hours' => $type->asksAboutSleep() ? $data['sleep_hours'] ?? null : null,
             ])->forceFill([

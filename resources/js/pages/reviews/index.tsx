@@ -3,7 +3,7 @@ import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDate, label } from '@/lib/format';
-import { edit, index, weekly } from '@/routes/reviews';
+import { edit, index, monthly, weekly } from '@/routes/reviews';
 import { edit as editWeekly } from '@/routes/reviews/weekly';
 import type { DailyReview, Paginated, ReviewType } from '@/types';
 
@@ -53,6 +53,18 @@ export default function ReviewsIndex({
                         <span className="block font-medium">Weekly review</span>
                         <span className="text-sm text-muted-foreground">
                             Clear the inbox, look back, plan next week.
+                        </span>
+                    </Link>
+                    <Link
+                        href={monthly()}
+                        className="rounded-lg border p-4 hover:bg-accent sm:col-span-2"
+                    >
+                        <span className="block font-medium">
+                            Monthly review
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                            What the month&apos;s numbers show, and what to
+                            change.
                         </span>
                     </Link>
                 </div>

@@ -16,11 +16,14 @@ import {
     Repeat,
     BookOpen,
     Lightbulb,
+    CalendarRange,
+    ChartLine,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
 import { index as inbox } from '@/routes/inbox';
 import { index as calendar } from '@/routes/calendar';
-import { index as reviews, weekly } from '@/routes/reviews';
+import { index as insights } from '@/routes/insights';
+import { index as reviews, monthly, weekly } from '@/routes/reviews';
 import { index as maintenance } from '@/routes/maintenance';
 import { index as goals } from '@/routes/goals';
 import { index as projects } from '@/routes/projects';
@@ -69,6 +72,8 @@ export const navigationGroups: NavGroup[] = [
         items: [
             { title: 'Daily review', href: reviews(), icon: NotebookPen },
             { title: 'Weekly review', href: weekly(), icon: CalendarCheck },
+            { title: 'Monthly review', href: monthly(), icon: CalendarRange },
+            { title: 'Insights', href: insights(), icon: ChartLine },
             { title: 'Journal', href: journal(), icon: BookOpen },
             { title: 'Learning', href: learning(), icon: Lightbulb },
         ],

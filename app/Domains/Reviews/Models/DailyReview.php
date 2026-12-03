@@ -23,12 +23,13 @@ use Illuminate\Support\Carbon;
  * @property ReviewStatus $status
  * @property int|null $mood
  * @property int|null $energy
+ * @property int|null $stress
  * @property int|null $sleep_quality
  * @property string|null $sleep_hours
  * @property array<string, string> $answers
  * @property Carbon|null $completed_at
  */
-#[Fillable(['user_id', 'local_date', 'type', 'mood', 'energy', 'sleep_quality', 'sleep_hours'])]
+#[Fillable(['user_id', 'local_date', 'type', 'mood', 'energy', 'stress', 'sleep_quality', 'sleep_hours'])]
 #[UseFactory(DailyReviewFactory::class)]
 class DailyReview extends Model
 {

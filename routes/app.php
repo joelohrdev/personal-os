@@ -12,12 +12,14 @@ use App\Domains\Habits\Http\Controllers\HabitController;
 use App\Domains\Habits\Http\Controllers\HabitLogController;
 use App\Domains\Household\Http\Controllers\MaintenanceController;
 use App\Domains\Inbox\Http\Controllers\InboxController;
+use App\Domains\Insights\Http\Controllers\InsightsController;
 use App\Domains\Journal\Http\Controllers\JournalController;
 use App\Domains\Journal\Http\Controllers\LearningController;
 use App\Domains\Projects\Http\Controllers\ProjectController;
 use App\Domains\Projects\Http\Controllers\ProjectRecordController;
 use App\Domains\Reminders\Http\Controllers\ReminderController;
 use App\Domains\Reviews\Http\Controllers\DailyReviewController;
+use App\Domains\Reviews\Http\Controllers\MonthlyReviewController;
 use App\Domains\Reviews\Http\Controllers\WeeklyReviewController;
 use App\Domains\Tasks\Http\Controllers\DailyPriorityController;
 use App\Domains\Tasks\Http\Controllers\TaskController;
@@ -100,6 +102,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('reviews/weekly', [WeeklyReviewController::class, 'current'])->name('reviews.weekly');
     Route::get('reviews/weekly/{week}', [WeeklyReviewController::class, 'edit'])->name('reviews.weekly.edit')->where('week', '\d{4}-\d{2}-\d{2}');
     Route::put('reviews/weekly/{week}', [WeeklyReviewController::class, 'update'])->name('reviews.weekly.update')->where('week', '\d{4}-\d{2}-\d{2}');
+    Route::get('reviews/monthly', [MonthlyReviewController::class, 'current'])->name('reviews.monthly');
+    Route::get('reviews/monthly/{month}', [MonthlyReviewController::class, 'edit'])->name('reviews.monthly.edit')->where('month', '\d{4}-\d{2}-\d{2}');
+    Route::put('reviews/monthly/{month}', [MonthlyReviewController::class, 'update'])->name('reviews.monthly.update')->where('month', '\d{4}-\d{2}-\d{2}');
+    Route::get('insights', [InsightsController::class, 'index'])->name('insights.index');
+    Route::put('insights/metrics', [InsightsController::class, 'updateMetrics'])->name('insights.metrics');
     Route::get('reviews/{date}/{type}', [DailyReviewController::class, 'edit'])->name('reviews.edit')->where('date', '\d{4}-\d{2}-\d{2}');
     Route::put('reviews/{date}/{type}', [DailyReviewController::class, 'update'])->name('reviews.update')->where('date', '\d{4}-\d{2}-\d{2}');
 
