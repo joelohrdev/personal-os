@@ -21,7 +21,7 @@ function Card({
     children,
 }: PropsWithChildren<{ title: string; figure?: string; note?: string }>) {
     return (
-        <section className="space-y-2 rounded-lg border p-4">
+        <section className="space-y-2 surface p-4">
             <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-sm font-medium">{title}</h2>
                 {figure && (

@@ -40,7 +40,7 @@ const range = (from: string, to: string) =>
 
 function Stat({ value, label }: { value: string | number; label: string }) {
     return (
-        <div className="rounded-lg border p-3">
+        <div className="surface p-3">
             <p className="text-xl font-semibold">{value}</p>
             <p className="text-xs text-muted-foreground">{label}</p>
         </div>
@@ -63,7 +63,7 @@ function TaskList({
     }
 
     return (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y surface">
             {tasks.map((task) => (
                 <TaskRow
                     key={task.id}
@@ -382,7 +382,7 @@ export default function WeeklyReviewPage({
                                                 aria-label={`Priority ${position + 1}`}
                                                 name={`priorities[${position}][task_id]`}
                                                 defaultValue={chosen ?? ''}
-                                                className="h-9 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-sm"
+                                                className="h-9 min-w-0 flex-1 rounded-md border bg-card px-2 text-sm"
                                             >
                                                 <option value="">
                                                     Choose a task…

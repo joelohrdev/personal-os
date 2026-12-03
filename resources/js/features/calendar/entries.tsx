@@ -66,7 +66,7 @@ export function EntryList({
     day: string;
 }) {
     return (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y surface">
             {entries.map((entry) => (
                 <li key={entry.key}>
                     <Link

@@ -20,7 +20,7 @@ export function ContactList({
     }
 
     return (
-        <ul className="divide-y rounded-lg border text-sm">
+        <ul className="divide-y surface text-sm">
             {contacts.map((contact) => (
                 <li key={contact.id} className="flex items-center gap-3 p-3">
                     <div className="min-w-0 flex-1">

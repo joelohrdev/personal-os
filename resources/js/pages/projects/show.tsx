@@ -205,7 +205,7 @@ export default function ProjectShow({
                             No tasks yet.
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {tasks.map((task) => (
                                 <TaskRow
                                     key={task.id}

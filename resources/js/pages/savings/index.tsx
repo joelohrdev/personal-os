@@ -41,7 +41,7 @@ export default function SavingsIndex({
                             <li key={goal.id}>
                                 <Link
                                     href={show(goal.id)}
-                                    className="block space-y-2 rounded-lg border p-4 text-sm hover:bg-accent"
+                                    className="block space-y-2 surface p-4 text-sm hover:bg-accent"
                                 >
                                     <div className="flex justify-between gap-2">
                                         <span className="font-medium">

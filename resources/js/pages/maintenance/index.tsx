@@ -115,7 +115,7 @@ export default function MaintenanceIndex({
                 {items.length === 0 ? (
                     <EmptyState>No maintenance scheduled yet.</EmptyState>
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y surface">
                         {items.map((item) => (
                             <ItemRow
                                 key={item.id}

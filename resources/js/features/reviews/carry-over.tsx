@@ -25,7 +25,7 @@ export function CarryOver({
         <Form
             {...DailyPriorityController.carryOver.form(date)}
             options={{ preserveScroll: true }}
-            className="space-y-2 rounded-lg border p-3"
+            className="space-y-2 surface p-3"
         >
             {({ errors, processing }) => (
                 <>

@@ -128,7 +128,7 @@ export default function Household({
                         title="Members"
                         description="Adults can add and edit household records. Members can see them. Everyone's journal, habits and reviews stay private to them."
                     />
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y surface">
                         {members.map((member) => (
                             <li
                                 key={member.id}
@@ -145,7 +145,7 @@ export default function Household({
                                     <span className="flex items-center gap-2">
                                         <select
                                             aria-label={`Role for ${member.name}`}
-                                            className="rounded-md border bg-transparent px-2 py-1 text-sm"
+                                            className="rounded-md border bg-card px-2 py-1 text-sm"
                                             value={member.role}
                                             onChange={(event) =>
                                                 router.patch(
@@ -228,7 +228,7 @@ export default function Household({
                                             id="invite-role"
                                             name="role"
                                             defaultValue="adult"
-                                            className="h-9 rounded-md border bg-transparent px-2 text-sm"
+                                            className="h-9 rounded-md border bg-card px-2 text-sm"
                                         >
                                             {roles.map((role) => (
                                                 <option
@@ -254,7 +254,7 @@ export default function Household({
                             </p>
                         )}
                         {invitations.length > 0 && (
-                            <ul className="divide-y rounded-lg border text-sm">
+                            <ul className="divide-y surface text-sm">
                                 {invitations.map((invitation) => (
                                     <li
                                         key={invitation.id}
@@ -288,7 +288,7 @@ export default function Household({
                 {households.length > 1 && (
                     <section className="space-y-3">
                         <Heading variant="small" title="Your households" />
-                        <ul className="divide-y rounded-lg border text-sm">
+                        <ul className="divide-y surface text-sm">
                             {households.map((item) => (
                                 <li
                                     key={item.id}

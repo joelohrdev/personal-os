@@ -23,8 +23,7 @@ type Props = {
     lifeAreas: { id: number; name: string }[];
 };
 
-const filterClass =
-    'h-9 rounded-md border border-input bg-background px-3 text-sm';
+const filterClass = 'h-9 rounded-md border border-input bg-card px-3 text-sm';
 
 export default function LearningIndex({
     filters,
@@ -107,7 +106,7 @@ export default function LearningIndex({
                         {filtering ? 'Nothing matches.' : 'Nothing saved yet.'}
                     </EmptyState>
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y surface">
                         {items.data.map((item) => (
                             <li key={item.id} className="space-y-1 p-3">
                                 <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -66,7 +66,7 @@ export default function DocumentsIndex({
                         name="category"
                         defaultValue={filters.category}
                         aria-label="Category"
-                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                        className="h-9 rounded-md border border-input bg-card px-3 text-sm"
                     >
                         <option value="">All categories</option>
                         {categories.map((category) => (

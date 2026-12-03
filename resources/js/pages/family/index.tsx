@@ -60,7 +60,7 @@ export default function FamilyIndex({
                             <li key={member.id}>
                                 <Link
                                     href={show(member.id)}
-                                    className="block rounded-lg border p-3 hover:bg-accent"
+                                    className="block surface p-3 hover:bg-accent"
                                 >
                                     <span className="flex items-center gap-2">
                                         <span
@@ -103,7 +103,7 @@ export default function FamilyIndex({
                             Repeating tasks assigned to someone show here.
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {chores.map((chore) => (
                                 <TaskRow
                                     key={chore.id}

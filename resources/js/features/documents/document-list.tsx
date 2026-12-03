@@ -30,7 +30,7 @@ export function DocumentList({
     showLinks?: boolean;
 }) {
     return (
-        <ul className="divide-y rounded-lg border text-sm">
+        <ul className="divide-y surface text-sm">
             {documents.map((document) => (
                 <li
                     key={document.id}

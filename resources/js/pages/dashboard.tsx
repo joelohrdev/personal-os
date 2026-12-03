@@ -67,7 +67,7 @@ function Stat({
     href: Parameters<typeof Link>[0]['href'];
 }) {
     return (
-        <Link href={href} className="rounded-lg border p-3 hover:bg-accent">
+        <Link href={href} className="surface p-3 hover:bg-accent">
             <span className="block text-2xl font-semibold tabular-nums">
                 {value}
             </span>
@@ -86,7 +86,7 @@ function Rituals({
 
     return (
         <Section title="Daily rituals">
-            <ul className="divide-y rounded-lg border">
+            <ul className="divide-y surface">
                 {order.map((type) => (
                     <li key={type}>
                         <Link
@@ -199,7 +199,7 @@ export default function Dashboard(props: Props) {
                                 .
                             </EmptyState>
                         ) : (
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y surface">
                                 {priorities.map((priority) => (
                                     <TaskRow
                                         key={priority.id}
@@ -214,7 +214,7 @@ export default function Dashboard(props: Props) {
 
                     {habits.length > 0 && (
                         <Section title="Habits">
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y surface">
                                 {habits.map((habit) => (
                                     <li
                                         key={habit.id}
@@ -260,7 +260,7 @@ export default function Dashboard(props: Props) {
                                 Nothing planned or due today.
                             </EmptyState>
                         ) : (
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y surface">
                                 {tasks.map((task) => (
                                     <TaskRow
                                         key={task.id}
@@ -277,7 +277,7 @@ export default function Dashboard(props: Props) {
                         {!needsAttention ? (
                             <EmptyState>All clear.</EmptyState>
                         ) : (
-                            <ul className="divide-y rounded-lg border text-sm">
+                            <ul className="divide-y surface text-sm">
                                 {counts.inbox > 0 && (
                                     <li>
                                         <Link
@@ -374,7 +374,7 @@ export default function Dashboard(props: Props) {
                                 Nothing in the next seven days.
                             </EmptyState>
                         ) : (
-                            <ul className="divide-y rounded-lg border text-sm">
+                            <ul className="divide-y surface text-sm">
                                 {upcoming.map((entry) => (
                                     <li key={entry.key}>
                                         <Link

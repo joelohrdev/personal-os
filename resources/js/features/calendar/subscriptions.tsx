@@ -35,7 +35,7 @@ export function Subscriptions({
             {subscriptions.length === 0 ? (
                 <EmptyState>No subscriptions.</EmptyState>
             ) : (
-                <ul className="divide-y rounded-lg border text-sm">
+                <ul className="divide-y surface text-sm">
                     {subscriptions.map((subscription) => (
                         <li
                             key={subscription.id}

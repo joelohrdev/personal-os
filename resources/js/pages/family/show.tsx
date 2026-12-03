@@ -343,7 +343,7 @@ export default function FamilyShow({
                 </Section>
 
                 <Section title="Gift ideas">
-                    <ul className="divide-y rounded-lg border text-sm empty:hidden">
+                    <ul className="divide-y surface text-sm empty:hidden">
                         {gifts.map((gift) => (
                             <li
                                 key={gift.id}
@@ -373,7 +373,7 @@ export default function FamilyShow({
                                     aria-label={`Status of ${gift.idea}`}
                                     disabled={!canManage}
                                     value={gift.status}
-                                    className="rounded-md border bg-transparent px-2 py-1"
+                                    className="rounded-md border bg-card px-2 py-1"
                                     onChange={(event) =>
                                         router.patch(
                                             updateGift.url(gift.id),

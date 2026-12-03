@@ -25,7 +25,7 @@ export default function ShoppingIndex({ showArchived, lists }: Props) {
                 title="Shopping lists"
                 description="Shared with everyone in the household."
             >
-                <ul className="divide-y rounded-lg border text-sm">
+                <ul className="divide-y surface text-sm">
                     {lists.map((list) => (
                         <li key={list.id}>
                             <Link

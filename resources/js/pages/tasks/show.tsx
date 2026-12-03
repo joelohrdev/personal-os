@@ -243,7 +243,7 @@ export default function TaskShow({
                 {!task.parent_id && (
                     <Section title="Subtasks">
                         {task.subtasks && task.subtasks.length > 0 && (
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y surface">
                                 {task.subtasks.map((subtask) => (
                                     <li key={subtask.id}>
                                         <Link

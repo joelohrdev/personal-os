@@ -51,7 +51,7 @@ export default function AssetsIndex({
                 ) : (
                     groups.map((group) => (
                         <Section key={group.type} title={label(group.type)}>
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y surface">
                                 {group.assets.map((asset) => (
                                     <li key={asset.id}>
                                         <Link

@@ -113,7 +113,7 @@ export default function AssetShow({
                     )
                 }
             >
-                <dl className="grid grid-cols-2 gap-3 rounded-lg border p-4 sm:grid-cols-3">
+                <dl className="grid grid-cols-2 gap-3 surface p-4 sm:grid-cols-3">
                     <Fact
                         name="Make and model"
                         value={
@@ -179,7 +179,7 @@ export default function AssetShow({
                             </Link>
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border text-sm">
+                        <ul className="divide-y surface text-sm">
                             {maintenance.map((item) => (
                                 <li key={item.id}>
                                     <Link
@@ -219,7 +219,7 @@ export default function AssetShow({
                             No work logged yet.
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border text-sm">
+                        <ul className="divide-y surface text-sm">
                             {history.map((log) => (
                                 <li
                                     key={log.id}

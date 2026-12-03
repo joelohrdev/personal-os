@@ -34,7 +34,7 @@ export default function ReviewsIndex({
                         <Link
                             key={type}
                             href={edit({ date: today, type })}
-                            className="rounded-lg border p-4 hover:bg-accent"
+                            className="surface p-4 hover:bg-accent"
                         >
                             <span className="block font-medium">
                                 {label(type)} review
@@ -48,7 +48,7 @@ export default function ReviewsIndex({
                     ))}
                     <Link
                         href={weekly()}
-                        className="rounded-lg border p-4 hover:bg-accent sm:col-span-2"
+                        className="surface p-4 hover:bg-accent sm:col-span-2"
                     >
                         <span className="block font-medium">Weekly review</span>
                         <span className="text-sm text-muted-foreground">
@@ -57,7 +57,7 @@ export default function ReviewsIndex({
                     </Link>
                     <Link
                         href={monthly()}
-                        className="rounded-lg border p-4 hover:bg-accent sm:col-span-2"
+                        className="surface p-4 hover:bg-accent sm:col-span-2"
                     >
                         <span className="block font-medium">
                             Monthly review
@@ -80,7 +80,7 @@ export default function ReviewsIndex({
                         <Button variant="secondary">Search</Button>
                     </Form>
                     {weeklyMatches.length > 0 && (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {weeklyMatches.map((review) => (
                                 <li key={review.id}>
                                     <Link
@@ -112,7 +112,7 @@ export default function ReviewsIndex({
                                 : 'No reviews yet.'}
                         </EmptyState>
                     ) : (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {reviews.data.map((review) => (
                                 <li key={review.id}>
                                     <Link

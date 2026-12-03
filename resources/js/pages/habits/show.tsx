@@ -71,7 +71,7 @@ export default function HabitShow({
                 }
             >
                 <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="rounded-lg border p-3">
+                    <div className="surface p-3">
                         <p className="text-xl font-semibold">
                             {habit.stats.streak}
                         </p>
@@ -80,7 +80,7 @@ export default function HabitShow({
                             {habit.schedule === 'weekly' ? 'weeks' : 'days'})
                         </p>
                     </div>
-                    <div className="rounded-lg border p-3">
+                    <div className="surface p-3">
                         <p className="text-xl font-semibold">
                             {habit.stats.adherence === null
                                 ? '—'
@@ -92,7 +92,7 @@ export default function HabitShow({
                                 : 'Done as planned, last 4 weeks'}
                         </p>
                     </div>
-                    <div className="rounded-lg border p-3">
+                    <div className="surface p-3">
                         <p className="text-xl font-semibold">
                             {habit.stats.week
                                 ? `${habit.stats.week.done}/${habit.stats.week.target}`

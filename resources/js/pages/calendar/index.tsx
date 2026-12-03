@@ -136,13 +136,16 @@ export default function CalendarIndex(props: Props) {
                             </Link>
                         </Button>
                     </div>
-                    <nav aria-label="Calendar views" className="flex gap-1">
+                    <nav
+                        aria-label="Calendar views"
+                        className="flex w-fit flex-wrap gap-0.5 rounded-[1.25rem] bg-secondary p-1 ring-1 ring-border/60 ring-inset"
+                    >
                         {views.map((item) => (
                             <Button
                                 key={item}
                                 asChild
                                 size="sm"
-                                variant={item === view ? 'secondary' : 'ghost'}
+                                variant={item === view ? 'outline' : 'ghost'}
                             >
                                 <Link
                                     href={url({ view: item })}
@@ -193,7 +196,7 @@ export default function CalendarIndex(props: Props) {
                 )}
 
                 {view === 'month' && (
-                    <div className="hidden grid-cols-7 overflow-hidden rounded-lg border sm:grid">
+                    <div className="hidden grid-cols-7 overflow-hidden surface sm:grid">
                         {days.slice(0, 7).map((day) => (
                             <div
                                 key={day}

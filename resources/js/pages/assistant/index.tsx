@@ -83,7 +83,7 @@ export default function AssistantIndex({ enabled, pending, history }: Props) {
                     {pending.length === 0 ? (
                         <EmptyState>Nothing waiting.</EmptyState>
                     ) : (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {pending.map((proposal) => (
                                 <li
                                     key={proposal.id}
@@ -125,7 +125,7 @@ export default function AssistantIndex({ enabled, pending, history }: Props) {
 
                 {history.length > 0 && (
                     <Section title="Recent decisions">
-                        <ul className="divide-y rounded-lg border text-sm text-muted-foreground">
+                        <ul className="divide-y surface text-sm text-muted-foreground">
                             {history.map((proposal) => (
                                 <li
                                     key={proposal.id}

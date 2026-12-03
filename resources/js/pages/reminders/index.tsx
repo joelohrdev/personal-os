@@ -33,7 +33,7 @@ function ReminderList({
     action: (reminder: Reminder) => React.ReactNode;
 }) {
     return (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y surface">
             {reminders.map((reminder) => (
                 <li
                     key={reminder.id}

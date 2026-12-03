@@ -49,7 +49,7 @@ export default function RecipesIndex({ search, recipes, canManage }: Props) {
                         {search ? 'No recipes match.' : 'No recipes yet.'}
                     </EmptyState>
                 ) : (
-                    <ul className="divide-y rounded-lg border text-sm">
+                    <ul className="divide-y surface text-sm">
                         {recipes.map((recipe) => (
                             <li key={recipe.id}>
                                 <Link

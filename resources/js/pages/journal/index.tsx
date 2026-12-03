@@ -93,7 +93,7 @@ export default function JournalIndex({
 
                 {onThisDay.length > 0 && (
                     <Section title="On this day">
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {onThisDay.map((entry) => (
                                 <EntryRow key={entry.id} entry={entry} />
                             ))}
@@ -118,7 +118,7 @@ export default function JournalIndex({
                             name="kind"
                             defaultValue={filters.kind}
                             aria-label="Kind"
-                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                            className="h-9 rounded-md border border-input bg-card px-3 text-sm"
                         >
                             <option value="">All kinds</option>
                             {kinds.map((kind) => (
@@ -131,7 +131,7 @@ export default function JournalIndex({
                             name="tag"
                             defaultValue={filters.tag}
                             aria-label="Tag"
-                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                            className="h-9 rounded-md border border-input bg-card px-3 text-sm"
                         >
                             <option value="">All tags</option>
                             {tags.map((tag) => (
@@ -154,7 +154,7 @@ export default function JournalIndex({
                                 : 'Nothing written yet.'}
                         </EmptyState>
                     ) : (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {entries.data.map((entry) => (
                                 <EntryRow key={entry.id} entry={entry} />
                             ))}

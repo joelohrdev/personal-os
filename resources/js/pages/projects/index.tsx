@@ -29,7 +29,7 @@ function ProjectCard({
     canManage: boolean;
 }) {
     return (
-        <div className="space-y-1 rounded-lg border p-3">
+        <div className="space-y-1 surface p-3">
             <div className="flex items-start gap-2">
                 {project.life_area && (
                     <span
@@ -48,7 +48,7 @@ function ProjectCard({
                     <select
                         aria-label={`Status of ${project.title}`}
                         value={project.status}
-                        className="rounded-md border bg-transparent px-1 py-0.5 text-xs"
+                        className="rounded-md border bg-card px-1 py-0.5 text-xs"
                         onChange={(event) =>
                             router.patch(
                                 setStatus.url(project.id),

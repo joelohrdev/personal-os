@@ -50,7 +50,7 @@ export default function BillsIndex({
                     {bills.length === 0 ? (
                         <EmptyState>Nothing tracked yet.</EmptyState>
                     ) : (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {bills.map((bill) => (
                                 <li key={bill.id}>
                                     <Link

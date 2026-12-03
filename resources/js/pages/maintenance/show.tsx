@@ -108,7 +108,7 @@ export default function MaintenanceShow({
                             Not done yet.
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border text-sm">
+                        <ul className="divide-y surface text-sm">
                             {logs.map((log) => (
                                 <li
                                     key={log.id}

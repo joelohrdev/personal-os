@@ -102,7 +102,7 @@ export default function SavingsShow({
                     {history.length === 0 ? (
                         <EmptyState>Nothing recorded yet.</EmptyState>
                     ) : (
-                        <ul className="divide-y rounded-lg border text-sm">
+                        <ul className="divide-y surface text-sm">
                             {history.map((entry) => (
                                 <li
                                     key={entry.id}

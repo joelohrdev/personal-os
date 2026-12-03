@@ -93,7 +93,7 @@ export default function CalendarImport({
                     >
                         {({ errors, processing }) => (
                             <>
-                                <ul className="divide-y rounded-lg border">
+                                <ul className="divide-y surface">
                                     {events.map((event) => (
                                         <li
                                             key={event.uid}

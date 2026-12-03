@@ -28,13 +28,16 @@ export default function TasksIndex({
         <>
             <Head title="Tasks" />
             <Page title="Tasks">
-                <nav aria-label="Task views" className="flex flex-wrap gap-1">
+                <nav
+                    aria-label="Task views"
+                    className="flex w-fit flex-wrap gap-0.5 rounded-[1.25rem] bg-secondary p-1 ring-1 ring-border/60 ring-inset"
+                >
                     {views.map((item) => (
                         <Button
                             key={item}
                             asChild
                             size="sm"
-                            variant={item === view ? 'secondary' : 'ghost'}
+                            variant={item === view ? 'outline' : 'ghost'}
                         >
                             <Link
                                 href={index({ query: { view: item } })}
@@ -101,7 +104,7 @@ export default function TasksIndex({
                 {tasks.data.length === 0 ? (
                     <EmptyState>No tasks in this view.</EmptyState>
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y surface">
                         {tasks.data.map((task) => (
                             <TaskRow
                                 key={task.id}

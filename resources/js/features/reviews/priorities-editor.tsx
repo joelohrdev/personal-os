@@ -31,10 +31,7 @@ export function PrioritiesEditor({
             {({ errors, processing }) => (
                 <>
                     {[0, 1, 2].map((index) => (
-                        <div
-                            key={index}
-                            className="grid gap-2 rounded-lg border p-3"
-                        >
+                        <div key={index} className="grid gap-2 surface p-3">
                             <SelectField
                                 label={`Priority ${index + 1}`}
                                 id={`priority-${index}`}

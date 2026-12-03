@@ -21,7 +21,7 @@ export default function LifeAreas({ areas, canManage }: Props) {
                 title="Life areas"
                 description="Lasting areas of responsibility. Archive the ones you don’t use; their goals and tasks are kept."
             >
-                <ul className="divide-y rounded-lg border">
+                <ul className="divide-y surface">
                     {areas.map((area) => (
                         <li key={area.id} className="p-3">
                             <Form

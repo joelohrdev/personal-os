@@ -61,22 +61,41 @@ export const navigationGroups: NavGroup[] = [
     {
         title: 'Workspace',
         items: [
-            { title: 'Today', href: dashboard(), icon: Sun, mobile: true },
-            { title: 'Inbox', href: inbox(), icon: Inbox, mobile: true },
+            {
+                title: 'Today',
+                href: dashboard(),
+                icon: Sun,
+                mobile: true,
+                rail: true,
+            },
+            {
+                title: 'Inbox',
+                href: inbox(),
+                icon: Inbox,
+                mobile: true,
+                rail: true,
+            },
             {
                 title: 'Calendar',
                 href: calendar(),
                 icon: CalendarDays,
                 mobile: true,
+                rail: true,
             },
-            { title: 'Tasks', href: tasks(), icon: ListTodo, mobile: true },
+            {
+                title: 'Tasks',
+                href: tasks(),
+                icon: ListTodo,
+                mobile: true,
+                rail: true,
+            },
         ],
     },
     {
         title: 'My life',
         items: [
             { title: 'Family', href: family(), icon: Users },
-            { title: 'Goals', href: goals(), icon: Target },
+            { title: 'Goals', href: goals(), icon: Target, rail: true },
             { title: 'Projects', href: projects(), icon: FolderKanban },
             { title: 'Habits', href: habits(), icon: Repeat },
             { title: 'Assets', href: assets(), icon: Package },
@@ -95,14 +114,19 @@ export const navigationGroups: NavGroup[] = [
             { title: 'Weekly review', href: weekly(), icon: CalendarCheck },
             { title: 'Monthly review', href: monthly(), icon: CalendarRange },
             { title: 'Insights', href: insights(), icon: ChartLine },
-            { title: 'Journal', href: journal(), icon: BookOpen },
+            { title: 'Journal', href: journal(), icon: BookOpen, rail: true },
             { title: 'Learning', href: learning(), icon: Lightbulb },
         ],
     },
     {
         title: 'Resources',
         items: [
-            { title: 'Assistant', href: assistant(), icon: Sparkles },
+            {
+                title: 'Assistant',
+                href: assistant(),
+                icon: Sparkles,
+                rail: true,
+            },
             {
                 title: 'Settings',
                 href: profile(),

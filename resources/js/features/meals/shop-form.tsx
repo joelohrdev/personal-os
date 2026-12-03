@@ -37,7 +37,7 @@ export function ShopForm({
                         <select
                             name="shopping_list_id"
                             aria-label="Shopping list"
-                            className="h-9 rounded-md border bg-transparent px-2 text-sm"
+                            className="h-9 rounded-md border bg-card px-2 text-sm"
                         >
                             {lists.map((list) => (
                                 <option key={list.id} value={list.id}>

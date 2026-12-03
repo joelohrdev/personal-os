@@ -13,6 +13,8 @@ export type NavItem = {
     isActive?: boolean;
     /** Show in the bottom bar on small screens. */
     mobile?: boolean;
+    /** Show as an icon in the dark rail beside the sidebar on wide screens. */
+    rail?: boolean;
 };
 
 export type NavGroup = {

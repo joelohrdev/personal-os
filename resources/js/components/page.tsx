@@ -11,14 +11,14 @@ export function Page({
     actions?: ReactNode;
 }>) {
     return (
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
-            <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-2 pb-6 md:px-8 md:pb-10">
+            <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">
+                    <h1 className="text-3xl font-normal tracking-[-0.025em] md:text-4xl">
                         {title}
                     </h1>
                     {description && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="mt-1.5 text-sm text-muted-foreground">
                             {description}
                         </p>
                     )}
@@ -36,7 +36,7 @@ export function Section({
 }: PropsWithChildren<{ title: string }>) {
     return (
         <section className="space-y-3">
-            <h2 className="text-sm font-medium">{title}</h2>
+            <h2 className="eyebrow text-muted-foreground">{title}</h2>
             {children}
         </section>
     );
@@ -44,7 +44,7 @@ export function Section({
 
 export function EmptyState({ children }: PropsWithChildren) {
     return (
-        <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-[calc(var(--radius)+6px)] border border-dashed border-input bg-card/50 p-8 text-center text-sm text-muted-foreground">
             {children}
         </p>
     );

@@ -45,10 +45,7 @@ export default function Calendars({
                 )}
 
                 {calendars.map((calendar) => (
-                    <div
-                        key={calendar.id}
-                        className="space-y-2 rounded-lg border p-3"
-                    >
+                    <div key={calendar.id} className="space-y-2 surface p-3">
                         <Form
                             {...CalendarController.update.form(calendar.id)}
                             options={{ preserveScroll: true }}

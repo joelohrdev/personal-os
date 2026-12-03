@@ -72,7 +72,7 @@ export default function ShoppingShow({ list, items, canDelete }: Props) {
                 {items.length === 0 ? (
                     <EmptyState>The list is empty.</EmptyState>
                 ) : (
-                    <ul className="divide-y rounded-lg border text-sm">
+                    <ul className="divide-y surface text-sm">
                         {items.map((item) => (
                             <li
                                 key={item.id}

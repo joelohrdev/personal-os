@@ -185,7 +185,7 @@ export default function CalendarEventShow({
 
                 <Section title="Preparation and follow-up tasks">
                     {tasks.length > 0 && (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {tasks.map((task) => (
                                 <li key={task.id}>
                                     <Link

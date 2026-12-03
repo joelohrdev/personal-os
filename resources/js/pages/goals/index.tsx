@@ -40,11 +40,7 @@ function GoalTree({
     }
 
     return (
-        <ul
-            className={
-                depth === 0 ? 'divide-y rounded-lg border' : 'border-l pl-4'
-            }
-        >
+        <ul className={depth === 0 ? 'divide-y surface' : 'border-l pl-4'}>
             {level.map((goal) => (
                 <li key={goal.id} className={depth === 0 ? 'p-3' : 'pt-2'}>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

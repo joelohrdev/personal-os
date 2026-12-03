@@ -21,7 +21,7 @@ export function ReminderPanel({
     return (
         <Section title="Reminders">
             {reminders.length > 0 && (
-                <ul className="divide-y rounded-lg border text-sm">
+                <ul className="divide-y surface text-sm">
                     {reminders.map((reminder) => (
                         <li
                             key={reminder.id}

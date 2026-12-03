@@ -202,7 +202,7 @@ export default function ReviewEdit(props: Props) {
                                             No priorities were set.
                                         </p>
                                     ) : (
-                                        <ul className="divide-y rounded-lg border">
+                                        <ul className="divide-y surface">
                                             {priorities.map((priority) => (
                                                 <TaskRow
                                                     key={priority.id}
@@ -246,7 +246,7 @@ export default function ReviewEdit(props: Props) {
                                     No tasks planned or due.
                                 </p>
                             ) : (
-                                <ul className="divide-y rounded-lg border">
+                                <ul className="divide-y surface">
                                     {tasks.map((task) => (
                                         <TaskRow
                                             key={task.id}

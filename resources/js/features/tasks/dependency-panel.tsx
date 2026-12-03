@@ -35,7 +35,7 @@ export function DependencyPanel({
                 </p>
             )}
             {dependencies.length > 0 && (
-                <ul className="divide-y rounded-lg border text-sm">
+                <ul className="divide-y surface text-sm">
                     {dependencies.map((dependency) => (
                         <li
                             key={dependency.id}

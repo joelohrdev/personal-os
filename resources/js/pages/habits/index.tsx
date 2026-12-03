@@ -36,7 +36,7 @@ export default function HabitsIndex({
                 {habits.length === 0 ? (
                     <EmptyState>No habits yet.</EmptyState>
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y surface">
                         {habits.map((habit) => (
                             <li
                                 key={habit.id}

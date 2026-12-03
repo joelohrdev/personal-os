@@ -111,7 +111,7 @@ export default function BillShow({
                     {history.length === 0 ? (
                         <EmptyState>No payments recorded.</EmptyState>
                     ) : (
-                        <ul className="divide-y rounded-lg border text-sm">
+                        <ul className="divide-y surface text-sm">
                             {history.map((payment) => (
                                 <li
                                     key={payment.id}

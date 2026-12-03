@@ -82,7 +82,7 @@ export default function MealsIndex({
                             <section
                                 key={day}
                                 className={cn(
-                                    'space-y-2 rounded-lg border p-3 text-sm',
+                                    'space-y-2 surface p-3 text-sm',
                                     day === today && 'border-primary',
                                 )}
                             >
@@ -167,7 +167,7 @@ export default function MealsIndex({
                                                 ? today
                                                 : week.start
                                         }
-                                        className="h-9 rounded-md border bg-transparent px-2"
+                                        className="h-9 rounded-md border bg-card px-2"
                                     >
                                         {days.map((day) => (
                                             <option key={day} value={day}>
@@ -183,7 +183,7 @@ export default function MealsIndex({
                                         name="slot"
                                         aria-label="Meal"
                                         defaultValue="dinner"
-                                        className="h-9 rounded-md border bg-transparent px-2"
+                                        className="h-9 rounded-md border bg-card px-2"
                                     >
                                         {slots.map((slot) => (
                                             <option key={slot} value={slot}>
@@ -195,7 +195,7 @@ export default function MealsIndex({
                                         name="recipe_id"
                                         aria-label="Recipe"
                                         defaultValue=""
-                                        className="h-9 rounded-md border bg-transparent px-2"
+                                        className="h-9 rounded-md border bg-card px-2"
                                     >
                                         <option value="">No recipe</option>
                                         {recipeOptions.map((recipe) => (
@@ -212,7 +212,7 @@ export default function MealsIndex({
                                         aria-label="Or a name"
                                         placeholder="Or a name, e.g. Leftovers"
                                         maxLength={255}
-                                        className="h-9 rounded-md border bg-transparent px-2"
+                                        className="h-9 rounded-md border bg-card px-2"
                                     />
                                     <Button disabled={processing}>Add</Button>
                                     {(errors.title || errors.recipe_id) && (

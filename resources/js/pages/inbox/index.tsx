@@ -163,7 +163,7 @@ export default function InboxIndex({
                 {items.data.length === 0 ? (
                     <EmptyState>Your inbox is clear.</EmptyState>
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y surface">
                         {items.data.map((item) => (
                             <PendingItem
                                 key={item.id}
@@ -198,7 +198,7 @@ export default function InboxIndex({
 
                 {processed.length > 0 && (
                     <Section title="Recently processed">
-                        <ul className="divide-y rounded-lg border text-sm text-muted-foreground">
+                        <ul className="divide-y surface text-sm text-muted-foreground">
                             {processed.map((item) => (
                                 <li
                                     key={item.id}

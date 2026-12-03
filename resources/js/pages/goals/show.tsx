@@ -121,7 +121,7 @@ export default function GoalShow({
                             {...GoalRecordController.storeUpdate.form(goal.id)}
                             options={{ preserveScroll: true }}
                             resetOnSuccess
-                            className="grid gap-3 rounded-lg border p-3 sm:grid-cols-3"
+                            className="grid gap-3 surface p-3 sm:grid-cols-3"
                         >
                             {({ errors, processing }) => (
                                 <>
@@ -282,7 +282,7 @@ export default function GoalShow({
                                 Goals page.
                             </p>
                         ) : (
-                            <ul className="divide-y rounded-lg border">
+                            <ul className="divide-y surface">
                                 {children.map((child) => (
                                     <li
                                         key={child.id}
@@ -358,7 +358,7 @@ export default function GoalShow({
                             Link tasks to this goal from a task’s page.
                         </p>
                     ) : (
-                        <ul className="divide-y rounded-lg border">
+                        <ul className="divide-y surface">
                             {tasks.map((task) => (
                                 <TaskRow
                                     key={task.id}
@@ -379,10 +379,7 @@ export default function GoalShow({
                     ) : (
                         <ol className="space-y-2 text-sm">
                             {updates.map((update) => (
-                                <li
-                                    key={update.id}
-                                    className="rounded-lg border p-3"
-                                >
+                                <li key={update.id} className="surface p-3">
                                     <p className="text-xs text-muted-foreground">
                                         {new Date(
                                             update.recorded_at,

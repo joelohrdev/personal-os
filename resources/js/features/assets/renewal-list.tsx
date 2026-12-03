@@ -12,7 +12,7 @@ export function RenewalList({
     showAsset?: boolean;
 }) {
     return (
-        <ul className="divide-y rounded-lg border text-sm">
+        <ul className="divide-y surface text-sm">
             {renewals.map((renewal) => (
                 <li key={`${renewal.asset_id}-${renewal.kind}`}>
                     <Link
