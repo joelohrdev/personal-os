@@ -3,6 +3,7 @@ import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { show as showAsset } from '@/routes/assets';
+import { show as showBill } from '@/routes/bills';
 import { show as showEvent } from '@/routes/calendar/events';
 import { show as showDocument } from '@/routes/documents';
 import { destroy, index, read } from '@/routes/reminders';
@@ -17,6 +18,8 @@ const href = (reminder: Reminder) => {
             return showAsset(reminder.subject_id);
         case 'document':
             return showDocument(reminder.subject_id);
+        case 'bill':
+            return showBill(reminder.subject_id);
         default:
             return showEvent(reminder.subject_id);
     }

@@ -3,6 +3,7 @@
 namespace App\Domains\Today\Queries;
 
 use App\Domains\Calendar\Queries\CalendarAgenda;
+use App\Domains\Finance\Models\Bill;
 use App\Domains\Habits\Models\Habit;
 use App\Domains\Habits\Queries\HabitStats;
 use App\Domains\Household\Models\MaintenanceItem;
@@ -70,6 +71,11 @@ class BuildTodayDashboard
                 ->orderByRaw('due_on is null desc')->orderBy('due_on')
                 ->limit(5)
                 ->get(['id', 'title', 'due_on']),
+            'bills' => Bill::query()->forHousehold($household)->active()
+                ->where('next_due_on', '<=', $week)
+                ->orderBy('next_due_on')
+                ->limit(5)
+                ->get(['id', 'name', 'amount', 'currency', 'next_due_on', 'autopay']),
             'habits' => $this->habits($user, $today),
             'reviews' => DailyReview::query()->whereBelongsTo($user)->where('local_date', $today)->pluck('status', 'type'),
             'reminders' => Reminder::query()->for($user)->unread()->latest('scheduled_at')->limit(5)->get()

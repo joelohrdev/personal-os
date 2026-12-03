@@ -11,6 +11,8 @@ import { show as showEvent } from '@/routes/calendar/events';
 import { show as showHabit } from '@/routes/habits';
 import { index as inbox } from '@/routes/inbox';
 import { show as showMaintenance } from '@/routes/maintenance';
+import { show as showBill } from '@/routes/bills';
+import { money } from '@/features/finance/money';
 import { index as reminders } from '@/routes/reminders';
 import { edit as review } from '@/routes/reviews';
 import { index as tasksIndex, show as showTask } from '@/routes/tasks';
@@ -41,6 +43,14 @@ type Props = {
     reviews: Partial<Record<ReviewType, 'draft' | 'completed'>>;
     reminders: Reminder[];
     maintenance: { id: number; title: string; due_on: string | null }[];
+    bills: {
+        id: number;
+        name: string;
+        amount: string;
+        currency: string;
+        next_due_on: string;
+        autopay: boolean;
+    }[];
     habits: TodayHabit[];
     canManageTasks: boolean;
 };
@@ -108,6 +118,7 @@ export default function Dashboard(props: Props) {
         reviews,
         reminders: unread,
         maintenance,
+        bills,
         habits,
         canManageTasks,
     } = props;
@@ -115,7 +126,8 @@ export default function Dashboard(props: Props) {
         overdueTasks.length > 0 ||
         counts.inbox > 0 ||
         unread.length > 0 ||
-        maintenance.length > 0;
+        maintenance.length > 0 ||
+        bills.length > 0;
 
     return (
         <>
@@ -287,6 +299,33 @@ export default function Dashboard(props: Props) {
                                                 {item.due_on
                                                     ? `Due ${formatDate(item.due_on)}`
                                                     : 'Due by mileage'}
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                                {bills.map((bill) => (
+                                    <li key={`bill-${bill.id}`}>
+                                        <Link
+                                            href={showBill(bill.id)}
+                                            className="flex justify-between gap-3 p-3 hover:bg-accent"
+                                        >
+                                            <span className="truncate">
+                                                {bill.name}:{' '}
+                                                {money(
+                                                    bill.amount,
+                                                    bill.currency,
+                                                )}
+                                                {bill.autopay && ' (autopay)'}
+                                            </span>
+                                            <span
+                                                className={
+                                                    bill.next_due_on < today
+                                                        ? 'shrink-0 text-destructive-foreground'
+                                                        : 'shrink-0 text-muted-foreground'
+                                                }
+                                            >
+                                                Due{' '}
+                                                {formatDate(bill.next_due_on)}
                                             </span>
                                         </Link>
                                     </li>

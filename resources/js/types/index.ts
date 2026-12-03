@@ -1,6 +1,7 @@
 export type * from './calendar';
 export type * from './documents';
 export type * from './family';
+export type * from './finance';
 export type * from './goals';
 export type * from './habits';
 export type * from './inbox';

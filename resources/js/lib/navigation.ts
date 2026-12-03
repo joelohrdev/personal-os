@@ -20,6 +20,8 @@ import {
     ChartLine,
     Package,
     FileText,
+    PiggyBank,
+    Receipt,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
 import { index as inbox } from '@/routes/inbox';
@@ -31,6 +33,8 @@ import { index as goals } from '@/routes/goals';
 import { index as projects } from '@/routes/projects';
 import { index as assets } from '@/routes/assets';
 import { index as documents } from '@/routes/documents';
+import { index as bills } from '@/routes/bills';
+import { index as savings } from '@/routes/savings';
 import { index as habits } from '@/routes/habits';
 import { index as journal } from '@/routes/journal';
 import { index as learning } from '@/routes/learning';
@@ -70,6 +74,8 @@ export const navigationGroups: NavGroup[] = [
             { title: 'Habits', href: habits(), icon: Repeat },
             { title: 'Assets', href: assets(), icon: Package },
             { title: 'Documents', href: documents(), icon: FileText },
+            { title: 'Bills', href: bills(), icon: Receipt },
+            { title: 'Savings', href: savings(), icon: PiggyBank },
             { title: 'Maintenance', href: maintenance(), icon: Wrench },
         ],
     },
