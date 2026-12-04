@@ -94,12 +94,9 @@ export const navigationGroups: NavGroup[] = [
             { title: 'Goals', href: goals(), icon: Target },
             { title: 'Projects', href: projects(), icon: FolderKanban },
             { title: 'Habits', href: habits(), icon: Repeat },
-            { title: 'Assets', href: assets(), icon: Package },
-            { title: 'Documents', href: documents(), icon: FileText },
             { title: 'Shopping', href: shopping(), icon: ShoppingCart },
             { title: 'Chores', href: chores(), icon: SprayCan },
             { title: 'Bills', href: bills(), icon: Receipt },
-            { title: 'Savings', href: savings(), icon: PiggyBank },
             { title: 'Maintenance', href: maintenance(), icon: Wrench },
         ],
     },
@@ -134,6 +131,9 @@ export const navigationGroups: NavGroup[] = [
 
 /** Destinations reachable from the command palette but not listed in the sidebar. */
 export const extraCommands: NavItem[] = [
+    { title: 'Assets', href: assets(), icon: Package },
+    { title: 'Documents', href: documents(), icon: FileText },
+    { title: 'Savings', href: savings(), icon: PiggyBank },
     { title: 'Briefing', href: briefing('daily'), icon: Sparkles },
     { title: 'Household settings', href: household(), icon: House },
     { title: 'Security settings', href: security(), icon: ShieldCheck },
