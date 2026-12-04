@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useEffect, useRef } from 'react';
 import TaskController from '@/actions/App/Domains/Tasks/Http/Controllers/TaskController';
 import InputError from '@/components/input-error';
 import { EmptyState, Page } from '@/components/page';
@@ -24,32 +25,60 @@ export default function TasksIndex({
     tasks,
     canManage,
 }: Props) {
+    const viewsRow = useRef<HTMLDivElement>(null);
+
+    /** Bring the chosen view into sight on the sideways-scrolling row of views. */
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => {
+            const row = viewsRow.current;
+            const current = row?.querySelector<HTMLElement>(
+                '[aria-current="page"]',
+            );
+
+            if (row && current) {
+                row.scrollLeft =
+                    current.offsetLeft -
+                    row.clientWidth / 2 +
+                    current.offsetWidth / 2;
+            }
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, [view]);
+
     return (
         <>
             <Head title="Tasks" />
             <Page title="Tasks">
-                <nav
-                    aria-label="Task views"
-                    className="flex w-fit flex-wrap gap-0.5 rounded-md border bg-card p-0.5"
+                {/* On phones the views sit on one line that scrolls sideways, running to the screen edges. */}
+                <div
+                    ref={viewsRow}
+                    className="relative -mx-4 [scrollbar-width:none] overflow-x-auto px-4 md:mx-0 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden"
                 >
-                    {views.map((item) => (
-                        <Button
-                            key={item}
-                            asChild
-                            size="sm"
-                            variant={item === view ? 'secondary' : 'ghost'}
-                        >
-                            <Link
-                                href={index({ query: { view: item } })}
-                                aria-current={
-                                    item === view ? 'page' : undefined
-                                }
+                    <nav
+                        aria-label="Task views"
+                        className="flex w-max gap-0.5 rounded-md border bg-card p-0.5 md:flex-wrap"
+                    >
+                        {views.map((item) => (
+                            <Button
+                                key={item}
+                                asChild
+                                size="sm"
+                                variant={item === view ? 'secondary' : 'ghost'}
                             >
-                                {label(item)}
-                            </Link>
-                        </Button>
-                    ))}
-                </nav>
+                                <Link
+                                    href={index({ query: { view: item } })}
+                                    preserveScroll
+                                    aria-current={
+                                        item === view ? 'page' : undefined
+                                    }
+                                >
+                                    {label(item)}
+                                </Link>
+                            </Button>
+                        ))}
+                    </nav>
+                </div>
 
                 {canManage && (
                     <Form
