@@ -71,3 +71,52 @@ test('another household\'s lists and items are not found', function (string $met
 test('the meal plan and recipes are gone', function (string $path) {
     $this->actingAs($this->owner)->get($path)->assertNotFound();
 })->with(['/meals', '/recipes']);
+
+test('items go into their store section as they are added', function (string $name, string $section) {
+    $list = ShoppingList::defaultFor($this->household);
+
+    $this->actingAs($this->owner)->post(route('shopping.items.store', $list), ['name' => $name]);
+
+    expect(ShoppingListItem::query()->sole()->category->value)->toBe($section);
+})->with([
+    ['Apples', 'produce'],
+    ['2 bags of frozen peas', 'frozen'],
+    ['Peanut butter', 'pantry'],
+    ['Greek yogurt', 'dairy_eggs'],
+    ['Orange juice', 'beverages'],
+    ['Chicken breasts', 'meat_seafood'],
+    ['Toilet paper', 'household'],
+    ['Cat litter', 'pets'],
+    ['Something unusual', 'other'],
+]);
+
+test('moving an item to another section is remembered for that household only', function () {
+    $member = memberOfHousehold();
+    $list = ShoppingList::defaultFor($this->household);
+    $this->actingAs($member)->post(route('shopping.items.store', $list), ['name' => 'Treats']);
+    $item = ShoppingListItem::query()->sole();
+    expect($item->category->value)->toBe('snacks');
+
+    $this->actingAs($member)->patch(route('shopping.items.category', $item), ['category' => 'pets'])->assertRedirect()->assertSessionHasNoErrors();
+    expect($item->refresh()->category->value)->toBe('pets');
+
+    $item->delete();
+    $this->actingAs($this->owner)->post(route('shopping.items.store', $list), ['name' => 'treat']);
+    expect(ShoppingListItem::query()->sole()->category->value)->toBe('pets');
+
+    $other = Household::factory()->create();
+    $theirList = ShoppingList::defaultFor($other);
+    $this->actingAs($other->owner)->post(route('shopping.items.store', $theirList), ['name' => 'Treats']);
+    expect($theirList->items()->sole()->category->value)->toBe('snacks');
+});
+
+test('items cannot be moved to an unknown section or on another household\'s list', function () {
+    $list = ShoppingList::defaultFor($this->household);
+    $item = $list->items()->create(['name' => 'Milk', 'category' => 'dairy_eggs']);
+    $outsider = Household::factory()->create()->owner;
+
+    $this->actingAs($this->owner)->patch(route('shopping.items.category', $item), ['category' => 'garden'])->assertSessionHasErrors('category');
+    $this->actingAs($outsider)->patch(route('shopping.items.category', $item), ['category' => 'pets'])->assertNotFound();
+
+    expect($item->refresh()->category->value)->toBe('dairy_eggs');
+});

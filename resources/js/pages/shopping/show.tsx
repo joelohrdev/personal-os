@@ -4,11 +4,20 @@ import { DeleteButton } from '@/components/delete-button';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuLabel,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { clear, destroy, index } from '@/routes/shopping';
 import {
+    category as moveItem,
     destroy as destroyItem,
     update as updateItem,
 } from '@/routes/shopping/items';
@@ -17,11 +26,109 @@ import type { ShoppingListItem } from '@/types';
 type Props = {
     list: { id: number; name: string; archived_at: string | null };
     items: ShoppingListItem[];
+    categories: { value: string; label: string }[];
     canDelete: boolean;
 };
 
-export default function ShoppingShow({ list, items, canDelete }: Props) {
-    const checkedCount = items.filter((item) => item.checked_at).length;
+function ItemRow({
+    item,
+    categories,
+}: {
+    item: ShoppingListItem;
+    categories: Props['categories'];
+}) {
+    return (
+        <li className="flex items-center gap-3 p-3">
+            <Checkbox
+                id={`item-${item.id}`}
+                checked={item.checked_at !== null}
+                onCheckedChange={(on) =>
+                    router.patch(
+                        updateItem.url(item.id),
+                        { checked: on === true },
+                        { preserveScroll: true },
+                    )
+                }
+            />
+            <Label
+                htmlFor={`item-${item.id}`}
+                className={cn(
+                    'flex-1 font-normal',
+                    item.checked_at && 'text-muted-foreground line-through',
+                )}
+            >
+                {item.name}
+                {item.quantity && (
+                    <span className="text-muted-foreground">
+                        {' '}
+                        · {item.quantity}
+                    </span>
+                )}
+            </Label>
+            {!item.checked_at && (
+                <DropdownMenu>
+                    <DropdownMenuTrigger
+                        className="text-xs text-muted-foreground hover:text-foreground"
+                        aria-label={`Move ${item.name} to another section`}
+                    >
+                        Move
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Section</DropdownMenuLabel>
+                        <DropdownMenuRadioGroup
+                            value={item.category}
+                            onValueChange={(category) =>
+                                router.patch(
+                                    moveItem.url(item.id),
+                                    { category },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            {categories.map((category) => (
+                                <DropdownMenuRadioItem
+                                    key={category.value}
+                                    value={category.value}
+                                >
+                                    {category.label}
+                                </DropdownMenuRadioItem>
+                            ))}
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            )}
+            <button
+                type="button"
+                className="text-xs text-muted-foreground hover:text-foreground"
+                aria-label={`Remove ${item.name}`}
+                onClick={() =>
+                    router.delete(destroyItem.url(item.id), {
+                        preserveScroll: true,
+                    })
+                }
+            >
+                Remove
+            </button>
+        </li>
+    );
+}
+
+export default function ShoppingShow({
+    list,
+    items,
+    categories,
+    canDelete,
+}: Props) {
+    const checked = items.filter((item) => item.checked_at);
+    const checkedCount = checked.length;
+    const sections = categories
+        .map((category) => ({
+            ...category,
+            items: items.filter(
+                (item) => !item.checked_at && item.category === category.value,
+            ),
+        }))
+        .filter((section) => section.items.length > 0);
 
     return (
         <>
@@ -72,57 +179,47 @@ export default function ShoppingShow({ list, items, canDelete }: Props) {
                 {items.length === 0 ? (
                     <EmptyState>The list is empty.</EmptyState>
                 ) : (
-                    <ul className="divide-y surface text-sm">
-                        {items.map((item) => (
-                            <li
-                                key={item.id}
-                                className="flex items-center gap-3 p-3"
+                    <div className="space-y-5">
+                        {sections.map((section) => (
+                            <section
+                                key={section.value}
+                                aria-label={section.label}
+                                className="space-y-1.5"
                             >
-                                <Checkbox
-                                    id={`item-${item.id}`}
-                                    checked={item.checked_at !== null}
-                                    onCheckedChange={(on) =>
-                                        router.patch(
-                                            updateItem.url(item.id),
-                                            { checked: on === true },
-                                            { preserveScroll: true },
-                                        )
-                                    }
-                                />
-                                <Label
-                                    htmlFor={`item-${item.id}`}
-                                    className={cn(
-                                        'flex-1 font-normal',
-                                        item.checked_at &&
-                                            'text-muted-foreground line-through',
-                                    )}
-                                >
-                                    {item.name}
-                                    {item.quantity && (
-                                        <span className="text-muted-foreground">
-                                            {' '}
-                                            · {item.quantity}
-                                        </span>
-                                    )}
-                                </Label>
-                                <button
-                                    type="button"
-                                    className="text-xs text-muted-foreground hover:text-foreground"
-                                    aria-label={`Remove ${item.name}`}
-                                    onClick={() =>
-                                        router.delete(
-                                            destroyItem.url(item.id),
-                                            {
-                                                preserveScroll: true,
-                                            },
-                                        )
-                                    }
-                                >
-                                    Remove
-                                </button>
-                            </li>
+                                <h2 className="eyebrow text-muted-foreground">
+                                    {section.label}
+                                </h2>
+                                <ul className="divide-y surface text-sm">
+                                    {section.items.map((item) => (
+                                        <ItemRow
+                                            key={item.id}
+                                            item={item}
+                                            categories={categories}
+                                        />
+                                    ))}
+                                </ul>
+                            </section>
                         ))}
-                    </ul>
+                        {checkedCount > 0 && (
+                            <section
+                                aria-label="In the cart"
+                                className="space-y-1.5"
+                            >
+                                <h2 className="eyebrow text-muted-foreground">
+                                    In the cart
+                                </h2>
+                                <ul className="divide-y surface text-sm">
+                                    {checked.map((item) => (
+                                        <ItemRow
+                                            key={item.id}
+                                            item={item}
+                                            categories={categories}
+                                        />
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
+                    </div>
                 )}
 
                 {checkedCount > 0 && (

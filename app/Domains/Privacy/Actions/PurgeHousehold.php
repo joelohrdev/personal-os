@@ -34,6 +34,7 @@ class PurgeHousehold
         'calendar_subscriptions',
         'calendars',
         'shopping_lists',
+        'shopping_category_choices',
         'chore_plans',
         'chore_rules',
         'rooms',

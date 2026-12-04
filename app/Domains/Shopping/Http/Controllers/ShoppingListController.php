@@ -4,9 +4,12 @@ namespace App\Domains\Shopping\Http\Controllers;
 
 use App\Domains\Identity\Models\Household;
 use App\Domains\Shopping\Actions\AddItemsToList;
+use App\Domains\Shopping\Enums\ShoppingCategory;
 use App\Domains\Shopping\Http\Requests\ShoppingItemRequest;
+use App\Domains\Shopping\Models\ShoppingCategoryChoice;
 use App\Domains\Shopping\Models\ShoppingList;
 use App\Domains\Shopping\Models\ShoppingListItem;
+use App\Domains\Shopping\Support\ShoppingCategorizer;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -53,7 +56,8 @@ class ShoppingListController extends Controller
             'list' => $shoppingList->only('id', 'name', 'archived_at'),
             'items' => $shoppingList->items()
                 ->orderByRaw('checked_at is not null')->latest('checked_at')->oldest('id')
-                ->get(['id', 'name', 'quantity', 'checked_at']),
+                ->get(['id', 'name', 'quantity', 'category', 'checked_at']),
+            'categories' => ShoppingCategory::options(),
             'canDelete' => $request->user()->can('delete', $shoppingList),
         ]);
     }
@@ -101,6 +105,26 @@ class ShoppingListController extends Controller
         $request->validate(['checked' => ['required', 'boolean']]);
 
         $item->forceFill(['checked_at' => $request->boolean('checked') ? ($item->checked_at ?? now()) : null])->save();
+
+        return back();
+    }
+
+    /**
+     * Move an item to another store section. The household's choice is remembered, so the
+     * same item lands there next time.
+     */
+    public function moveItem(Request $request, ShoppingListItem $item): RedirectResponse
+    {
+        Gate::authorize('update', $item->list);
+        $validated = $request->validate(['category' => ['required', Rule::enum(ShoppingCategory::class)]]);
+        $category = ShoppingCategory::from($validated['category']);
+
+        $item->update(['category' => $category]);
+
+        $key = ShoppingCategorizer::key($item->name);
+        $choice = ShoppingCategoryChoice::query()->where('household_id', $item->list->household_id)->where('item_key', $key)->first()
+            ?? new ShoppingCategoryChoice;
+        $choice->forceFill(['household_id' => $item->list->household_id, 'item_key' => $key, 'category' => $category])->save();
 
         return back();
     }

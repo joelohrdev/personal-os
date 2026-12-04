@@ -41,6 +41,7 @@ use App\Domains\Reminders\Models\Reminder;
 use App\Domains\Reviews\Models\DailyReview;
 use App\Domains\Reviews\Models\MonthlyReview;
 use App\Domains\Reviews\Models\WeeklyReview;
+use App\Domains\Shopping\Models\ShoppingCategoryChoice;
 use App\Domains\Shopping\Models\ShoppingList;
 use App\Domains\Shopping\Models\ShoppingListItem;
 use App\Domains\Tasks\Models\DailyPriority;
@@ -105,6 +106,7 @@ class ExportDatasets
             'savings_goals' => $shared(SavingsGoal::class),
             'savings_contributions' => $within(SavingsContribution::class, 'savings_goal_id', SavingsGoal::query()->forHousehold($household)),
             'shopping_lists' => $shared(ShoppingList::class),
+            'shopping_category_choices' => $shared(ShoppingCategoryChoice::class),
             'shopping_list_items' => $within(ShoppingListItem::class, 'shopping_list_id', ShoppingList::query()->forHousehold($household)),
             'rooms' => $shared(Room::class),
             'chore_plans' => $shared(ChorePlan::class),
