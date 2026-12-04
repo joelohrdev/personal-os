@@ -1,11 +1,18 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
+import {
+    Cake,
+    CalendarDays,
+    CalendarHeart,
+    CircleCheck,
+    ListTodo,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import FamilyMemberController from '@/actions/App/Domains/Family/Http/Controllers/FamilyMemberController';
 import FamilyRecordController from '@/actions/App/Domains/Family/Http/Controllers/FamilyRecordController';
 import { DeleteButton } from '@/components/delete-button';
 import { TextField } from '@/components/form-fields';
 import { Page, Section } from '@/components/page';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -72,6 +79,107 @@ function entryLink(entry: TimelineEntry) {
         : showTask(entry.id);
 }
 
+const kindIcons: Record<TimelineEntry['kind'], LucideIcon> = {
+    event: CalendarDays,
+    task: ListTodo,
+    completed: CircleCheck,
+    birthday: Cake,
+    date: CalendarHeart,
+    holiday: CalendarDays,
+};
+
+/** What kind of entry it is and when, e.g. "4:00 PM · Activity" or "Birthday". */
+function timelineMeta(entry: TimelineEntry): string {
+    const kind = {
+        event: null,
+        task: 'Task',
+        completed: 'Done',
+        birthday: 'Birthday',
+        date: 'Yearly date',
+        holiday: 'Holiday',
+    }[entry.kind];
+
+    return [
+        entry.time ? formatTime(entry.time) : null,
+        kind,
+        entry.category && entry.category !== 'general'
+            ? label(entry.category)
+            : null,
+    ]
+        .filter(Boolean)
+        .join(' · ');
+}
+
+/** One timeline entry: a calendar-style date block, an icon for its kind, and its title. */
+function TimelineRow({
+    entry,
+    isToday,
+    isPast,
+}: {
+    entry: TimelineEntry;
+    isToday: boolean;
+    isPast: boolean;
+}) {
+    const href = entryLink(entry);
+    const Icon = kindIcons[entry.kind];
+    const body = (
+        <>
+            <span
+                className={cn(
+                    'flex w-11 shrink-0 flex-col items-center rounded-md py-1 leading-none',
+                    isToday && 'bg-primary text-primary-foreground',
+                )}
+            >
+                <span className="text-[10px] font-medium uppercase opacity-70">
+                    {formatDate(entry.date, { weekday: 'short' })}
+                </span>
+                <span className="mt-0.5 font-serif text-xl">
+                    {Number(entry.date.slice(8))}
+                </span>
+                <span className="text-[10px] uppercase opacity-70">
+                    {formatDate(entry.date, { month: 'short' })}
+                </span>
+            </span>
+            <Icon
+                aria-hidden
+                className={cn(
+                    'size-4 shrink-0 text-muted-foreground',
+                    ['birthday', 'date'].includes(entry.kind) && 'text-brand',
+                    entry.kind === 'completed' &&
+                        'text-emerald-700 dark:text-emerald-400',
+                )}
+            />
+            <span className="flex min-w-0 flex-1 flex-col">
+                <span
+                    className={cn(
+                        'truncate font-medium',
+                        entry.kind === 'completed' &&
+                            'text-muted-foreground line-through',
+                    )}
+                >
+                    {entry.title}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                    {timelineMeta(entry)}
+                </span>
+            </span>
+        </>
+    );
+    const className = cn(
+        'flex items-center gap-3 p-3',
+        isPast && 'opacity-60',
+        href && 'hover:bg-accent',
+    );
+
+    return href ? (
+        <Link href={href} className={className}>
+            {body}
+        </Link>
+    ) : (
+        <div className={className}>{body}</div>
+    );
+}
+
 export default function FamilyShow({
     member,
     today,
@@ -130,51 +238,16 @@ export default function FamilyShow({
                             Nothing from the last 30 days or the next 60.
                         </p>
                     ) : (
-                        <ol className="space-y-1 text-sm">
-                            {visible.map((entry) => {
-                                const href = entryLink(entry);
-
-                                return (
-                                    <li
-                                        key={entry.key}
-                                        className={cn(
-                                            'flex gap-2',
-                                            entry.date < today &&
-                                                'text-muted-foreground',
-                                        )}
-                                    >
-                                        <span className="w-28 shrink-0">
-                                            {formatDate(entry.date, {
-                                                weekday: 'short',
-                                                month: 'short',
-                                                day: 'numeric',
-                                            })}{' '}
-                                            {formatTime(entry.time)}
-                                        </span>
-                                        {href ? (
-                                            <Link
-                                                href={href}
-                                                className="underline"
-                                            >
-                                                {entry.title}
-                                            </Link>
-                                        ) : (
-                                            <span>{entry.title}</span>
-                                        )}
-                                        {entry.kind === 'completed' && (
-                                            <Badge variant="outline">
-                                                Done
-                                            </Badge>
-                                        )}
-                                        {entry.category &&
-                                            entry.category !== 'general' && (
-                                                <Badge variant="secondary">
-                                                    {label(entry.category)}
-                                                </Badge>
-                                            )}
-                                    </li>
-                                );
-                            })}
+                        <ol className="divide-y surface text-sm">
+                            {visible.map((entry) => (
+                                <li key={entry.key}>
+                                    <TimelineRow
+                                        entry={entry}
+                                        isToday={entry.date === today}
+                                        isPast={entry.date < today}
+                                    />
+                                </li>
+                            ))}
                         </ol>
                     )}
                 </Section>
