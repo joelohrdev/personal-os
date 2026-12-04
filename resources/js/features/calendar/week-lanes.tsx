@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { EntryMarker, entryHref, entryTint } from '@/features/calendar/entries';
+import { formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { CalendarEntry } from '@/types';
 
@@ -118,7 +119,7 @@ export function LaneEntry({
             <span className="truncate">
                 {showTime && !spans && !entry.all_day && entry.start_time && (
                     <span className="font-normal opacity-75">
-                        {entry.start_time}{' '}
+                        {formatTime(entry.start_time)}{' '}
                     </span>
                 )}
                 {entry.title}

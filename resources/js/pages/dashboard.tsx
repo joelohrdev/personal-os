@@ -6,7 +6,7 @@ import { EntryList } from '@/features/calendar/entries';
 import { openQuickCapture } from '@/features/inbox/quick-capture';
 import { HabitCheck } from '@/features/habits/habit-check';
 import { TaskRow } from '@/features/tasks/task-row';
-import { formatDate, label } from '@/lib/format';
+import { formatDate, formatTime, label } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { show as showEvent } from '@/routes/calendar/events';
 import { index as choresIndex } from '@/routes/chores';
@@ -446,7 +446,7 @@ export default function Dashboard(props: Props) {
                                                     month: 'short',
                                                     day: 'numeric',
                                                 })}{' '}
-                                                {entry.start_time}
+                                                {formatTime(entry.start_time)}
                                             </span>
                                         </Link>
                                     </li>

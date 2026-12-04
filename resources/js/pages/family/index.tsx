@@ -7,7 +7,7 @@ import { ContactList } from '@/features/family/contact-list';
 import { MemberFields } from '@/features/family/member-fields';
 import { UpcomingDates } from '@/features/family/upcoming-dates';
 import { TaskRow } from '@/features/tasks/task-row';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatTime } from '@/lib/format';
 import { index, show } from '@/routes/family';
 import type {
     CalendarEntry,
@@ -79,7 +79,7 @@ export default function FamilyIndex({
                                     </span>
                                     <span className="mt-1 block text-sm text-muted-foreground">
                                         {member.next_event
-                                            ? `Next: ${member.next_event.title}, ${formatDate(member.next_event.start_date)} ${member.next_event.start_time ?? ''}`
+                                            ? `Next: ${member.next_event.title}, ${formatDate(member.next_event.start_date)} ${formatTime(member.next_event.start_time)}`
                                             : 'Nothing this week'}
                                         {' · '}
                                         {member.open_tasks_count} open{' '}

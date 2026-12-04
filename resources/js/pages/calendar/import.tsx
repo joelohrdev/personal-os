@@ -5,7 +5,7 @@ import { EmptyState, Page, Section } from '@/components/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { formatDate, label } from '@/lib/format';
+import { formatDate, formatTime, label } from '@/lib/format';
 import { index } from '@/routes/calendar';
 import { index as calendarSettings } from '@/routes/calendars';
 import { confirm } from '@/routes/calendars/import';
@@ -46,7 +46,7 @@ function when(event: ImportedEvent) {
 
     return event.all_day
         ? `${days}, all day`
-        : `${days}, ${event.start_time}–${event.end_time} (${event.timezone})`;
+        : `${days}, ${formatTime(event.start_time)} – ${formatTime(event.end_time)} (${event.timezone})`;
 }
 
 export default function CalendarImport({

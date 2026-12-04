@@ -12,3 +12,14 @@ export const formatDate = (
 
 export const options = (values: string[]) =>
     values.map((value) => ({ value, label: label(value) }));
+
+/** Show a 24-hour HH:MM time on a 12-hour clock, e.g. "17:40" as "5:40 PM". */
+export const formatTime = (time: string | null | undefined): string => {
+    if (!time) {
+        return '';
+    }
+
+    const [hours, minutes] = time.split(':').map(Number);
+
+    return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`;
+};

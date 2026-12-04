@@ -15,7 +15,7 @@ import { DocumentList } from '@/features/documents/document-list';
 import { UploadDocumentForm } from '@/features/documents/upload-form';
 import { ContactList } from '@/features/family/contact-list';
 import { MemberFields } from '@/features/family/member-fields';
-import { formatDate, label } from '@/lib/format';
+import { formatDate, formatTime, label } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { show as showEvent } from '@/routes/calendar/events';
 import { destroy, index } from '@/routes/family';
@@ -149,7 +149,7 @@ export default function FamilyShow({
                                                 month: 'short',
                                                 day: 'numeric',
                                             })}{' '}
-                                            {entry.time}
+                                            {formatTime(entry.time)}
                                         </span>
                                         {href ? (
                                             <Link

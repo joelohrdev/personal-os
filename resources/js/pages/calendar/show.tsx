@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { EventFields } from '@/features/calendar/event-fields';
 import { ReminderPanel } from '@/features/reminders/reminder-panel';
-import { formatDate, label } from '@/lib/format';
+import { formatDate, formatTime, label } from '@/lib/format';
 import { index } from '@/routes/calendar';
 import { destroy } from '@/routes/calendar/events';
 import { destroy as cancelOccurrence } from '@/routes/calendar/events/occurrences';
@@ -106,12 +106,12 @@ export default function CalendarEventShow({
                             {overlaps
                                 .map(
                                     (other) =>
-                                        `${other.title} (${other.start_time}–${other.end_time})`,
+                                        `${other.title} (${formatTime(other.start_time)} – ${formatTime(other.end_time)})`,
                                 )
                                 .join(', ')}
                             .
                             {freeSlot &&
-                                ` The first free time that day is ${freeSlot}.`}
+                                ` The first free time that day is ${formatTime(freeSlot)}.`}
                         </AlertDescription>
                     </Alert>
                 )}

@@ -30,6 +30,7 @@ import { index as calendarIndex } from '@/routes/calendar';
 import { show as showEvent } from '@/routes/calendar/events';
 import { index as familyIndex, show as showMember } from '@/routes/family';
 import { show as showTask } from '@/routes/tasks';
+import { formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { CalendarEntry } from '@/types';
 
@@ -70,8 +71,8 @@ export const timeLabel = (entry: CalendarEntry, day: string): string => {
         return 'All day';
     }
 
-    const start = entry.start_date === day ? entry.start_time : '…';
-    const end = entry.end_date === day ? entry.end_time : '…';
+    const start = entry.start_date === day ? formatTime(entry.start_time) : '…';
+    const end = entry.end_date === day ? formatTime(entry.end_time) : '…';
 
     return `${start} – ${end}`;
 };
