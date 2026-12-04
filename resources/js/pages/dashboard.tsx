@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { EntryList } from '@/features/calendar/entries';
 import { openQuickCapture } from '@/features/inbox/quick-capture';
 import { HabitCheck } from '@/features/habits/habit-check';
+import { habitGoal } from '@/features/habits/habit-fields';
 import { TaskRow } from '@/features/tasks/task-row';
 import { formatDate, formatTime, label } from '@/lib/format';
 import { dashboard } from '@/routes';
@@ -233,9 +234,14 @@ export default function Dashboard(props: Props) {
                                         />
                                         <Link
                                             href={showHabit(habit.id)}
-                                            className="flex-1"
+                                            className="flex min-w-0 flex-1 flex-col"
                                         >
-                                            {habit.name}
+                                            <span>{habit.name}</span>
+                                            {habitGoal(habit) && (
+                                                <span className="text-xs text-muted-foreground">
+                                                    {habitGoal(habit)}
+                                                </span>
+                                            )}
                                         </Link>
                                         <span className="text-xs text-muted-foreground">
                                             {habit.week

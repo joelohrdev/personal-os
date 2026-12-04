@@ -173,7 +173,20 @@ export function describeSchedule(
               ? habit.weekdays.map((day) => weekdayNames[day - 1]).join(', ')
               : `${habit.times_per_week}× a week`;
 
-    return habit.unit
-        ? `${when} · ${Number(habit.target)} ${habit.unit}`
-        : when;
+    const goal = habitGoal(habit);
+
+    return goal ? `${when} · ${goal}` : when;
+}
+
+/** How much a habit asks for each time, e.g. "30 minutes", or null for a plain yes/no habit. */
+export function habitGoal(
+    habit: Pick<Habit, 'target' | 'unit'>,
+): string | null {
+    const amount = Number(habit.target);
+
+    if (habit.unit) {
+        return `${amount} ${habit.unit}`;
+    }
+
+    return amount > 1 ? `${amount} times` : null;
 }
