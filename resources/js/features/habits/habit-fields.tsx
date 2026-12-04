@@ -5,6 +5,7 @@ import {
     TextField,
 } from '@/components/form-fields';
 import InputError from '@/components/input-error';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { Habit, HabitSchedule } from '@/types';
 
 const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -50,9 +51,7 @@ export function HabitFields({
                 id="habit-schedule"
                 name="schedule"
                 value={schedule}
-                onChange={(event) =>
-                    setSchedule(event.target.value as HabitSchedule)
-                }
+                onValueChange={(event) => setSchedule(event as HabitSchedule)}
                 options={schedules.map((value) => ({
                     value,
                     label: scheduleLabels[value],
@@ -68,10 +67,9 @@ export function HabitFields({
                                 key={name}
                                 className="flex items-center gap-1 text-sm"
                             >
-                                <input
-                                    type="checkbox"
+                                <Checkbox
                                     name="weekdays[]"
-                                    value={index + 1}
+                                    value={String(index + 1)}
                                     defaultChecked={habit?.weekdays.includes(
                                         index + 1,
                                     )}

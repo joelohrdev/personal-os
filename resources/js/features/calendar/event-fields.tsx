@@ -129,10 +129,9 @@ export function EventFields({
                                 key={member.id}
                                 className="flex items-center gap-2 text-sm"
                             >
-                                <input
-                                    type="checkbox"
+                                <Checkbox
                                     name="family_member_ids[]"
-                                    value={member.id}
+                                    value={String(member.id)}
                                     defaultChecked={event?.family_member_ids.includes(
                                         member.id,
                                     )}

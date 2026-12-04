@@ -3,7 +3,7 @@ import ReminderController from '@/actions/App/Domains/Reminders/Http/Controllers
 import InputError from '@/components/input-error';
 import { Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateTimePicker } from '@/components/date-picker';
 import { destroy } from '@/routes/reminders';
 import type { Reminder } from '@/types';
 
@@ -72,8 +72,7 @@ export function ReminderPanel({
                                 name="subject_id"
                                 value={subjectId}
                             />
-                            <Input
-                                type="datetime-local"
+                            <DateTimePicker
                                 name="remind_at"
                                 required
                                 aria-label="Remind me at"

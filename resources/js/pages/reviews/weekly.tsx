@@ -7,8 +7,9 @@ import InputError from '@/components/input-error';
 import { Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SelectControl } from '@/components/select-control';
+import { DatePicker } from '@/components/date-picker';
 import { EntryList } from '@/features/calendar/entries';
 import { UpcomingDates } from '@/features/family/upcoming-dates';
 import { TaskRow } from '@/features/tasks/task-row';
@@ -377,29 +378,24 @@ export default function WeeklyReviewPage({
                                             key={position}
                                             className="flex flex-wrap gap-2"
                                         >
-                                            <select
+                                            <SelectControl
                                                 id={`weekly-priority-${position}`}
                                                 aria-label={`Priority ${position + 1}`}
                                                 name={`priorities[${position}][task_id]`}
                                                 defaultValue={chosen ?? ''}
-                                                className="h-9 min-w-0 flex-1 rounded-md border bg-card px-2 text-sm"
-                                            >
-                                                <option value="">
-                                                    Choose a task…
-                                                </option>
-                                                {taskChoices.map((task) => (
-                                                    <option
-                                                        key={task.id}
-                                                        value={task.id}
-                                                    >
-                                                        {task.title}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                                placeholder="Choose a task…"
+                                                className="min-w-0 flex-1"
+                                                options={taskChoices.map(
+                                                    (task) => ({
+                                                        value: task.id,
+                                                        label: task.title,
+                                                    }),
+                                                )}
+                                            />
                                             {canManageTasks && (
-                                                <Input
-                                                    type="date"
+                                                <DatePicker
                                                     aria-label={`Schedule priority ${position + 1}`}
+                                                    placeholder="Schedule…"
                                                     name={`priorities[${position}][scheduled_on]`}
                                                     min={period.next_from}
                                                     defaultValue={
@@ -409,7 +405,7 @@ export default function WeeklyReviewPage({
                                                               ] ?? '')
                                                             : ''
                                                     }
-                                                    className="w-40"
+                                                    className="w-44"
                                                 />
                                             )}
                                             <InputError

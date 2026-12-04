@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import DocumentController from '@/actions/App/Domains/Documents/Http/Controllers/DocumentController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { DocumentFields } from '@/features/documents/document-fields';
 import type { DocumentCategory } from '@/types';
 
@@ -30,13 +31,12 @@ export function UploadDocumentForm({
             {({ errors, processing }) => (
                 <>
                     <div className="grid gap-1.5">
-                        <input
+                        <Input
                             type="file"
                             name="file"
                             required
                             aria-label="File"
                             accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.docx,.xlsx,.txt"
-                            className="text-sm"
                         />
                         <InputError message={errors.file} />
                         <p className="text-xs text-muted-foreground">

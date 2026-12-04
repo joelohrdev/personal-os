@@ -3,6 +3,7 @@ import LearningController from '@/actions/App/Domains/Journal/Http/Controllers/L
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SelectControl } from '@/components/select-control';
 import { LearningFields } from '@/features/journal/learning-fields';
 import { TagList } from '@/features/journal/tag-list';
 import { label } from '@/lib/format';
@@ -22,8 +23,6 @@ type Props = {
     items: Paginated<LearningItemSummary>;
     lifeAreas: { id: number; name: string }[];
 };
-
-const filterClass = 'h-9 rounded-md border border-input bg-card px-3 text-sm';
 
 export default function LearningIndex({
     filters,
@@ -54,45 +53,39 @@ export default function LearningIndex({
                         placeholder="Search notes and links…"
                         className="min-w-48 flex-1"
                     />
-                    <select
+                    <SelectControl
                         name="status"
                         defaultValue={filters.status}
                         aria-label="Status"
-                        className={filterClass}
-                    >
-                        <option value="">Any status</option>
-                        {statuses.map((status) => (
-                            <option key={status} value={status}>
-                                {label(status)}
-                            </option>
-                        ))}
-                    </select>
-                    <select
+                        placeholder="Any status"
+                        options={statuses.map((status) => ({
+                            value: status,
+                            label: label(status),
+                        }))}
+                        className="w-40"
+                    />
+                    <SelectControl
                         name="kind"
                         defaultValue={filters.kind}
                         aria-label="Kind"
-                        className={filterClass}
-                    >
-                        <option value="">All kinds</option>
-                        {kinds.map((kind) => (
-                            <option key={kind} value={kind}>
-                                {label(kind)}
-                            </option>
-                        ))}
-                    </select>
-                    <select
+                        placeholder="All kinds"
+                        options={kinds.map((kind) => ({
+                            value: kind,
+                            label: label(kind),
+                        }))}
+                        className="w-40"
+                    />
+                    <SelectControl
                         name="tag"
                         defaultValue={filters.tag}
                         aria-label="Tag"
-                        className={filterClass}
-                    >
-                        <option value="">All tags</option>
-                        {tags.map((tag) => (
-                            <option key={tag} value={tag}>
-                                #{tag}
-                            </option>
-                        ))}
-                    </select>
+                        placeholder="All tags"
+                        options={tags.map((tag) => ({
+                            value: tag,
+                            label: `#${tag}`,
+                        }))}
+                        className="w-40"
+                    />
                     <Button variant="secondary">Filter</Button>
                     {filtering && (
                         <Button variant="ghost" asChild>

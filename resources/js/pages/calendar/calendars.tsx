@@ -4,6 +4,7 @@ import { DeleteButton } from '@/components/delete-button';
 import InputError from '@/components/input-error';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { CalendarFields } from '@/features/calendar/calendar-fields';
 import {
     Subscriptions,
@@ -93,13 +94,13 @@ export default function Calendars({
                                             >
                                                 Import .ics
                                             </label>
-                                            <input
+                                            <Input
                                                 id={`import-${calendar.id}`}
                                                 type="file"
                                                 name="file"
                                                 accept=".ics,text/calendar"
                                                 required
-                                                className="max-w-56 text-xs"
+                                                className="h-8 max-w-60"
                                             />
                                             <Button
                                                 size="sm"

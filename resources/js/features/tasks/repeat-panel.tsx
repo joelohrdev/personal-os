@@ -5,6 +5,8 @@ import { SelectField, TextField } from '@/components/form-fields';
 import InputError from '@/components/input-error';
 import { Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Task } from '@/types';
 
 const frequencies = [
@@ -63,7 +65,7 @@ export function RepeatPanel({
                             name="repeat"
                             placeholder="Does not repeat"
                             value={repeat}
-                            onChange={(event) => setRepeat(event.target.value)}
+                            onValueChange={(event) => setRepeat(event)}
                             options={frequencies}
                             error={errors.repeat}
                         />
@@ -82,30 +84,28 @@ export function RepeatPanel({
                                     <legend className="mb-1 font-medium">
                                         Next due date
                                     </legend>
-                                    <label className="flex items-center gap-2">
-                                        <input
-                                            type="radio"
-                                            name="mode"
-                                            value="fixed"
-                                            checked={mode === 'fixed'}
-                                            onChange={() => setMode('fixed')}
-                                        />
-                                        On a fixed schedule from the due date
-                                    </label>
-                                    <label className="flex items-center gap-2">
-                                        <input
-                                            type="radio"
-                                            name="mode"
-                                            value="after_completion"
-                                            checked={
-                                                mode === 'after_completion'
-                                            }
-                                            onChange={() =>
-                                                setMode('after_completion')
-                                            }
-                                        />
-                                        Counted from when I complete it
-                                    </label>
+                                    <RadioGroup
+                                        name="mode"
+                                        value={mode}
+                                        onValueChange={(value) =>
+                                            setMode(
+                                                value === 'after_completion'
+                                                    ? 'after_completion'
+                                                    : 'fixed',
+                                            )
+                                        }
+                                        className="gap-2"
+                                    >
+                                        <label className="flex items-center gap-2">
+                                            <RadioGroupItem value="fixed" />
+                                            On a fixed schedule from the due
+                                            date
+                                        </label>
+                                        <label className="flex items-center gap-2">
+                                            <RadioGroupItem value="after_completion" />
+                                            Counted from when I complete it
+                                        </label>
+                                    </RadioGroup>
                                 </fieldset>
                                 {repeat === 'WEEKLY' && mode === 'fixed' && (
                                     <div className="flex flex-wrap gap-3 text-sm sm:col-span-2">
@@ -114,10 +114,9 @@ export function RepeatPanel({
                                                 key={day}
                                                 className="flex items-center gap-1"
                                             >
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     name="repeat_weekdays[]"
-                                                    value={index + 1}
+                                                    value={String(index + 1)}
                                                     defaultChecked={chosen.includes(
                                                         index + 1,
                                                     )}

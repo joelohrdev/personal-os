@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SelectControl } from '@/components/select-control';
 import { DocumentList } from '@/features/documents/document-list';
 import { UploadDocumentForm } from '@/features/documents/upload-form';
 import { label } from '@/lib/format';
@@ -62,19 +63,17 @@ export default function DocumentsIndex({
                         placeholder="Search by title or file name…"
                         className="min-w-48 flex-1"
                     />
-                    <select
+                    <SelectControl
                         name="category"
                         defaultValue={filters.category}
                         aria-label="Category"
-                        className="h-9 rounded-md border border-input bg-card px-3 text-sm"
-                    >
-                        <option value="">All categories</option>
-                        {categories.map((category) => (
-                            <option key={category} value={category}>
-                                {label(category)}
-                            </option>
-                        ))}
-                    </select>
+                        placeholder="All categories"
+                        options={categories.map((category) => ({
+                            value: category,
+                            label: label(category),
+                        }))}
+                        className="w-44"
+                    />
                     {filters.expiring && (
                         <input type="hidden" name="expiring" value="1" />
                     )}

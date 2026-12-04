@@ -40,12 +40,14 @@ test('the owner runs a whole day in the app', function () {
 
     // Morning review with three priorities.
     visit("/reviews/{$today}/morning")
-        ->select('#priority-0', (string) $dentist->id)
+        ->click('#priority-0')
+        ->click('[role="option"] >> text="Call the dentist"')
         ->fill('#priority-title-1', 'Pay the water bill')
         ->fill('#priority-title-2', 'Plan the weekend')
         ->click('@save-priorities-button')
         ->assertSee('Priorities saved.')
-        ->select('mood', '4')
+        ->click('#mood')
+        ->click('[role="option"] >> text="4"')
         ->click('@complete-review-button')
         ->assertSee('Review completed.');
 

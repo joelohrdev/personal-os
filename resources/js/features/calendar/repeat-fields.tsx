@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SelectField, TextField } from '@/components/form-fields';
 import InputError from '@/components/input-error';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { CalendarEventForm } from '@/types';
 
 const frequencies = [
@@ -29,7 +30,7 @@ export function RepeatFields({
                 name="repeat"
                 placeholder="Does not repeat"
                 value={repeat}
-                onChange={(changed) => setRepeat(changed.target.value)}
+                onValueChange={(changed) => setRepeat(changed)}
                 options={frequencies}
                 error={errors.repeat}
             />
@@ -53,10 +54,9 @@ export function RepeatFields({
                                         key={day}
                                         className="flex items-center gap-1 text-sm"
                                     >
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             name="repeat_weekdays[]"
-                                            value={index + 1}
+                                            value={String(index + 1)}
                                             defaultChecked={event?.repeat_weekdays.includes(
                                                 index + 1,
                                             )}

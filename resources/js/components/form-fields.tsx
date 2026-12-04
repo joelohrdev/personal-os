@@ -1,11 +1,16 @@
-import type { ComponentProps, PropsWithChildren } from 'react';
+import type { ChangeEvent, ComponentProps, PropsWithChildren } from 'react';
+import {
+    DatePicker,
+    DateTimePicker,
+    TimeInput,
+} from '@/components/date-picker';
 import InputError from '@/components/input-error';
+import { SelectControl } from '@/components/select-control';
+import type { SelectControlProps } from '@/components/select-control';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-
-const control =
-    'w-full rounded-md border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50';
 
 export function Field({
     id,
@@ -30,12 +35,17 @@ export function Field({
 
 type FieldProps = { label: string; error?: string; wrapperClassName?: string };
 
+/**
+ * A labelled input. Date and datetime-local types open the shadcn date picker; time uses the
+ * shadcn time input.
+ */
 export function TextField({
     label,
     error,
     wrapperClassName,
     id,
     name,
+    type,
     ...props
 }: ComponentProps<typeof Input> & FieldProps) {
     const fieldId = id ?? name ?? label;
@@ -47,8 +57,81 @@ export function TextField({
             error={error}
             className={wrapperClassName}
         >
-            <Input id={fieldId} name={name} aria-invalid={!!error} {...props} />
+            {type === 'date' || type === 'datetime-local' ? (
+                <DateField
+                    type={type === 'date' ? 'date' : 'datetime-local'}
+                    id={fieldId}
+                    name={name}
+                    error={error}
+                    {...props}
+                />
+            ) : type === 'time' ? (
+                <TimeInput
+                    id={fieldId}
+                    name={name}
+                    aria-invalid={!!error}
+                    {...props}
+                />
+            ) : (
+                <Input
+                    id={fieldId}
+                    name={name}
+                    type={type}
+                    aria-invalid={!!error}
+                    {...props}
+                />
+            )}
         </Field>
+    );
+}
+
+function DateField({
+    type,
+    id,
+    name,
+    error,
+    value,
+    defaultValue,
+    onChange,
+    min,
+    max,
+    required,
+    disabled,
+    form,
+    placeholder,
+    className,
+}: ComponentProps<typeof Input> & {
+    type: 'date' | 'datetime-local';
+    error?: string;
+}) {
+    const Picker = type === 'date' ? DatePicker : DateTimePicker;
+
+    return (
+        <Picker
+            id={id}
+            name={name}
+            form={form}
+            value={value === undefined ? undefined : String(value ?? '')}
+            defaultValue={
+                defaultValue === undefined ? undefined : String(defaultValue)
+            }
+            onValueChange={
+                onChange
+                    ? (next) =>
+                          onChange({
+                              target: { value: next },
+                              currentTarget: { value: next },
+                          } as ChangeEvent<HTMLInputElement>)
+                    : undefined
+            }
+            min={min === undefined ? undefined : String(min)}
+            max={max === undefined ? undefined : String(max)}
+            required={required}
+            disabled={disabled}
+            placeholder={placeholder}
+            className={className}
+            aria-invalid={!!error}
+        />
     );
 }
 
@@ -58,14 +141,8 @@ export function SelectField({
     wrapperClassName,
     id,
     name,
-    options,
-    placeholder,
     ...props
-}: ComponentProps<'select'> &
-    FieldProps & {
-        options: { value: string | number; label: string }[];
-        placeholder?: string;
-    }) {
+}: SelectControlProps & FieldProps) {
     const fieldId = id ?? name ?? label;
 
     return (
@@ -75,22 +152,12 @@ export function SelectField({
             error={error}
             className={wrapperClassName}
         >
-            <select
+            <SelectControl
                 id={fieldId}
                 name={name}
                 aria-invalid={!!error}
-                className={cn(control, 'h-9')}
                 {...props}
-            >
-                {placeholder !== undefined && (
-                    <option value="">{placeholder}</option>
-                )}
-                {options.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
+            />
         </Field>
     );
 }
@@ -112,12 +179,11 @@ export function TextareaField({
             error={error}
             className={wrapperClassName}
         >
-            <textarea
+            <Textarea
                 id={fieldId}
                 name={name}
                 aria-invalid={!!error}
                 rows={3}
-                className={cn(control, 'py-2')}
                 {...props}
             />
         </Field>

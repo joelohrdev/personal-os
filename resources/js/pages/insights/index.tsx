@@ -3,8 +3,9 @@ import InsightsController from '@/actions/App/Domains/Insights/Http/Controllers/
 import InputError from '@/components/input-error';
 import { Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { DatePicker } from '@/components/date-picker';
+import { Checkbox } from '@/components/ui/checkbox';
 import { InsightSections } from '@/features/insights/insight-sections';
 import { formatDate } from '@/lib/format';
 import { index } from '@/routes/insights';
@@ -93,20 +94,22 @@ export default function InsightsIndex({
                     >
                         <div className="grid gap-1">
                             <Label htmlFor="from">From</Label>
-                            <Input
+                            <DatePicker
                                 id="from"
                                 name="from"
-                                type="date"
+                                required
                                 defaultValue={period.from}
+                                className="w-48"
                             />
                         </div>
                         <div className="grid gap-1">
                             <Label htmlFor="to">To</Label>
-                            <Input
+                            <DatePicker
                                 id="to"
                                 name="to"
-                                type="date"
+                                required
                                 defaultValue={period.to}
+                                className="w-48"
                             />
                         </div>
                         <Button variant="secondary">Show</Button>
@@ -144,10 +147,9 @@ export default function InsightsIndex({
                                             key={metric.key}
                                             className="flex items-center gap-2 text-sm"
                                         >
-                                            <input
-                                                type="checkbox"
+                                            <Checkbox
                                                 name="hidden[]"
-                                                value={metric.key}
+                                                value={String(metric.key)}
                                                 defaultChecked={!metric.enabled}
                                             />
                                             Hide {metric.label.toLowerCase()}

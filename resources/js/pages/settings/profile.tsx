@@ -7,6 +7,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SelectControl } from '@/components/select-control';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
@@ -94,21 +95,17 @@ export default function Profile({
                             <div className="grid gap-2">
                                 <Label htmlFor="timezone">Timezone</Label>
 
-                                <select
+                                <SelectControl
                                     id="timezone"
                                     name="timezone"
                                     defaultValue={auth.user.timezone ?? ''}
-                                    className="mt-1 block h-9 w-full rounded-md border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                                >
-                                    <option value="">
-                                        Default ({defaultTimezone})
-                                    </option>
-                                    {timezones.map((timezone) => (
-                                        <option key={timezone} value={timezone}>
-                                            {timezone}
-                                        </option>
-                                    ))}
-                                </select>
+                                    placeholder={`Default (${defaultTimezone})`}
+                                    options={timezones.map((timezone) => ({
+                                        value: timezone,
+                                        label: timezone,
+                                    }))}
+                                    className="mt-1"
+                                />
 
                                 <InputError
                                     className="mt-2"

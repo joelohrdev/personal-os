@@ -42,7 +42,7 @@ export function GoalFields({
                 id="goal-level"
                 name="level"
                 value={level}
-                onChange={(event) => setLevel(event.target.value as GoalLevel)}
+                onValueChange={(event) => setLevel(event as GoalLevel)}
                 options={levels.map((option) => ({
                     value: option.value,
                     label: option.label,
@@ -109,7 +109,7 @@ export function GoalFields({
                 id="goal-progress-mode"
                 name="progress_mode"
                 value={mode}
-                onChange={(event) => setMode(event.target.value)}
+                onValueChange={(event) => setMode(event)}
                 options={progressModes.map((value) => ({
                     value,
                     label:

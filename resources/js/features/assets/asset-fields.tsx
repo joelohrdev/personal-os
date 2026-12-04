@@ -34,7 +34,7 @@ export function AssetFields({
                 id="asset-type"
                 name="type"
                 value={type}
-                onChange={(event) => setType(event.target.value)}
+                onValueChange={(event) => setType(event)}
                 options={options(assetTypes)}
                 error={errors.type}
             />

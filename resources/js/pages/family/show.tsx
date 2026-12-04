@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { SelectControl } from '@/components/select-control';
 import { ContactForm } from '@/features/family/contact-form';
 import { DocumentList } from '@/features/documents/document-list';
 import { UploadDocumentForm } from '@/features/documents/upload-form';
@@ -369,27 +370,26 @@ export default function FamilyShow({
                                         </span>
                                     )}
                                 </span>
-                                <select
+                                <SelectControl
                                     aria-label={`Status of ${gift.idea}`}
+                                    size="sm"
+                                    className="w-28"
                                     disabled={!canManage}
                                     value={gift.status}
-                                    className="rounded-md border bg-card px-2 py-1"
-                                    onChange={(event) =>
+                                    onValueChange={(status) =>
                                         router.patch(
                                             updateGift.url(gift.id),
-                                            { status: event.target.value },
+                                            { status },
                                             { preserveScroll: true },
                                         )
                                     }
-                                >
-                                    {['idea', 'bought', 'given'].map(
-                                        (status) => (
-                                            <option key={status} value={status}>
-                                                {label(status)}
-                                            </option>
-                                        ),
+                                    options={['idea', 'bought', 'given'].map(
+                                        (status) => ({
+                                            value: status,
+                                            label: label(status),
+                                        }),
                                     )}
-                                </select>
+                                />
                                 {canManage && (
                                     <DeleteButton
                                         href={destroyGift(gift.id)}

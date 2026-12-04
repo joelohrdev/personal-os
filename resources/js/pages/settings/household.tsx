@@ -7,6 +7,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SelectControl } from '@/components/select-control';
 import { edit, switchMethod } from '@/routes/household';
 import { destroy as revokeInvitation } from '@/routes/household/invitations';
 import {
@@ -143,30 +144,20 @@ export default function Household({
                                 </span>
                                 {canUpdate && member.role !== 'owner' ? (
                                     <span className="flex items-center gap-2">
-                                        <select
+                                        <SelectControl
                                             aria-label={`Role for ${member.name}`}
-                                            className="rounded-md border bg-card px-2 py-1 text-sm"
+                                            size="sm"
+                                            className="w-28"
                                             value={member.role}
-                                            onChange={(event) =>
+                                            onValueChange={(role) =>
                                                 router.patch(
                                                     updateMember.url(member.id),
-                                                    {
-                                                        role: event.target
-                                                            .value,
-                                                    },
+                                                    { role },
                                                     options,
                                                 )
                                             }
-                                        >
-                                            {roles.map((role) => (
-                                                <option
-                                                    key={role.value}
-                                                    value={role.value}
-                                                >
-                                                    {role.label}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            options={roles}
+                                        />
                                         <Button
                                             size="sm"
                                             variant="ghost"
@@ -224,21 +215,12 @@ export default function Household({
                                         <Label htmlFor="invite-role">
                                             Role
                                         </Label>
-                                        <select
+                                        <SelectControl
                                             id="invite-role"
                                             name="role"
                                             defaultValue="adult"
-                                            className="h-9 rounded-md border bg-card px-2 text-sm"
-                                        >
-                                            {roles.map((role) => (
-                                                <option
-                                                    key={role.value}
-                                                    value={role.value}
-                                                >
-                                                    {role.label}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            options={roles}
+                                        />
                                         <InputError message={errors.role} />
                                     </div>
                                     <Button disabled={processing}>

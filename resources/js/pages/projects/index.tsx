@@ -5,6 +5,7 @@ import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { SelectControl } from '@/components/select-control';
 import { ProjectProgress } from '@/features/projects/project-progress';
 import { formatDate, label } from '@/lib/format';
 import { index, show, status as setStatus } from '@/routes/projects';
@@ -45,26 +46,24 @@ function ProjectCard({
                     {project.title}
                 </Link>
                 {canManage && (
-                    <select
+                    <SelectControl
                         aria-label={`Status of ${project.title}`}
+                        size="sm"
+                        className="w-36"
                         value={project.status}
-                        className="rounded-md border bg-card px-1 py-0.5 text-xs"
-                        onChange={(event) =>
+                        onValueChange={(status) =>
                             router.patch(
                                 setStatus.url(project.id),
-                                { status: event.target.value },
+                                { status },
                                 { preserveScroll: true },
                             )
                         }
-                    >
-                        {statuses.map((value) => (
-                            <option key={value} value={value}>
-                                {value === 'idea'
-                                    ? 'Parking lot'
-                                    : label(value)}
-                            </option>
-                        ))}
-                    </select>
+                        options={statuses.map((value) => ({
+                            value,
+                            label:
+                                value === 'idea' ? 'Parking lot' : label(value),
+                        }))}
+                    />
                 )}
             </div>
             {project.objective && (

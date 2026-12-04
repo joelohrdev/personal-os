@@ -8,6 +8,7 @@ import { Page, Section } from '@/components/page';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { EventFields } from '@/features/calendar/event-fields';
 import { ReminderPanel } from '@/features/reminders/reminder-panel';
 import { formatDate, label } from '@/lib/format';
@@ -116,27 +117,23 @@ export default function CalendarEventShow({
                 )}
 
                 {recurring && canManage && (
-                    <fieldset className="flex gap-4 text-sm">
-                        <legend className="sr-only">Apply changes to</legend>
+                    <RadioGroup
+                        aria-label="Apply changes to"
+                        value={scope}
+                        onValueChange={(value) =>
+                            setScope(value === 'all' ? 'all' : 'this')
+                        }
+                        className="flex gap-4 text-sm"
+                    >
                         <label className="flex items-center gap-2">
-                            <input
-                                type="radio"
-                                name="scope-choice"
-                                checked={scope === 'this'}
-                                onChange={() => setScope('this')}
-                            />
+                            <RadioGroupItem value="this" />
                             This occurrence only
                         </label>
                         <label className="flex items-center gap-2">
-                            <input
-                                type="radio"
-                                name="scope-choice"
-                                checked={scope === 'all'}
-                                onChange={() => setScope('all')}
-                            />
+                            <RadioGroupItem value="all" />
                             Every occurrence
                         </label>
-                    </fieldset>
+                    </RadioGroup>
                 )}
 
                 <Form

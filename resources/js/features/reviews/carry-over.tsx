@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import DailyPriorityController from '@/actions/App/Domains/Tasks/Http/Controllers/DailyPriorityController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { DailyPriority } from '@/types';
 
 /** Unfinished priorities move only when the user picks them. */
@@ -35,10 +36,9 @@ export function CarryOver({
                             key={priority.id}
                             className="flex items-center gap-2 text-sm"
                         >
-                            <input
-                                type="checkbox"
+                            <Checkbox
                                 name="task_ids[]"
-                                value={priority.task_id}
+                                value={String(priority.task_id)}
                             />
                             {priority.task.title}
                         </label>

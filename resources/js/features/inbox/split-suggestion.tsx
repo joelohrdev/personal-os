@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/date-picker';
 import { xsrfToken } from '@/lib/xsrf';
 import { split, suggest } from '@/routes/inbox';
 
@@ -129,15 +130,13 @@ export function SplitSuggestion({ itemId }: { itemId: number }) {
                                 update(index, { title: event.target.value })
                             }
                         />
-                        <Input
-                            type="date"
-                            className="w-40"
+                        <DatePicker
+                            className="w-44"
                             value={proposal.due_on ?? ''}
                             aria-label="Due"
-                            onChange={(event) =>
-                                update(index, {
-                                    due_on: event.target.value || null,
-                                })
+                            placeholder="No due date"
+                            onValueChange={(due_on) =>
+                                update(index, { due_on: due_on || null })
                             }
                         />
                         {proposal.priority === 'high' && (

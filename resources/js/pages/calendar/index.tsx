@@ -171,10 +171,8 @@ export default function CalendarIndex(props: Props) {
                                 value: calendar.id,
                                 label: calendar.name,
                             }))}
-                            onChange={(event) =>
-                                router.visit(
-                                    url({ calendar: event.target.value }),
-                                )
+                            onValueChange={(event) =>
+                                router.visit(url({ calendar: event }))
                             }
                         />
                         <SelectField
@@ -186,10 +184,8 @@ export default function CalendarIndex(props: Props) {
                                 value: member.id,
                                 label: member.name,
                             }))}
-                            onChange={(event) =>
-                                router.visit(
-                                    url({ member: event.target.value }),
-                                )
+                            onValueChange={(event) =>
+                                router.visit(url({ member: event }))
                             }
                         />
                     </div>
