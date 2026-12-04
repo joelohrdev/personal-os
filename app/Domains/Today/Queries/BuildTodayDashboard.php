@@ -3,6 +3,7 @@
 namespace App\Domains\Today\Queries;
 
 use App\Domains\Calendar\Queries\CalendarAgenda;
+use App\Domains\Chores\Models\ChorePlanItem;
 use App\Domains\Finance\Models\Bill;
 use App\Domains\Habits\Models\Habit;
 use App\Domains\Habits\Queries\HabitStats;
@@ -77,6 +78,17 @@ class BuildTodayDashboard
                 ->limit(5)
                 ->get(['id', 'name', 'amount', 'currency', 'next_due_on', 'autopay']),
             'habits' => $this->habits($user, $today),
+            'chores' => ChorePlanItem::query()
+                ->whereHas('plan', fn ($query) => $query->where('household_id', $household->id))
+                ->where('day', $today)
+                ->orderByRaw('done_at is not null')->orderBy('room_name')
+                ->get()
+                ->map(fn (ChorePlanItem $item): array => [
+                    'id' => $item->id,
+                    'room_name' => $item->room_name,
+                    'task' => $item->task,
+                    'done' => $item->done_at !== null,
+                ]),
             'reviews' => DailyReview::query()->whereBelongsTo($user)->where('local_date', $today)->pluck('status', 'type'),
             'reminders' => Reminder::query()->for($user)->unread()->latest('scheduled_at')->limit(5)->get()
                 ->map(fn (Reminder $reminder): array => $reminder->present($timezone)),

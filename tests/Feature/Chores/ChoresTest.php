@@ -177,3 +177,18 @@ test('another household\'s rooms and chores are not found', function () {
     $this->actingAs($this->owner)->get(route('chores.index', ['week' => '2026-11-30']))
         ->assertInertia(fn (Assert $page) => $page->where('plan', null)->where('rooms', []));
 });
+
+test('the Today page lists only today\'s chores from this household\'s plan', function () {
+    choresRoom(['name' => 'Kitchen', 'times_per_week' => 7]);
+    choresRoom(['name' => 'Bathroom', 'times_per_week' => 1]);
+    $this->actingAs($this->owner)->post(route('chores.plan'), ['week' => '2026-11-30', 'source' => 'even']);
+    $other = Room::factory()->create();
+    $plan = new ChorePlan;
+    $plan->forceFill(['household_id' => $other->household_id, 'week_start' => '2026-11-30', 'source' => 'even'])->save();
+    $plan->items()->create(['room_id' => $other->id, 'room_name' => 'Their garage', 'day' => '2026-12-03', 'task' => 'Sweep']);
+
+    $this->actingAs($this->owner)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->has('chores', 1)
+            ->where('chores.0.room_name', 'Kitchen')
+            ->where('chores.0.done', false));
+});

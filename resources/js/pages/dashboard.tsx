@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { EntryList } from '@/features/calendar/entries';
 import { openQuickCapture } from '@/features/inbox/quick-capture';
 import { HabitCheck } from '@/features/habits/habit-check';
@@ -8,6 +9,8 @@ import { TaskRow } from '@/features/tasks/task-row';
 import { formatDate, label } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { show as showEvent } from '@/routes/calendar/events';
+import { index as choresIndex } from '@/routes/chores';
+import { update as updateChore } from '@/routes/chores/items';
 import { show as showHabit } from '@/routes/habits';
 import { index as inbox } from '@/routes/inbox';
 import { show as showMaintenance } from '@/routes/maintenance';
@@ -53,6 +56,7 @@ type Props = {
         autopay: boolean;
     }[];
     habits: TodayHabit[];
+    chores: { id: number; room_name: string; task: string; done: boolean }[];
     canManageTasks: boolean;
     aiEnabled: boolean;
 };
@@ -122,6 +126,7 @@ export default function Dashboard(props: Props) {
         maintenance,
         bills,
         habits,
+        chores,
         canManageTasks,
         aiEnabled,
     } = props;
@@ -238,6 +243,51 @@ export default function Dashboard(props: Props) {
                                                   ? `${habit.streak}-day streak`
                                                   : ''}
                                         </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Section>
+                    )}
+
+                    {chores.length > 0 && (
+                        <Section
+                            title={`Chores · ${chores.filter((chore) => chore.done).length} of ${chores.length} done`}
+                        >
+                            <ul className="divide-y surface">
+                                {chores.map((chore) => (
+                                    <li
+                                        key={chore.id}
+                                        className="flex items-start gap-3 p-3 text-sm"
+                                    >
+                                        <Checkbox
+                                            className="mt-0.5"
+                                            checked={chore.done}
+                                            aria-label={`${chore.room_name}: ${chore.task}`}
+                                            onCheckedChange={(done) =>
+                                                router.patch(
+                                                    updateChore.url(chore.id),
+                                                    { done: done === true },
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        />
+                                        <Link
+                                            href={choresIndex()}
+                                            className="min-w-0 flex-1"
+                                        >
+                                            <span className="block font-medium">
+                                                {chore.room_name}
+                                            </span>
+                                            <span
+                                                className={
+                                                    chore.done
+                                                        ? 'text-muted-foreground line-through'
+                                                        : 'text-muted-foreground'
+                                                }
+                                            >
+                                                {chore.task}
+                                            </span>
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>
