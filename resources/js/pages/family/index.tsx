@@ -1,7 +1,10 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import FamilyMemberController from '@/actions/App/Domains/Family/Http/Controllers/FamilyMemberController';
+import { FormDialog } from '@/components/form-dialog';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { ContactForm } from '@/features/family/contact-form';
 import { ContactList } from '@/features/family/contact-list';
 import { MemberFields } from '@/features/family/member-fields';
@@ -51,7 +54,51 @@ export default function FamilyIndex({
     return (
         <>
             <Head title="Family" />
-            <Page title="Family" description="The people your plans are about.">
+            <Page
+                title="Family"
+                description="The people your plans are about."
+                actions={
+                    canManage && (
+                        <FormDialog
+                            title="Add a person"
+                            className="sm:max-w-2xl"
+                            trigger={
+                                <Button size="sm">
+                                    <Plus aria-hidden />
+                                    Add a person
+                                </Button>
+                            }
+                        >
+                            {(close) => (
+                                <Form
+                                    {...FamilyMemberController.store.form()}
+                                    resetOnSuccess
+                                    onSuccess={close}
+                                    className="space-y-4"
+                                >
+                                    {({ errors, processing }) => (
+                                        <>
+                                            <MemberFields
+                                                relationships={relationships}
+                                                accounts={accounts}
+                                                errors={errors}
+                                            />
+                                            <DialogFooter>
+                                                <Button
+                                                    disabled={processing}
+                                                    data-test="add-member-button"
+                                                >
+                                                    Add person
+                                                </Button>
+                                            </DialogFooter>
+                                        </>
+                                    )}
+                                </Form>
+                            )}
+                        </FormDialog>
+                    )
+                }
+            >
                 {members.length === 0 ? (
                     <EmptyState>No family profiles yet.</EmptyState>
                 ) : (
@@ -125,34 +172,22 @@ export default function FamilyIndex({
                         canManage={canManage}
                         showPerson
                     />
-                    {canManage && <ContactForm />}
-                </Section>
-
-                {canManage && (
-                    <Section title="Add a person">
-                        <Form
-                            {...FamilyMemberController.store.form()}
-                            resetOnSuccess
-                            className="space-y-4"
+                    {canManage && (
+                        <FormDialog
+                            title="Add a contact"
+                            description="Tick Emergency contact for it to show here."
+                            className="sm:max-w-2xl"
+                            trigger={
+                                <Button variant="outline" size="sm">
+                                    <Plus aria-hidden />
+                                    Add contact
+                                </Button>
+                            }
                         >
-                            {({ errors, processing }) => (
-                                <>
-                                    <MemberFields
-                                        relationships={relationships}
-                                        accounts={accounts}
-                                        errors={errors}
-                                    />
-                                    <Button
-                                        disabled={processing}
-                                        data-test="add-member-button"
-                                    >
-                                        Add person
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
-                )}
+                            {(close) => <ContactForm onSuccess={close} />}
+                        </FormDialog>
+                    )}
+                </Section>
             </Page>
         </>
     );

@@ -1,8 +1,11 @@
 import { Form, Head } from '@inertiajs/react';
+import { Pencil } from 'lucide-react';
 import LearningController from '@/actions/App/Domains/Journal/Http/Controllers/LearningController';
 import { DeleteButton } from '@/components/delete-button';
-import { Page, Section } from '@/components/page';
+import { FormDialog } from '@/components/form-dialog';
+import { Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { LearningFields } from '@/features/journal/learning-fields';
 import { NoteBody } from '@/features/journal/note-body';
 import { TagList } from '@/features/journal/tag-list';
@@ -36,11 +39,50 @@ export default function LearningShow({
                     .filter(Boolean)
                     .join(' · ')}
                 actions={
-                    <DeleteButton
-                        href={destroy(item.id)}
-                        title={`Delete ${item.title}?`}
-                        description="This note is deleted for good."
-                    />
+                    <div className="flex gap-2">
+                        <DeleteButton
+                            href={destroy(item.id)}
+                            title={`Delete ${item.title}?`}
+                            description="This note is deleted for good."
+                        />
+                        <FormDialog
+                            title={`Edit ${item.title}`}
+                            className="sm:max-w-2xl"
+                            trigger={
+                                <Button variant="outline" size="sm">
+                                    <Pencil aria-hidden />
+                                    Edit
+                                </Button>
+                            }
+                        >
+                            {(close) => (
+                                <Form
+                                    key={item.updated_at}
+                                    {...LearningController.update.form(item.id)}
+                                    options={{ preserveScroll: true }}
+                                    onSuccess={close}
+                                    className="space-y-4"
+                                >
+                                    {({ errors, processing }) => (
+                                        <>
+                                            <LearningFields
+                                                item={item}
+                                                kinds={kinds}
+                                                statuses={statuses}
+                                                lifeAreas={lifeAreas}
+                                                errors={errors}
+                                            />
+                                            <DialogFooter>
+                                                <Button disabled={processing}>
+                                                    Save
+                                                </Button>
+                                            </DialogFooter>
+                                        </>
+                                    )}
+                                </Form>
+                            )}
+                        </FormDialog>
+                    </div>
                 }
             >
                 {item.url && (
@@ -58,28 +100,6 @@ export default function LearningShow({
                     tags={item.tags}
                     hrefFor={(tag) => index({ query: { tag } })}
                 />
-
-                <Section title="Edit">
-                    <Form
-                        key={item.updated_at}
-                        {...LearningController.update.form(item.id)}
-                        options={{ preserveScroll: true }}
-                        className="space-y-4"
-                    >
-                        {({ errors, processing }) => (
-                            <>
-                                <LearningFields
-                                    item={item}
-                                    kinds={kinds}
-                                    statuses={statuses}
-                                    lifeAreas={lifeAreas}
-                                    errors={errors}
-                                />
-                                <Button disabled={processing}>Save</Button>
-                            </>
-                        )}
-                    </Form>
-                </Section>
             </Page>
         </>
     );

@@ -3,14 +3,23 @@ import FamilyRecordController from '@/actions/App/Domains/Family/Http/Controller
 import { TextField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
-export function ContactForm({ memberId }: { memberId?: number }) {
+/** Adds a contact. Meant to sit in a dialog; `onSuccess` lets the dialog close once it saves. */
+export function ContactForm({
+    memberId,
+    onSuccess,
+}: {
+    memberId?: number;
+    onSuccess?: () => void;
+}) {
     return (
         <Form
             {...FamilyRecordController.storeContact.form()}
             options={{ preserveScroll: true }}
             resetOnSuccess
+            onSuccess={onSuccess}
             className="grid gap-3 sm:grid-cols-2"
         >
             {({ errors, processing }) => (
@@ -61,11 +70,9 @@ export function ContactForm({ memberId }: { memberId?: number }) {
                             Emergency contact
                         </Label>
                     </div>
-                    <div className="sm:col-span-2">
-                        <Button disabled={processing} variant="outline">
-                            Add contact
-                        </Button>
-                    </div>
+                    <DialogFooter className="sm:col-span-2">
+                        <Button disabled={processing}>Add contact</Button>
+                    </DialogFooter>
                 </>
             )}
         </Form>

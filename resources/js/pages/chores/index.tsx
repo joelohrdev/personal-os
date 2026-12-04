@@ -1,6 +1,8 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
+import { Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import ChoreController from '@/actions/App/Domains/Chores/Http/Controllers/ChoreController';
+import { FormDialog } from '@/components/form-dialog';
 import {
     SelectField,
     TextField,
@@ -9,6 +11,7 @@ import {
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DialogFooter } from '@/components/ui/dialog';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { edit as editAiSettings } from '@/routes/ai-settings';
@@ -107,14 +110,9 @@ function RoomRow({
     canManage: boolean;
     aiDecides: boolean;
 }) {
-    const [editing, setEditing] = useState(false);
     const often =
         frequencies.find((option) => option.value === room.times_per_week)
             ?.label ?? (aiDecides ? 'AI decides how often' : 'Once a week');
-
-    if (editing) {
-        return <RoomForm room={room} onDone={() => setEditing(false)} />;
-    }
 
     return (
         <li className="flex items-start gap-3 py-2">
@@ -128,13 +126,7 @@ function RoomRow({
             </div>
             {canManage && (
                 <div className="flex gap-1">
-                    <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setEditing(true)}
-                    >
-                        Edit
-                    </Button>
+                    <EditRoomDialog room={room} />
                     <Button
                         size="sm"
                         variant="ghost"
@@ -152,98 +144,124 @@ function RoomRow({
     );
 }
 
-function AddRoomsForm() {
+function AddRoomsDialog() {
     return (
-        <Form
-            {...ChoreController.storeRoom.form()}
-            resetOnSuccess
-            options={{ preserveScroll: true }}
-            className="grid gap-3"
+        <FormDialog
+            title="Add things to clean"
+            description="Rooms and chores to spread across the week, one per line."
+            trigger={
+                <Button size="sm">
+                    <Plus aria-hidden />
+                    Add things to clean
+                </Button>
+            }
         >
-            {({ errors, processing }) => (
-                <>
-                    <TextareaField
-                        label="Add rooms and things to clean, one per line"
-                        id="new-rooms"
-                        name="names"
-                        rows={5}
-                        required
-                        placeholder={
-                            'Kitchen\nBathroom\nLitter boxes\nLiving room'
-                        }
-                        error={errors.names}
-                    />
-                    <div>
-                        <Button disabled={processing}>Add to the list</Button>
-                    </div>
-                </>
+            {(close) => (
+                <Form
+                    {...ChoreController.storeRoom.form()}
+                    resetOnSuccess
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="grid gap-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <TextareaField
+                                label="Add rooms and things to clean, one per line"
+                                id="new-rooms"
+                                name="names"
+                                rows={5}
+                                required
+                                placeholder={
+                                    'Kitchen\nBathroom\nLitter boxes\nLiving room'
+                                }
+                                error={errors.names}
+                            />
+                            <DialogFooter>
+                                <Button disabled={processing}>
+                                    Add to the list
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
             )}
-        </Form>
+        </FormDialog>
     );
 }
 
-function RoomForm({ room, onDone }: { room: Room; onDone: () => void }) {
+function EditRoomDialog({ room }: { room: Room }) {
     const prefix = `room-${room.id}`;
 
     return (
-        <Form
-            {...ChoreController.updateRoom.form(room.id)}
-            onSuccess={onDone}
-            options={{ preserveScroll: true }}
-            className="grid gap-3 py-2 sm:grid-cols-2"
+        <FormDialog
+            title={`Edit ${room.name}`}
+            className="sm:max-w-2xl"
+            trigger={
+                <Button size="sm" variant="ghost">
+                    <Pencil aria-hidden />
+                    Edit
+                </Button>
+            }
         >
-            {({ errors, processing }) => (
-                <>
-                    <TextField
-                        label="Name"
-                        id={`${prefix}-name`}
-                        name="name"
-                        required
-                        defaultValue={room.name}
-                        placeholder="Kitchen"
-                        error={errors.name}
-                    />
-                    <div className="grid grid-cols-2 gap-3">
-                        <SelectField
-                            label="How often"
-                            id={`${prefix}-times`}
-                            name="times_per_week"
-                            placeholder="Let AI decide"
-                            defaultValue={room.times_per_week}
-                            options={frequencies}
-                            error={errors.times_per_week}
-                        />
-                        <TextField
-                            label="Minutes"
-                            id={`${prefix}-minutes`}
-                            name="minutes"
-                            type="number"
-                            min={5}
-                            max={240}
-                            defaultValue={room.minutes ?? ''}
-                            placeholder="20"
-                            error={errors.minutes}
-                        />
-                    </div>
-                    <TextareaField
-                        label="What cleaning it involves"
-                        id={`${prefix}-tasks`}
-                        name="tasks"
-                        rows={2}
-                        defaultValue={room.tasks ?? ''}
-                        placeholder="Wipe counters, clean the hob, mop the floor"
-                        error={errors.tasks}
-                        wrapperClassName="sm:col-span-2"
-                    />
-                    <div className="flex gap-2">
-                        <Button disabled={processing}>Save</Button>
-                        <Button type="button" variant="ghost" onClick={onDone}>
-                            Cancel
-                        </Button>
-                    </div>
-                </>
+            {(close) => (
+                <Form
+                    {...ChoreController.updateRoom.form(room.id)}
+                    onSuccess={close}
+                    options={{ preserveScroll: true }}
+                    className="grid gap-3 sm:grid-cols-2"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <TextField
+                                label="Name"
+                                id={`${prefix}-name`}
+                                name="name"
+                                required
+                                defaultValue={room.name}
+                                placeholder="Kitchen"
+                                error={errors.name}
+                            />
+                            <div className="grid grid-cols-2 gap-3">
+                                <SelectField
+                                    label="How often"
+                                    id={`${prefix}-times`}
+                                    name="times_per_week"
+                                    placeholder="Let AI decide"
+                                    defaultValue={room.times_per_week}
+                                    options={frequencies}
+                                    error={errors.times_per_week}
+                                />
+                                <TextField
+                                    label="Minutes"
+                                    id={`${prefix}-minutes`}
+                                    name="minutes"
+                                    type="number"
+                                    min={5}
+                                    max={240}
+                                    defaultValue={room.minutes ?? ''}
+                                    placeholder="20"
+                                    error={errors.minutes}
+                                />
+                            </div>
+                            <TextareaField
+                                label="What cleaning it involves"
+                                id={`${prefix}-tasks`}
+                                name="tasks"
+                                rows={2}
+                                defaultValue={room.tasks ?? ''}
+                                placeholder="Wipe counters, clean the hob, mop the floor"
+                                error={errors.tasks}
+                                wrapperClassName="sm:col-span-2"
+                            />
+                            <DialogFooter className="sm:col-span-2">
+                                <Button disabled={processing}>Save</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
             )}
-        </Form>
+        </FormDialog>
     );
 }
 
@@ -362,7 +380,7 @@ export default function ChoresIndex({
                 {!plan ? (
                     <EmptyState>
                         {rooms.length === 0
-                            ? 'List the rooms and things you keep clean below, then plan the week.'
+                            ? 'Add the rooms and things you keep clean below, then plan the week.'
                             : canManage
                               ? 'No plan for this week yet. Plan it with the buttons above.'
                               : 'No plan for this week yet.'}
@@ -502,8 +520,8 @@ export default function ChoresIndex({
                         </ul>
                     )}
                     {canManage && (
-                        <div className="max-w-3xl">
-                            <AddRoomsForm />
+                        <div>
+                            <AddRoomsDialog />
                         </div>
                     )}
                 </Section>

@@ -5,16 +5,21 @@ import {
     CalendarHeart,
     CircleCheck,
     ListTodo,
+    Pencil,
+    Plus,
+    Upload,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import FamilyMemberController from '@/actions/App/Domains/Family/Http/Controllers/FamilyMemberController';
 import FamilyRecordController from '@/actions/App/Domains/Family/Http/Controllers/FamilyRecordController';
 import { DeleteButton } from '@/components/delete-button';
+import { FormDialog } from '@/components/form-dialog';
 import { TextField } from '@/components/form-fields';
 import { Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { SelectControl } from '@/components/select-control';
 import { ContactForm } from '@/features/family/contact-form';
@@ -203,16 +208,29 @@ export default function FamilyShow({
             <Head title={member.name} />
             <Page
                 title={member.name}
+                description={profileSummary(member)}
                 actions={
                     canManage && (
-                        <DeleteButton
-                            href={destroy(member.id)}
-                            title={`Delete ${member.name}?`}
-                            description="The profile is removed. Linked tasks and events are kept without this person."
-                        />
+                        <div className="flex gap-2">
+                            <DeleteButton
+                                href={destroy(member.id)}
+                                title={`Delete ${member.name}?`}
+                                description="The profile is removed. Linked tasks and events are kept without this person."
+                            />
+                            <EditProfileDialog
+                                member={member}
+                                relationships={relationships}
+                                accounts={accounts}
+                            />
+                        </div>
                     )
                 }
             >
+                {member.notes && (
+                    <p className="text-sm whitespace-pre-line">
+                        {member.notes}
+                    </p>
+                )}
                 <Section title="Timeline">
                     <div
                         role="group"
@@ -293,34 +311,49 @@ export default function FamilyShow({
                         </p>
                     ) : (
                         canManage && (
-                            <Form
-                                {...FamilyRecordController.storeCheckIn.form(
-                                    member.id,
-                                )}
-                                options={{ preserveScroll: true }}
-                                className="flex items-end gap-2"
+                            <FormDialog
+                                title="Start check-ins"
+                                description="A repeating task reminds you to check in with them."
+                                trigger={
+                                    <Button variant="outline" size="sm">
+                                        <Plus aria-hidden />
+                                        Start check-ins
+                                    </Button>
+                                }
                             >
-                                {({ errors, processing }) => (
-                                    <>
-                                        <TextField
-                                            label="Check in every (days)"
-                                            id="check-in-days"
-                                            name="every_days"
-                                            type="number"
-                                            min={1}
-                                            max={365}
-                                            defaultValue={14}
-                                            error={errors.every_days}
-                                        />
-                                        <Button
-                                            disabled={processing}
-                                            variant="outline"
-                                        >
-                                            Start check-ins
-                                        </Button>
-                                    </>
+                                {(close) => (
+                                    <Form
+                                        {...FamilyRecordController.storeCheckIn.form(
+                                            member.id,
+                                        )}
+                                        options={{ preserveScroll: true }}
+                                        onSuccess={close}
+                                        className="space-y-4"
+                                    >
+                                        {({ errors, processing }) => (
+                                            <>
+                                                <TextField
+                                                    label="Check in every (days)"
+                                                    id="check-in-days"
+                                                    name="every_days"
+                                                    type="number"
+                                                    min={1}
+                                                    max={365}
+                                                    defaultValue={14}
+                                                    error={errors.every_days}
+                                                />
+                                                <DialogFooter>
+                                                    <Button
+                                                        disabled={processing}
+                                                    >
+                                                        Start check-ins
+                                                    </Button>
+                                                </DialogFooter>
+                                            </>
+                                        )}
+                                    </Form>
                                 )}
-                            </Form>
+                            </FormDialog>
                         )
                     )}
                 </Section>
@@ -359,60 +392,72 @@ export default function FamilyShow({
                         ))}
                     </ul>
                     {canManage && (
-                        <Form
-                            {...FamilyRecordController.storeDate.form()}
-                            options={{ preserveScroll: true }}
-                            resetOnSuccess
-                            className="flex flex-wrap items-end gap-3"
+                        <FormDialog
+                            title="Add an important date"
+                            trigger={
+                                <Button variant="outline" size="sm">
+                                    <Plus aria-hidden />
+                                    Add date
+                                </Button>
+                            }
                         >
-                            {({ errors, processing }) => (
-                                <>
-                                    <input
-                                        type="hidden"
-                                        name="family_member_id"
-                                        value={member.id}
-                                    />
-                                    <TextField
-                                        label="Title"
-                                        id="date-title"
-                                        name="title"
-                                        required
-                                        placeholder="Anniversary"
-                                        error={errors.title}
-                                    />
-                                    <TextField
-                                        label="Date"
-                                        id="date-date"
-                                        name="date"
-                                        type="date"
-                                        required
-                                        error={errors.date}
-                                    />
-                                    <div className="flex items-center gap-2 pb-2">
-                                        <input
-                                            type="hidden"
-                                            name="year_known"
-                                            value="0"
-                                        />
-                                        <Checkbox
-                                            id="date-year-known"
-                                            name="year_known"
-                                            value="1"
-                                            defaultChecked
-                                        />
-                                        <Label htmlFor="date-year-known">
-                                            Count years
-                                        </Label>
-                                    </div>
-                                    <Button
-                                        disabled={processing}
-                                        variant="outline"
-                                    >
-                                        Add date
-                                    </Button>
-                                </>
+                            {(close) => (
+                                <Form
+                                    {...FamilyRecordController.storeDate.form()}
+                                    options={{ preserveScroll: true }}
+                                    resetOnSuccess
+                                    onSuccess={close}
+                                    className="space-y-4"
+                                >
+                                    {({ errors, processing }) => (
+                                        <>
+                                            <input
+                                                type="hidden"
+                                                name="family_member_id"
+                                                value={member.id}
+                                            />
+                                            <TextField
+                                                label="Title"
+                                                id="date-title"
+                                                name="title"
+                                                required
+                                                placeholder="Anniversary"
+                                                error={errors.title}
+                                            />
+                                            <TextField
+                                                label="Date"
+                                                id="date-date"
+                                                name="date"
+                                                type="date"
+                                                required
+                                                error={errors.date}
+                                            />
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    type="hidden"
+                                                    name="year_known"
+                                                    value="0"
+                                                />
+                                                <Checkbox
+                                                    id="date-year-known"
+                                                    name="year_known"
+                                                    value="1"
+                                                    defaultChecked
+                                                />
+                                                <Label htmlFor="date-year-known">
+                                                    Count years
+                                                </Label>
+                                            </div>
+                                            <DialogFooter>
+                                                <Button disabled={processing}>
+                                                    Add date
+                                                </Button>
+                                            </DialogFooter>
+                                        </>
+                                    )}
+                                </Form>
                             )}
-                        </Form>
+                        </FormDialog>
                     )}
                 </Section>
 
@@ -474,48 +519,60 @@ export default function FamilyShow({
                         ))}
                     </ul>
                     {canManage && (
-                        <Form
-                            {...FamilyRecordController.storeGift.form()}
-                            options={{ preserveScroll: true }}
-                            resetOnSuccess
-                            className="flex flex-wrap items-end gap-3"
+                        <FormDialog
+                            title="Add a gift idea"
+                            trigger={
+                                <Button variant="outline" size="sm">
+                                    <Plus aria-hidden />
+                                    Add gift idea
+                                </Button>
+                            }
                         >
-                            {({ errors, processing }) => (
-                                <>
-                                    <input
-                                        type="hidden"
-                                        name="family_member_id"
-                                        value={member.id}
-                                    />
-                                    <TextField
-                                        label="Idea"
-                                        id="gift-idea"
-                                        name="idea"
-                                        required
-                                        error={errors.idea}
-                                    />
-                                    <TextField
-                                        label="Occasion"
-                                        id="gift-occasion"
-                                        name="occasion"
-                                        error={errors.occasion}
-                                    />
-                                    <TextField
-                                        label="Link"
-                                        id="gift-url"
-                                        name="url"
-                                        type="url"
-                                        error={errors.url}
-                                    />
-                                    <Button
-                                        disabled={processing}
-                                        variant="outline"
-                                    >
-                                        Save idea
-                                    </Button>
-                                </>
+                            {(close) => (
+                                <Form
+                                    {...FamilyRecordController.storeGift.form()}
+                                    options={{ preserveScroll: true }}
+                                    resetOnSuccess
+                                    onSuccess={close}
+                                    className="space-y-4"
+                                >
+                                    {({ errors, processing }) => (
+                                        <>
+                                            <input
+                                                type="hidden"
+                                                name="family_member_id"
+                                                value={member.id}
+                                            />
+                                            <TextField
+                                                label="Idea"
+                                                id="gift-idea"
+                                                name="idea"
+                                                required
+                                                error={errors.idea}
+                                            />
+                                            <TextField
+                                                label="Occasion"
+                                                id="gift-occasion"
+                                                name="occasion"
+                                                error={errors.occasion}
+                                            />
+                                            <TextField
+                                                label="Link"
+                                                id="gift-url"
+                                                name="url"
+                                                type="url"
+                                                error={errors.url}
+                                            />
+                                            <DialogFooter>
+                                                <Button disabled={processing}>
+                                                    Save idea
+                                                </Button>
+                                            </DialogFooter>
+                                        </>
+                                    )}
+                                </Form>
                             )}
-                        </Form>
+                        </FormDialog>
                     )}
                 </Section>
 
@@ -532,45 +589,112 @@ export default function FamilyShow({
                         />
                     )}
                     {canManage && (
-                        <UploadDocumentForm
-                            categories={documentCategories}
-                            fixedMemberId={member.id}
-                            defaultCategory="identity"
-                        />
+                        <FormDialog
+                            title={`Upload a document for ${member.name}`}
+                            className="sm:max-w-2xl"
+                            trigger={
+                                <Button variant="outline" size="sm">
+                                    <Upload aria-hidden />
+                                    Upload document
+                                </Button>
+                            }
+                        >
+                            {(close) => (
+                                <UploadDocumentForm
+                                    categories={documentCategories}
+                                    fixedMemberId={member.id}
+                                    defaultCategory="identity"
+                                    onSuccess={close}
+                                    inDialog
+                                />
+                            )}
+                        </FormDialog>
                     )}
                 </Section>
 
                 <Section title="Contacts">
                     <ContactList contacts={contacts} canManage={canManage} />
-                    {canManage && <ContactForm memberId={member.id} />}
-                </Section>
-
-                <Section title="Profile">
-                    <Form
-                        {...FamilyMemberController.update.form(member.id)}
-                        options={{ preserveScroll: true }}
-                        className="space-y-4"
-                    >
-                        {({ errors, processing }) => (
-                            <fieldset
-                                disabled={!canManage}
-                                className="space-y-4"
-                            >
-                                <MemberFields
-                                    member={member}
-                                    relationships={relationships}
-                                    accounts={accounts}
-                                    errors={errors}
+                    {canManage && (
+                        <FormDialog
+                            title={`Add a contact for ${member.name}`}
+                            className="sm:max-w-2xl"
+                            trigger={
+                                <Button variant="outline" size="sm">
+                                    <Plus aria-hidden />
+                                    Add contact
+                                </Button>
+                            }
+                        >
+                            {(close) => (
+                                <ContactForm
+                                    memberId={member.id}
+                                    onSuccess={close}
                                 />
-                                {canManage && (
-                                    <Button disabled={processing}>Save</Button>
-                                )}
-                            </fieldset>
-                        )}
-                    </Form>
+                            )}
+                        </FormDialog>
+                    )}
                 </Section>
             </Page>
         </>
+    );
+}
+
+/** Relationship, birthday and how to reach them, for the page header. */
+function profileSummary(member: FamilyMember): string {
+    return [
+        member.relationship[0].toUpperCase() + member.relationship.slice(1),
+        member.birthday &&
+            `Born ${formatDate(member.birthday, { year: 'numeric', month: 'short', day: 'numeric' })}`,
+        member.email,
+        member.phone,
+    ]
+        .filter(Boolean)
+        .join(' · ');
+}
+
+function EditProfileDialog({
+    member,
+    relationships,
+    accounts,
+}: {
+    member: FamilyMember;
+    relationships: string[];
+    accounts: { value: number; label: string }[];
+}) {
+    return (
+        <FormDialog
+            title={`Edit ${member.name}`}
+            className="sm:max-w-2xl"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Pencil aria-hidden />
+                    Edit
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...FamilyMemberController.update.form(member.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <MemberFields
+                                member={member}
+                                relationships={relationships}
+                                accounts={accounts}
+                                errors={errors}
+                            />
+                            <DialogFooter>
+                                <Button disabled={processing}>Save</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

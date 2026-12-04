@@ -1,8 +1,11 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { SlidersHorizontal } from 'lucide-react';
 import InsightsController from '@/actions/App/Domains/Insights/Http/Controllers/InsightsController';
+import { FormDialog } from '@/components/form-dialog';
 import InputError from '@/components/input-error';
-import { Page, Section } from '@/components/page';
+import { Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { DatePicker } from '@/components/date-picker';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -64,6 +67,57 @@ export default function InsightsIndex({
             <Page
                 title="Insights"
                 description={`${formatDate(period.from, { month: 'short', day: 'numeric', year: 'numeric' })} – ${formatDate(period.to, { month: 'short', day: 'numeric', year: 'numeric' })}. Facts from your own records, private to you.`}
+                actions={
+                    <FormDialog
+                        title="Metrics shown"
+                        description="Turn off anything you would rather not see. Turned-off metrics are not calculated."
+                        trigger={
+                            <Button variant="outline" size="sm">
+                                <SlidersHorizontal aria-hidden />
+                                Customize
+                            </Button>
+                        }
+                    >
+                        {(close) => (
+                            <Form
+                                {...InsightsController.updateMetrics.form()}
+                                options={{ preserveScroll: true }}
+                                onSuccess={close}
+                                className="space-y-4"
+                            >
+                                {({ processing }) => (
+                                    <>
+                                        <div className="grid gap-2 sm:grid-cols-2">
+                                            {metrics.map((metric) => (
+                                                <label
+                                                    key={metric.key}
+                                                    className="flex items-center gap-2 text-sm"
+                                                >
+                                                    <Checkbox
+                                                        name="hidden[]"
+                                                        value={String(
+                                                            metric.key,
+                                                        )}
+                                                        defaultChecked={
+                                                            !metric.enabled
+                                                        }
+                                                    />
+                                                    Hide{' '}
+                                                    {metric.label.toLowerCase()}
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <DialogFooter>
+                                            <Button disabled={processing}>
+                                                Save
+                                            </Button>
+                                        </DialogFooter>
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                    </FormDialog>
+                }
             >
                 <div className="flex flex-wrap items-end gap-3">
                     <div className="flex flex-wrap gap-1">
@@ -128,41 +182,6 @@ export default function InsightsIndex({
                     drill={drill}
                     ratingDrill={ratingDrill}
                 />
-
-                <Section title="Metrics shown">
-                    <Form
-                        {...InsightsController.updateMetrics.form()}
-                        options={{ preserveScroll: true }}
-                        className="space-y-3"
-                    >
-                        {({ processing }) => (
-                            <>
-                                <p className="text-sm text-muted-foreground">
-                                    Turn off anything you would rather not see.
-                                    Turned-off metrics are not calculated.
-                                </p>
-                                <div className="grid gap-2 sm:grid-cols-2">
-                                    {metrics.map((metric) => (
-                                        <label
-                                            key={metric.key}
-                                            className="flex items-center gap-2 text-sm"
-                                        >
-                                            <Checkbox
-                                                name="hidden[]"
-                                                value={String(metric.key)}
-                                                defaultChecked={!metric.enabled}
-                                            />
-                                            Hide {metric.label.toLowerCase()}
-                                        </label>
-                                    ))}
-                                </div>
-                                <Button variant="outline" disabled={processing}>
-                                    Save
-                                </Button>
-                            </>
-                        )}
-                    </Form>
-                </Section>
             </Page>
         </>
     );

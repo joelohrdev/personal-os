@@ -1,7 +1,10 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import JournalController from '@/actions/App/Domains/Journal/Http/Controllers/JournalController';
+import { FormDialog } from '@/components/form-dialog';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SelectControl } from '@/components/select-control';
 import { JournalFields } from '@/features/journal/journal-fields';
@@ -70,28 +73,43 @@ export default function JournalIndex({
             <Page
                 title="Journal"
                 description="Entries and memories. Private to you."
-            >
-                <Section title="Write">
-                    <Form
-                        {...JournalController.store.form()}
-                        className="space-y-4"
+                actions={
+                    <FormDialog
+                        title="New entry"
+                        className="sm:max-w-2xl"
+                        trigger={
+                            <Button size="sm">
+                                <Plus aria-hidden />
+                                New entry
+                            </Button>
+                        }
                     >
-                        {({ errors, processing }) => (
-                            <>
-                                <JournalFields
-                                    today={today}
-                                    kinds={kinds}
-                                    lifeAreas={lifeAreas}
-                                    errors={errors}
-                                />
-                                <Button disabled={processing}>
-                                    Save entry
-                                </Button>
-                            </>
+                        {(close) => (
+                            <Form
+                                {...JournalController.store.form()}
+                                onSuccess={close}
+                                className="space-y-4"
+                            >
+                                {({ errors, processing }) => (
+                                    <>
+                                        <JournalFields
+                                            today={today}
+                                            kinds={kinds}
+                                            lifeAreas={lifeAreas}
+                                            errors={errors}
+                                        />
+                                        <DialogFooter>
+                                            <Button disabled={processing}>
+                                                Save entry
+                                            </Button>
+                                        </DialogFooter>
+                                    </>
+                                )}
+                            </Form>
                         )}
-                    </Form>
-                </Section>
-
+                    </FormDialog>
+                }
+            >
                 {onThisDay.length > 0 && (
                     <Section title="On this day">
                         <ul className="divide-y surface">

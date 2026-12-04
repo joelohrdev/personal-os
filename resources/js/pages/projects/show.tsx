@@ -1,8 +1,10 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
+import { Pencil, Plus } from 'lucide-react';
 import ProjectController from '@/actions/App/Domains/Projects/Http/Controllers/ProjectController';
 import ProjectRecordController from '@/actions/App/Domains/Projects/Http/Controllers/ProjectRecordController';
 import TaskController from '@/actions/App/Domains/Tasks/Http/Controllers/TaskController';
 import { DeleteButton } from '@/components/delete-button';
+import { FormDialog } from '@/components/form-dialog';
 import {
     SelectField,
     TextareaField,
@@ -12,6 +14,7 @@ import { Page, Section } from '@/components/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DialogFooter } from '@/components/ui/dialog';
 import { ProjectProgress } from '@/features/projects/project-progress';
 import { TaskRow } from '@/features/tasks/task-row';
 import { formatDate, label } from '@/lib/format';
@@ -65,11 +68,19 @@ export default function ProjectShow({
                 description={project.objective ?? undefined}
                 actions={
                     canManage && (
-                        <DeleteButton
-                            href={destroy(project.id)}
-                            title={`Delete ${project.title}?`}
-                            description="Milestones, resources and history are deleted. Its tasks are kept."
-                        />
+                        <div className="flex gap-2">
+                            <DeleteButton
+                                href={destroy(project.id)}
+                                title={`Delete ${project.title}?`}
+                                description="Milestones, resources and history are deleted. Its tasks are kept."
+                            />
+                            <EditProjectDialog
+                                project={project}
+                                statuses={statuses}
+                                lifeAreas={lifeAreas}
+                                goals={goals}
+                            />
+                        </div>
                     )
                 }
             >
@@ -162,41 +173,7 @@ export default function ProjectShow({
                             </li>
                         ))}
                     </ul>
-                    {canManage && (
-                        <Form
-                            {...ProjectRecordController.storeMilestone.form(
-                                project.id,
-                            )}
-                            options={{ preserveScroll: true }}
-                            resetOnSuccess
-                            className="flex flex-wrap items-end gap-2"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <TextField
-                                        label="Milestone"
-                                        id="milestone-title"
-                                        name="title"
-                                        required
-                                        error={errors.title}
-                                    />
-                                    <TextField
-                                        label="Due"
-                                        id="milestone-due"
-                                        name="due_on"
-                                        type="date"
-                                        error={errors.due_on}
-                                    />
-                                    <Button
-                                        disabled={processing}
-                                        variant="outline"
-                                    >
-                                        Add
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    )}
+                    {canManage && <AddMilestoneDialog project={project} />}
                 </Section>
 
                 <Section title="Tasks">
@@ -301,60 +278,182 @@ export default function ProjectShow({
                             </li>
                         ))}
                     </ul>
-                    {canManage && (
-                        <Form
-                            {...ProjectRecordController.storeResource.form(
-                                project.id,
-                            )}
-                            options={{ preserveScroll: true }}
-                            resetOnSuccess
-                            className="flex flex-wrap items-end gap-2"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <TextField
-                                        label="Title"
-                                        id="resource-title"
-                                        name="title"
-                                        required
-                                        error={errors.title}
-                                    />
-                                    <TextField
-                                        label="Link"
-                                        id="resource-url"
-                                        name="url"
-                                        type="url"
-                                        error={errors.url}
-                                    />
-                                    <TextField
-                                        label="Note"
-                                        id="resource-notes"
-                                        name="notes"
-                                        error={errors.notes}
-                                    />
-                                    <Button
-                                        disabled={processing}
-                                        variant="outline"
-                                    >
-                                        Add
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    )}
+                    {canManage && <AddResourceDialog project={project} />}
                 </Section>
 
-                <Section title="Details and notes">
-                    <Form
-                        key={project.id}
-                        {...ProjectController.update.form(project.id)}
-                        options={{ preserveScroll: true }}
-                    >
-                        {({ errors, processing }) => (
-                            <fieldset
-                                disabled={!canManage}
-                                className="grid gap-4 sm:grid-cols-2"
-                            >
+                {project.notes && (
+                    <Section title="Notes">
+                        <p className="text-sm whitespace-pre-line">
+                            {project.notes}
+                        </p>
+                    </Section>
+                )}
+
+                <Section title="History">
+                    {history.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            Nothing yet.
+                        </p>
+                    ) : (
+                        <ol className="space-y-1 text-sm">
+                            {history.map((entry) => (
+                                <li key={entry.key}>
+                                    <span className="text-muted-foreground">
+                                        {new Date(entry.at).toLocaleString()}
+                                    </span>{' '}
+                                    {entry.description}
+                                    {entry.user && (
+                                        <span className="text-muted-foreground">
+                                            {' '}
+                                            · {entry.user}
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ol>
+                    )}
+                </Section>
+            </Page>
+        </>
+    );
+}
+
+function AddMilestoneDialog({ project }: { project: Project }) {
+    return (
+        <FormDialog
+            title="Add a milestone"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Plus aria-hidden />
+                    Add milestone
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...ProjectRecordController.storeMilestone.form(project.id)}
+                    options={{ preserveScroll: true }}
+                    resetOnSuccess
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <TextField
+                                    label="Milestone"
+                                    id="milestone-title"
+                                    name="title"
+                                    required
+                                    error={errors.title}
+                                />
+                                <TextField
+                                    label="Due"
+                                    id="milestone-due"
+                                    name="due_on"
+                                    type="date"
+                                    error={errors.due_on}
+                                />
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>Add</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
+    );
+}
+
+function AddResourceDialog({ project }: { project: Project }) {
+    return (
+        <FormDialog
+            title="Add a resource"
+            description="A link or reference to keep with this project."
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Plus aria-hidden />
+                    Add resource
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...ProjectRecordController.storeResource.form(project.id)}
+                    options={{ preserveScroll: true }}
+                    resetOnSuccess
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-3">
+                                <TextField
+                                    label="Title"
+                                    id="resource-title"
+                                    name="title"
+                                    required
+                                    error={errors.title}
+                                />
+                                <TextField
+                                    label="Link"
+                                    id="resource-url"
+                                    name="url"
+                                    type="url"
+                                    error={errors.url}
+                                />
+                                <TextField
+                                    label="Note"
+                                    id="resource-notes"
+                                    name="notes"
+                                    error={errors.notes}
+                                />
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>Add</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
+    );
+}
+
+function EditProjectDialog({
+    project,
+    statuses,
+    lifeAreas,
+    goals,
+}: {
+    project: Project;
+    statuses: string[];
+    lifeAreas: { id: number; name: string }[];
+    goals: { id: number; title: string }[];
+}) {
+    return (
+        <FormDialog
+            title={`Edit ${project.title}`}
+            className="sm:max-w-2xl"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Pencil aria-hidden />
+                    Edit
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    key={project.id}
+                    {...ProjectController.update.form(project.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-4 sm:grid-cols-2">
                                 <TextField
                                     label="Title"
                                     id="project-title"
@@ -426,44 +525,15 @@ export default function ProjectShow({
                                     error={errors.notes}
                                     wrapperClassName="sm:col-span-2"
                                 />
-                                {canManage && (
-                                    <div>
-                                        <Button disabled={processing}>
-                                            Save
-                                        </Button>
-                                    </div>
-                                )}
-                            </fieldset>
-                        )}
-                    </Form>
-                </Section>
-
-                <Section title="History">
-                    {history.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                            Nothing yet.
-                        </p>
-                    ) : (
-                        <ol className="space-y-1 text-sm">
-                            {history.map((entry) => (
-                                <li key={entry.key}>
-                                    <span className="text-muted-foreground">
-                                        {new Date(entry.at).toLocaleString()}
-                                    </span>{' '}
-                                    {entry.description}
-                                    {entry.user && (
-                                        <span className="text-muted-foreground">
-                                            {' '}
-                                            · {entry.user}
-                                        </span>
-                                    )}
-                                </li>
-                            ))}
-                        </ol>
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>Save</Button>
+                            </DialogFooter>
+                        </>
                     )}
-                </Section>
-            </Page>
-        </>
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

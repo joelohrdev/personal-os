@@ -1,9 +1,10 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import GoalController from '@/actions/App/Domains/Goals/Http/Controllers/GoalController';
-import { EmptyState, Page, Section } from '@/components/page';
+import { FormDialog } from '@/components/form-dialog';
+import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { DialogFooter } from '@/components/ui/dialog';
 import { GoalFields } from '@/features/goals/goal-fields';
 import { ProgressBar } from '@/features/goals/progress-bar';
 import { formatDate, label } from '@/lib/format';
@@ -108,9 +109,57 @@ export default function GoalsIndex({
                 title="Goals"
                 description="Life vision, annual goals and 90-day objectives, by life area."
                 actions={
-                    <Button asChild variant="ghost">
-                        <Link href={lifeAreasIndex()}>Life areas</Link>
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-pressed={filters.closed}
+                            onClick={() => filter({ closed: !filters.closed })}
+                        >
+                            {filters.closed
+                                ? 'Hide achieved and abandoned'
+                                : 'Show achieved and abandoned'}
+                        </Button>
+                        <Button asChild variant="ghost" size="sm">
+                            <Link href={lifeAreasIndex()}>Life areas</Link>
+                        </Button>
+                        {canManage && (
+                            <FormDialog
+                                title="Add a goal"
+                                className="sm:max-w-2xl"
+                                trigger={
+                                    <Button size="sm">
+                                        <Plus aria-hidden />
+                                        Add a goal
+                                    </Button>
+                                }
+                            >
+                                {(close) => (
+                                    <Form
+                                        {...GoalController.store.form()}
+                                        onSuccess={close}
+                                        className="space-y-4"
+                                    >
+                                        {({ errors, processing }) => (
+                                            <>
+                                                <GoalFields
+                                                    {...options}
+                                                    errors={errors}
+                                                />
+                                                <DialogFooter>
+                                                    <Button
+                                                        disabled={processing}
+                                                    >
+                                                        Add goal
+                                                    </Button>
+                                                </DialogFooter>
+                                            </>
+                                        )}
+                                    </Form>
+                                )}
+                            </FormDialog>
+                        )}
+                    </div>
                 }
             >
                 <div className="flex flex-wrap items-center gap-2">
@@ -139,18 +188,6 @@ export default function GoalsIndex({
                             {area.name}
                         </Button>
                     ))}
-                    <span className="ml-auto flex items-center gap-2">
-                        <Checkbox
-                            id="show-closed"
-                            checked={filters.closed}
-                            onCheckedChange={(on) =>
-                                filter({ closed: on === true })
-                            }
-                        />
-                        <Label htmlFor="show-closed">
-                            Show achieved and abandoned
-                        </Label>
-                    </span>
                 </div>
 
                 {goals.length === 0 ? (
@@ -162,24 +199,6 @@ export default function GoalsIndex({
                         depth={0}
                         levels={options.levels}
                     />
-                )}
-
-                {canManage && (
-                    <Section title="Add a goal">
-                        <Form
-                            {...GoalController.store.form()}
-                            className="space-y-4"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <GoalFields {...options} errors={errors} />
-                                    <Button disabled={processing}>
-                                        Add goal
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
                 )}
             </Page>
         </>

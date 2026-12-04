@@ -8,6 +8,7 @@ test('the owner can add a calendar and schedule an event', function () {
     $this->actingAs(Household::factory()->create()->owner);
 
     visit('/calendars')
+        ->click('@open-add-calendar')
         ->fill('name', 'Family')
         ->click('@add-calendar-button')
         ->assertSee('Calendar added.')

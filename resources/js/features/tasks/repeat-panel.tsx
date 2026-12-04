@@ -1,11 +1,14 @@
 import { Form } from '@inertiajs/react';
+import { Repeat } from 'lucide-react';
 import { useState } from 'react';
 import TaskPlanningController from '@/actions/App/Domains/Tasks/Http/Controllers/TaskPlanningController';
+import { FormDialog } from '@/components/form-dialog';
 import { SelectField, TextField } from '@/components/form-fields';
 import InputError from '@/components/input-error';
 import { Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DialogFooter } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Task } from '@/types';
 
@@ -17,6 +20,13 @@ const frequencies = [
 ];
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+const days = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+
+type Recurrence = {
+    recurrence_rule: string;
+    mode: 'fixed' | 'after_completion';
+} | null;
 
 const parse = (rule: string | undefined) =>
     Object.fromEntries(
@@ -32,16 +42,82 @@ export function RepeatPanel({
     canManage,
 }: {
     task: Task;
-    recurrence: {
-        recurrence_rule: string;
-        mode: 'fixed' | 'after_completion';
-    } | null;
+    recurrence: Recurrence;
     canManage: boolean;
+}) {
+    return (
+        <Section title="Repeat">
+            <p className="text-sm text-muted-foreground">
+                {describe(recurrence)}
+            </p>
+            {canManage && (
+                <div>
+                    <FormDialog
+                        title="Repeat"
+                        trigger={
+                            <Button variant="outline" size="sm">
+                                <Repeat aria-hidden />
+                                Change repeat
+                            </Button>
+                        }
+                    >
+                        {(close) => (
+                            <RepeatForm
+                                task={task}
+                                recurrence={recurrence}
+                                onSaved={close}
+                            />
+                        )}
+                    </FormDialog>
+                </div>
+            )}
+        </Section>
+    );
+}
+
+function describe(recurrence: Recurrence): string {
+    const rule = parse(recurrence?.recurrence_rule);
+
+    if (!rule.FREQ) {
+        return 'Does not repeat.';
+    }
+
+    const frequency =
+        frequencies.find((option) => option.value === rule.FREQ)?.label ??
+        rule.FREQ;
+    const interval = Number(rule.INTERVAL ?? 1);
+    const onDays = (rule.BYDAY ?? '')
+        .split(',')
+        .filter(Boolean)
+        .map((day) => weekdays[days.indexOf(day)])
+        .filter(Boolean);
+
+    return [
+        interval > 1 ? `${frequency}, every ${interval}` : frequency,
+        onDays.length > 0 && `on ${onDays.join(', ')}`,
+        recurrence?.mode === 'after_completion'
+            ? 'counted from completion'
+            : null,
+        rule.UNTIL &&
+            `until ${rule.UNTIL.slice(0, 4)}-${rule.UNTIL.slice(4, 6)}-${rule.UNTIL.slice(6, 8)}`,
+        rule.COUNT && `${rule.COUNT} times`,
+    ]
+        .filter(Boolean)
+        .join(' · ');
+}
+
+function RepeatForm({
+    task,
+    recurrence,
+    onSaved,
+}: {
+    task: Task;
+    recurrence: Recurrence;
+    onSaved: () => void;
 }) {
     const rule = parse(recurrence?.recurrence_rule);
     const [repeat, setRepeat] = useState<string>(rule.FREQ ?? '');
     const [mode, setMode] = useState(recurrence?.mode ?? 'fixed');
-    const days = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
     const chosen = (rule.BYDAY ?? '')
         .split(',')
         .map((day) => days.indexOf(day) + 1);
@@ -50,16 +126,15 @@ export function RepeatPanel({
         : '';
 
     return (
-        <Section title="Repeat">
-            <Form
-                {...TaskPlanningController.recurrence.form(task.id)}
-                options={{ preserveScroll: true }}
-            >
-                {({ errors, processing }) => (
-                    <fieldset
-                        disabled={!canManage}
-                        className="grid gap-3 sm:grid-cols-2"
-                    >
+        <Form
+            {...TaskPlanningController.recurrence.form(task.id)}
+            options={{ preserveScroll: true }}
+            onSuccess={onSaved}
+            className="space-y-4"
+        >
+            {({ errors, processing }) => (
+                <>
+                    <div className="grid gap-3 sm:grid-cols-2">
                         <SelectField
                             label="Repeats"
                             name="repeat"
@@ -149,21 +224,17 @@ export function RepeatPanel({
                             </>
                         )}
                         <InputError message={errors.mode} />
-                        {canManage && (
-                            <div className="sm:col-span-2">
-                                <Button
-                                    size="sm"
-                                    variant="secondary"
-                                    disabled={processing}
-                                    data-test="save-repeat-button"
-                                >
-                                    Save repeat
-                                </Button>
-                            </div>
-                        )}
-                    </fieldset>
-                )}
-            </Form>
-        </Section>
+                    </div>
+                    <DialogFooter>
+                        <Button
+                            disabled={processing}
+                            data-test="save-repeat-button"
+                        >
+                            Save repeat
+                        </Button>
+                    </DialogFooter>
+                </>
+            )}
+        </Form>
     );
 }

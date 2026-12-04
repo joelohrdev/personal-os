@@ -1,9 +1,10 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import HabitController from '@/actions/App/Domains/Habits/Http/Controllers/HabitController';
-import { EmptyState, Page, Section } from '@/components/page';
+import { FormDialog } from '@/components/form-dialog';
+import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { DialogFooter } from '@/components/ui/dialog';
 import { HabitCheck } from '@/features/habits/habit-check';
 import { describeSchedule, HabitFields } from '@/features/habits/habit-fields';
 import { index, show } from '@/routes/habits';
@@ -32,6 +33,62 @@ export default function HabitsIndex({
             <Page
                 title="Habits"
                 description="Small things done often. Private to you."
+                actions={
+                    <div className="flex gap-2">
+                        <Button asChild variant="ghost" size="sm">
+                            <Link
+                                href={index.url({
+                                    query: {
+                                        archived: showArchived ? undefined : 1,
+                                    },
+                                })}
+                                preserveScroll
+                                aria-pressed={showArchived}
+                            >
+                                {showArchived
+                                    ? 'Hide archived'
+                                    : 'Show archived'}
+                            </Link>
+                        </Button>
+                        <FormDialog
+                            title="Add a habit"
+                            className="sm:max-w-2xl"
+                            trigger={
+                                <Button size="sm">
+                                    <Plus aria-hidden />
+                                    Add a habit
+                                </Button>
+                            }
+                        >
+                            {(close) => (
+                                <Form
+                                    {...HabitController.store.form()}
+                                    resetOnSuccess
+                                    options={{ preserveScroll: true }}
+                                    onSuccess={close}
+                                    className="space-y-4"
+                                >
+                                    {({ errors, processing }) => (
+                                        <>
+                                            <HabitFields
+                                                today={today}
+                                                schedules={schedules}
+                                                lifeAreas={lifeAreas}
+                                                goals={goals}
+                                                errors={errors}
+                                            />
+                                            <DialogFooter>
+                                                <Button disabled={processing}>
+                                                    Add habit
+                                                </Button>
+                                            </DialogFooter>
+                                        </>
+                                    )}
+                                </Form>
+                            )}
+                        </FormDialog>
+                    </div>
+                }
             >
                 {habits.length === 0 ? (
                     <EmptyState>No habits yet.</EmptyState>
@@ -95,45 +152,6 @@ export default function HabitsIndex({
                         ))}
                     </ul>
                 )}
-
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        id="show-archived"
-                        checked={showArchived}
-                        onCheckedChange={(on) =>
-                            router.get(
-                                index.url({
-                                    query: { archived: on ? 1 : undefined },
-                                }),
-                                {},
-                                { preserveScroll: true },
-                            )
-                        }
-                    />
-                    <Label htmlFor="show-archived">Show archived</Label>
-                </div>
-
-                <Section title="Add a habit">
-                    <Form
-                        {...HabitController.store.form()}
-                        resetOnSuccess
-                        options={{ preserveScroll: true }}
-                        className="space-y-4"
-                    >
-                        {({ errors, processing }) => (
-                            <>
-                                <HabitFields
-                                    today={today}
-                                    schedules={schedules}
-                                    lifeAreas={lifeAreas}
-                                    goals={goals}
-                                    errors={errors}
-                                />
-                                <Button disabled={processing}>Add habit</Button>
-                            </>
-                        )}
-                    </Form>
-                </Section>
             </Page>
         </>
     );

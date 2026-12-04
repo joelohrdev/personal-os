@@ -1,10 +1,11 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import ProjectController from '@/actions/App/Domains/Projects/Http/Controllers/ProjectController';
+import { FormDialog } from '@/components/form-dialog';
 import { TextField, TextareaField } from '@/components/form-fields';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { DialogFooter } from '@/components/ui/dialog';
 import { SelectControl } from '@/components/select-control';
 import { ProjectProgress } from '@/features/projects/project-progress';
 import { formatDate, label } from '@/lib/format';
@@ -135,18 +136,35 @@ export default function ProjectsIndex({
                 title="Projects"
                 description="Outcomes that take more than one step. Ideas wait in the parking lot until you commit."
                 actions={
-                    <div className="flex gap-1" role="group" aria-label="View">
-                        {(['list', 'board'] as const).map((value) => (
-                            <Button
-                                key={value}
-                                size="sm"
-                                variant={view === value ? 'secondary' : 'ghost'}
-                                aria-pressed={view === value}
-                                onClick={() => visit({ view: value })}
-                            >
-                                {label(value)}
-                            </Button>
-                        ))}
+                    <div className="flex flex-wrap gap-2">
+                        <div
+                            className="flex gap-1"
+                            role="group"
+                            aria-label="View"
+                        >
+                            {(['list', 'board'] as const).map((value) => (
+                                <Button
+                                    key={value}
+                                    size="sm"
+                                    variant={
+                                        view === value ? 'secondary' : 'ghost'
+                                    }
+                                    aria-pressed={view === value}
+                                    onClick={() => visit({ view: value })}
+                                >
+                                    {label(value)}
+                                </Button>
+                            ))}
+                        </div>
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-pressed={showArchived}
+                            onClick={() => visit({ archived: !showArchived })}
+                        >
+                            {showArchived ? 'Hide archived' : 'Show archived'}
+                        </Button>
+                        {canManage && <StartProjectDialog />}
                     </div>
                 }
             >
@@ -205,17 +223,6 @@ export default function ProjectsIndex({
                         })
                 )}
 
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        id="show-archived"
-                        checked={showArchived}
-                        onCheckedChange={(on) =>
-                            visit({ archived: on === true })
-                        }
-                    />
-                    <Label htmlFor="show-archived">Show archived</Label>
-                </div>
-
                 <Section title="Parking lot">
                     {ideas.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
@@ -267,54 +274,70 @@ export default function ProjectsIndex({
                         </Form>
                     )}
                 </Section>
-
-                {canManage && (
-                    <Section title="Start a project">
-                        <Form
-                            {...ProjectController.store.form()}
-                            className="grid gap-3 sm:grid-cols-2"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <input
-                                        type="hidden"
-                                        name="status"
-                                        value="planned"
-                                    />
-                                    <TextField
-                                        label="Title"
-                                        id="project-title"
-                                        name="title"
-                                        required
-                                        error={errors.title}
-                                    />
-                                    <TextField
-                                        label="Target date"
-                                        id="project-target"
-                                        name="target_on"
-                                        type="date"
-                                        error={errors.target_on}
-                                    />
-                                    <TextareaField
-                                        label="Objective"
-                                        id="project-objective"
-                                        name="objective"
-                                        placeholder="What does done look like?"
-                                        error={errors.objective}
-                                        wrapperClassName="sm:col-span-2"
-                                    />
-                                    <div>
-                                        <Button disabled={processing}>
-                                            Add project
-                                        </Button>
-                                    </div>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
-                )}
             </Page>
         </>
+    );
+}
+
+function StartProjectDialog() {
+    return (
+        <FormDialog
+            title="Start a project"
+            className="sm:max-w-2xl"
+            trigger={
+                <Button size="sm">
+                    <Plus aria-hidden />
+                    Start a project
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...ProjectController.store.form()}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <input
+                                type="hidden"
+                                name="status"
+                                value="planned"
+                            />
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <TextField
+                                    label="Title"
+                                    id="project-title"
+                                    name="title"
+                                    required
+                                    error={errors.title}
+                                />
+                                <TextField
+                                    label="Target date"
+                                    id="project-target"
+                                    name="target_on"
+                                    type="date"
+                                    error={errors.target_on}
+                                />
+                                <TextareaField
+                                    label="Objective"
+                                    id="project-objective"
+                                    name="objective"
+                                    placeholder="What does done look like?"
+                                    error={errors.objective}
+                                    wrapperClassName="sm:col-span-2"
+                                />
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>
+                                    Add project
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

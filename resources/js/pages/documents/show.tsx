@@ -1,8 +1,11 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { Pencil } from 'lucide-react';
 import DocumentController from '@/actions/App/Domains/Documents/Http/Controllers/DocumentController';
 import { DeleteButton } from '@/components/delete-button';
-import { Page, Section } from '@/components/page';
+import { FormDialog } from '@/components/form-dialog';
+import { Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { DocumentFields } from '@/features/documents/document-fields';
 import { fileSize } from '@/features/documents/document-list';
 import { formatDate, label } from '@/lib/format';
@@ -46,11 +49,19 @@ export default function DocumentShow({
                             <a href={download.url(document.id)}>Download</a>
                         </Button>
                         {canManage && (
-                            <DeleteButton
-                                href={destroy(document.id)}
-                                title={`Delete ${document.title}?`}
-                                description="The file is removed for good."
-                            />
+                            <>
+                                <DeleteButton
+                                    href={destroy(document.id)}
+                                    title={`Delete ${document.title}?`}
+                                    description="The file is removed for good."
+                                />
+                                <EditDocumentDialog
+                                    document={document}
+                                    categories={categories}
+                                    assets={assets}
+                                    members={members}
+                                />
+                            </>
                         )}
                     </div>
                 }
@@ -80,32 +91,53 @@ export default function DocumentShow({
                         </>
                     )}
                 </p>
-
-                {canManage && (
-                    <Section title="Details">
-                        <Form
-                            key={document.id}
-                            {...DocumentController.update.form(document.id)}
-                            options={{ preserveScroll: true }}
-                            className="space-y-3"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <DocumentFields
-                                        document={document}
-                                        categories={categories}
-                                        assets={assets}
-                                        members={members}
-                                        errors={errors}
-                                    />
-                                    <Button disabled={processing}>Save</Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
-                )}
             </Page>
         </>
+    );
+}
+
+function EditDocumentDialog({
+    document,
+    categories,
+    assets,
+    members,
+}: Omit<Props, 'canManage'>) {
+    return (
+        <FormDialog
+            title={`Edit ${document.title}`}
+            className="sm:max-w-2xl"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Pencil aria-hidden />
+                    Edit
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    key={document.id}
+                    {...DocumentController.update.form(document.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <DocumentFields
+                                document={document}
+                                categories={categories}
+                                assets={assets}
+                                members={members}
+                                errors={errors}
+                            />
+                            <DialogFooter>
+                                <Button disabled={processing}>Save</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

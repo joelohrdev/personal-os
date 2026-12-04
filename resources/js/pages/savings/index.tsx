@@ -1,9 +1,10 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import SavingsGoalController from '@/actions/App/Domains/Finance/Http/Controllers/SavingsGoalController';
-import { EmptyState, Page, Section } from '@/components/page';
+import { FormDialog } from '@/components/form-dialog';
+import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { DialogFooter } from '@/components/ui/dialog';
 import { money } from '@/features/finance/money';
 import {
     SavingsFields,
@@ -32,6 +33,65 @@ export default function SavingsIndex({
             <Page
                 title="Savings goals"
                 description="What you are saving for and how far along you are. Amounts are entered by hand."
+                actions={
+                    <div className="flex gap-2">
+                        <Button asChild variant="ghost" size="sm">
+                            <Link
+                                href={index.url({
+                                    query: {
+                                        archived: showArchived ? undefined : 1,
+                                    },
+                                })}
+                                preserveScroll
+                                aria-pressed={showArchived}
+                            >
+                                {showArchived
+                                    ? 'Hide archived'
+                                    : 'Show archived'}
+                            </Link>
+                        </Button>
+                        {canManage && (
+                            <FormDialog
+                                title="Add a savings goal"
+                                className="sm:max-w-2xl"
+                                trigger={
+                                    <Button size="sm">
+                                        <Plus aria-hidden />
+                                        Add a goal
+                                    </Button>
+                                }
+                            >
+                                {(close) => (
+                                    <Form
+                                        {...SavingsGoalController.store.form()}
+                                        resetOnSuccess
+                                        options={{ preserveScroll: true }}
+                                        onSuccess={close}
+                                        className="space-y-4"
+                                    >
+                                        {({ errors, processing }) => (
+                                            <>
+                                                <SavingsFields
+                                                    defaultCurrency={
+                                                        defaultCurrency
+                                                    }
+                                                    errors={errors}
+                                                />
+                                                <DialogFooter>
+                                                    <Button
+                                                        disabled={processing}
+                                                    >
+                                                        Add
+                                                    </Button>
+                                                </DialogFooter>
+                                            </>
+                                        )}
+                                    </Form>
+                                )}
+                            </FormDialog>
+                        )}
+                    </div>
+                }
             >
                 {goals.length === 0 ? (
                     <EmptyState>No savings goals yet.</EmptyState>
@@ -73,44 +133,6 @@ export default function SavingsIndex({
                             </li>
                         ))}
                     </ul>
-                )}
-
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        id="show-archived"
-                        checked={showArchived}
-                        onCheckedChange={(on) =>
-                            router.get(
-                                index.url({
-                                    query: { archived: on ? 1 : undefined },
-                                }),
-                                {},
-                                { preserveScroll: true },
-                            )
-                        }
-                    />
-                    <Label htmlFor="show-archived">Show archived</Label>
-                </div>
-
-                {canManage && (
-                    <Section title="Add a savings goal">
-                        <Form
-                            {...SavingsGoalController.store.form()}
-                            resetOnSuccess
-                            options={{ preserveScroll: true }}
-                            className="space-y-3"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <SavingsFields
-                                        defaultCurrency={defaultCurrency}
-                                        errors={errors}
-                                    />
-                                    <Button disabled={processing}>Add</Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
                 )}
             </Page>
         </>

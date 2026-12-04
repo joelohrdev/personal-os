@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import DocumentController from '@/actions/App/Domains/Documents/Http/Controllers/DocumentController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { DocumentFields } from '@/features/documents/document-fields';
 import type { DocumentCategory } from '@/types';
@@ -13,6 +14,8 @@ export function UploadDocumentForm({
     fixedAssetId,
     fixedMemberId,
     defaultCategory,
+    onSuccess,
+    inDialog = false,
 }: {
     categories: DocumentCategory[];
     assets?: { id: number; name: string }[];
@@ -20,13 +23,18 @@ export function UploadDocumentForm({
     fixedAssetId?: number;
     fixedMemberId?: number;
     defaultCategory?: DocumentCategory;
+    /** Called once the upload saves, for example to close the dialog it sits in. */
+    onSuccess?: () => void;
+    /** Put the submit button in a dialog footer. */
+    inDialog?: boolean;
 }) {
     return (
         <Form
             {...DocumentController.store.form()}
             resetOnSuccess
             options={{ preserveScroll: true }}
-            className="space-y-3"
+            onSuccess={onSuccess}
+            className={inDialog ? 'space-y-4' : 'space-y-3'}
         >
             {({ errors, processing }) => (
                 <>
@@ -54,7 +62,13 @@ export function UploadDocumentForm({
                         defaultCategory={defaultCategory}
                         errors={errors}
                     />
-                    <Button disabled={processing}>Upload</Button>
+                    {inDialog ? (
+                        <DialogFooter>
+                            <Button disabled={processing}>Upload</Button>
+                        </DialogFooter>
+                    ) : (
+                        <Button disabled={processing}>Upload</Button>
+                    )}
                 </>
             )}
         </Form>

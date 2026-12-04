@@ -1,9 +1,12 @@
 import { Form, router } from '@inertiajs/react';
+import { Rss } from 'lucide-react';
 import CalendarSubscriptionController from '@/actions/App/Domains/Calendar/Http/Controllers/CalendarSubscriptionController';
 import { DeleteButton } from '@/components/delete-button';
+import { FormDialog } from '@/components/form-dialog';
 import { TextField } from '@/components/form-fields';
 import { EmptyState, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { destroy, sync } from '@/routes/calendar-subscriptions';
 
 export type Subscription = {
@@ -29,8 +32,8 @@ export function Subscriptions({
     return (
         <Section title="Subscribed calendars">
             <p className="text-sm text-muted-foreground">
-                Paste a calendar's public or secret iCal address. It syncs every
-                hour, one way: changes are made at the source, never here.
+                Google, iCloud, Outlook, school or team calendars. They sync
+                every hour, one way: changes are made at the source, never here.
             </p>
             {subscriptions.length === 0 ? (
                 <EmptyState>No subscriptions.</EmptyState>
@@ -93,11 +96,31 @@ export function Subscriptions({
                     ))}
                 </ul>
             )}
-            {canManage && (
+        </Section>
+    );
+}
+
+/**
+ * A button that opens the form to subscribe to a calendar feed by its iCal address.
+ */
+export function SubscribeDialog() {
+    return (
+        <FormDialog
+            title="Subscribe to a calendar"
+            description="Paste a calendar's public or secret iCal address. It syncs every hour, one way: changes are made at the source, never here."
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Rss aria-hidden />
+                    Subscribe
+                </Button>
+            }
+        >
+            {(close) => (
                 <Form
                     {...CalendarSubscriptionController.store.form()}
                     resetOnSuccess
                     options={{ preserveScroll: true }}
+                    onSuccess={close}
                     className="grid gap-3 sm:grid-cols-[1fr_auto]"
                 >
                     {({ errors, processing }) => (
@@ -129,16 +152,15 @@ export function Subscriptions({
                                 defaultValue="#16a34a"
                                 error={errors.color}
                             />
-                            <Button
-                                disabled={processing}
-                                className="sm:col-span-2 sm:justify-self-start"
-                            >
-                                {processing ? 'Subscribing…' : 'Subscribe'}
-                            </Button>
+                            <DialogFooter className="sm:col-span-2">
+                                <Button disabled={processing}>
+                                    {processing ? 'Subscribing…' : 'Subscribe'}
+                                </Button>
+                            </DialogFooter>
                         </>
                     )}
                 </Form>
             )}
-        </Section>
+        </FormDialog>
     );
 }

@@ -1,10 +1,13 @@
 import { Form, Head, router } from '@inertiajs/react';
+import { ArrowLeftRight, Pencil } from 'lucide-react';
 import SavingsGoalController from '@/actions/App/Domains/Finance/Http/Controllers/SavingsGoalController';
 import { DeleteButton } from '@/components/delete-button';
+import { FormDialog } from '@/components/form-dialog';
 import { TextareaField, TextField } from '@/components/form-fields';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { money } from '@/features/finance/money';
 import {
@@ -35,11 +38,15 @@ export default function SavingsShow({
                 description={`${money(goal.saved, goal.currency)} of ${money(goal.target_amount, goal.currency)} saved`}
                 actions={
                     canManage && (
-                        <DeleteButton
-                            href={destroy(goal.id)}
-                            title={`Delete ${goal.name}?`}
-                            description="Its history is removed too. To keep it, archive the goal instead."
-                        />
+                        <div className="flex gap-2">
+                            <DeleteButton
+                                href={destroy(goal.id)}
+                                title={`Delete ${goal.name}?`}
+                                description="Its history is removed too. To keep it, archive the goal instead."
+                            />
+                            <EditGoalDialog goal={goal} />
+                            <ContributionDialog goal={goal} />
+                        </div>
                     )
                 }
             >
@@ -54,49 +61,6 @@ export default function SavingsShow({
                             ` · ${money(goal.monthly_needed, goal.currency)} a month for ${goal.months_left} month${goal.months_left === 1 ? '' : 's'}`}
                     </p>
                 </div>
-
-                {canManage && (
-                    <Section title="Add or withdraw">
-                        <Form
-                            {...SavingsGoalController.storeContribution.form(
-                                goal.id,
-                            )}
-                            resetOnSuccess
-                            options={{ preserveScroll: true }}
-                            className="space-y-3"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <div className="grid gap-3 sm:grid-cols-3">
-                                        <TextField
-                                            label={`Amount (${goal.currency})`}
-                                            name="amount"
-                                            inputMode="decimal"
-                                            required
-                                            placeholder="Negative to withdraw"
-                                            error={errors.amount}
-                                        />
-                                        <TextField
-                                            label="On"
-                                            name="contributed_on"
-                                            type="date"
-                                            required
-                                            error={errors.contributed_on}
-                                        />
-                                        <TextareaField
-                                            label="Notes"
-                                            name="notes"
-                                            error={errors.notes}
-                                        />
-                                    </div>
-                                    <Button disabled={processing}>
-                                        Record
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
-                )}
 
                 <Section title="History">
                     {history.length === 0 ? (
@@ -150,45 +114,112 @@ export default function SavingsShow({
                         </ul>
                     )}
                 </Section>
-
-                {canManage && (
-                    <Section title="Details">
-                        <Form
-                            key={goal.id}
-                            {...SavingsGoalController.update.form(goal.id)}
-                            options={{ preserveScroll: true }}
-                            className="space-y-3"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <SavingsFields
-                                        goal={goal}
-                                        errors={errors}
-                                    />
-                                    <div className="flex items-center gap-2">
-                                        <input
-                                            type="hidden"
-                                            name="archived"
-                                            value="0"
-                                        />
-                                        <Checkbox
-                                            id="archived"
-                                            name="archived"
-                                            value="1"
-                                            defaultChecked={goal.archived}
-                                        />
-                                        <Label htmlFor="archived">
-                                            Archived
-                                        </Label>
-                                    </div>
-                                    <Button disabled={processing}>Save</Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
-                )}
             </Page>
         </>
+    );
+}
+
+function ContributionDialog({ goal }: { goal: SavingsGoal }) {
+    return (
+        <FormDialog
+            title="Add or withdraw"
+            description="Use a negative amount to record a withdrawal."
+            trigger={
+                <Button size="sm">
+                    <ArrowLeftRight aria-hidden />
+                    Add or withdraw
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...SavingsGoalController.storeContribution.form(goal.id)}
+                    resetOnSuccess
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <TextField
+                                    label={`Amount (${goal.currency})`}
+                                    name="amount"
+                                    inputMode="decimal"
+                                    required
+                                    placeholder="Negative to withdraw"
+                                    error={errors.amount}
+                                />
+                                <TextField
+                                    label="On"
+                                    name="contributed_on"
+                                    type="date"
+                                    required
+                                    error={errors.contributed_on}
+                                />
+                                <TextareaField
+                                    label="Notes"
+                                    name="notes"
+                                    error={errors.notes}
+                                    wrapperClassName="sm:col-span-2"
+                                />
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>Record</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
+    );
+}
+
+function EditGoalDialog({ goal }: { goal: SavingsGoal }) {
+    return (
+        <FormDialog
+            title={`Edit ${goal.name}`}
+            className="sm:max-w-2xl"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Pencil aria-hidden />
+                    Edit
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    key={goal.id}
+                    {...SavingsGoalController.update.form(goal.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <SavingsFields goal={goal} errors={errors} />
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="hidden"
+                                    name="archived"
+                                    value="0"
+                                />
+                                <Checkbox
+                                    id="archived"
+                                    name="archived"
+                                    value="1"
+                                    defaultChecked={goal.archived}
+                                />
+                                <Label htmlFor="archived">Archived</Label>
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>Save</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

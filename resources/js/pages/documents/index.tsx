@@ -1,5 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { EmptyState, Page, Section } from '@/components/page';
+import { Upload } from 'lucide-react';
+import { FormDialog } from '@/components/form-dialog';
+import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectControl } from '@/components/select-control';
@@ -39,6 +41,30 @@ export default function DocumentsIndex({
             <Page
                 title="Documents"
                 description="Passports, policies, school forms and receipts, with reminders before they expire."
+                actions={
+                    canManage && (
+                        <FormDialog
+                            title="Upload a document"
+                            className="sm:max-w-2xl"
+                            trigger={
+                                <Button size="sm">
+                                    <Upload aria-hidden />
+                                    Upload
+                                </Button>
+                            }
+                        >
+                            {(close) => (
+                                <UploadDocumentForm
+                                    categories={categories}
+                                    assets={assets}
+                                    members={members}
+                                    onSuccess={close}
+                                    inDialog
+                                />
+                            )}
+                        </FormDialog>
+                    )
+                }
             >
                 {expiringCount > 0 && !filters.expiring && (
                     <Link
@@ -114,16 +140,6 @@ export default function DocumentsIndex({
                         </Link>
                     )}
                 </div>
-
-                {canManage && (
-                    <Section title="Upload">
-                        <UploadDocumentForm
-                            categories={categories}
-                            assets={assets}
-                            members={members}
-                        />
-                    </Section>
-                )}
             </Page>
         </>
     );

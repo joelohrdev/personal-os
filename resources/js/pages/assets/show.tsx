@@ -1,8 +1,11 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
+import { Gauge, Pencil, Upload } from 'lucide-react';
 import AssetController from '@/actions/App/Domains/Household/Http/Controllers/AssetController';
+import { FormDialog } from '@/components/form-dialog';
 import { TextField } from '@/components/form-fields';
 import { Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { AssetFields } from '@/features/assets/asset-fields';
 import { DocumentList } from '@/features/documents/document-list';
 import { UploadDocumentForm } from '@/features/documents/upload-form';
@@ -98,18 +101,25 @@ export default function AssetShow({
                     .join(' · ')}
                 actions={
                     canManage && (
-                        <Button
-                            variant="ghost"
-                            onClick={() =>
-                                router.post(
-                                    archive.url(asset.id),
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            }
-                        >
-                            {asset.archived_at ? 'Restore' : 'Archive'}
-                        </Button>
+                        <div className="flex gap-2">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                    router.post(
+                                        archive.url(asset.id),
+                                        {},
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                {asset.archived_at ? 'Restore' : 'Archive'}
+                            </Button>
+                            <EditAssetDialog
+                                asset={asset}
+                                assetTypes={assetTypes}
+                            />
+                        </div>
                     )
                 }
             >
@@ -166,6 +176,9 @@ export default function AssetShow({
                         }
                     />
                 </dl>
+                {asset.notes && (
+                    <p className="text-sm whitespace-pre-line">{asset.notes}</p>
+                )}
 
                 <Section title="Maintenance">
                     {maintenance.length === 0 ? (
@@ -248,46 +261,6 @@ export default function AssetShow({
 
                 {(isVehicle || mileage.length > 0) && (
                     <Section title="Mileage">
-                        {canManage && (
-                            <Form
-                                {...AssetController.storeMileage.form(asset.id)}
-                                resetOnSuccess={['mileage', 'notes']}
-                                options={{ preserveScroll: true }}
-                                className="flex flex-wrap items-end gap-3"
-                            >
-                                {({ errors, processing }) => (
-                                    <>
-                                        <TextField
-                                            label="Odometer"
-                                            name="mileage"
-                                            type="number"
-                                            min={0}
-                                            required
-                                            error={errors.mileage}
-                                        />
-                                        <TextField
-                                            label="On"
-                                            name="recorded_on"
-                                            type="date"
-                                            max={today}
-                                            defaultValue={today}
-                                            error={errors.recorded_on}
-                                        />
-                                        <TextField
-                                            label="Note"
-                                            name="notes"
-                                            error={errors.notes}
-                                        />
-                                        <Button
-                                            variant="outline"
-                                            disabled={processing}
-                                        >
-                                            Record
-                                        </Button>
-                                    </>
-                                )}
-                            </Form>
-                        )}
                         {mileage.length > 0 && (
                             <ul className="space-y-1 text-sm">
                                 {mileage.map((reading) => (
@@ -306,6 +279,14 @@ export default function AssetShow({
                                 ))}
                             </ul>
                         )}
+                        {canManage && (
+                            <div>
+                                <RecordMileageDialog
+                                    assetId={asset.id}
+                                    today={today}
+                                />
+                            </div>
+                        )}
                     </Section>
                 )}
 
@@ -322,39 +303,138 @@ export default function AssetShow({
                         />
                     )}
                     {canManage && (
-                        <UploadDocumentForm
-                            categories={documentCategories}
-                            fixedAssetId={asset.id}
-                            defaultCategory="receipt"
-                        />
-                    )}
-                </Section>
-
-                <Section title="Details">
-                    <Form
-                        key={asset.id}
-                        {...AssetController.update.form(asset.id)}
-                        options={{ preserveScroll: true }}
-                    >
-                        {({ errors, processing }) => (
-                            <fieldset
-                                disabled={!canManage}
-                                className="space-y-3"
+                        <div>
+                            <FormDialog
+                                title="Upload a file"
+                                description={`A receipt, warranty or other file for ${asset.name}.`}
+                                trigger={
+                                    <Button variant="outline" size="sm">
+                                        <Upload aria-hidden />
+                                        Upload a file
+                                    </Button>
+                                }
                             >
-                                <AssetFields
-                                    asset={asset}
-                                    assetTypes={assetTypes}
-                                    errors={errors}
-                                />
-                                {canManage && (
-                                    <Button disabled={processing}>Save</Button>
+                                {(close) => (
+                                    <UploadDocumentForm
+                                        categories={documentCategories}
+                                        fixedAssetId={asset.id}
+                                        defaultCategory="receipt"
+                                        onSuccess={close}
+                                        inDialog
+                                    />
                                 )}
-                            </fieldset>
-                        )}
-                    </Form>
+                            </FormDialog>
+                        </div>
+                    )}
                 </Section>
             </Page>
         </>
+    );
+}
+
+function RecordMileageDialog({
+    assetId,
+    today,
+}: {
+    assetId: number;
+    today: string;
+}) {
+    return (
+        <FormDialog
+            title="Record mileage"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Gauge aria-hidden />
+                    Record mileage
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...AssetController.storeMileage.form(assetId)}
+                    resetOnSuccess={['mileage', 'notes']}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <TextField
+                                    label="Odometer"
+                                    name="mileage"
+                                    type="number"
+                                    min={0}
+                                    required
+                                    error={errors.mileage}
+                                />
+                                <TextField
+                                    label="On"
+                                    name="recorded_on"
+                                    type="date"
+                                    max={today}
+                                    defaultValue={today}
+                                    error={errors.recorded_on}
+                                />
+                                <TextField
+                                    label="Note"
+                                    name="notes"
+                                    error={errors.notes}
+                                    wrapperClassName="sm:col-span-2"
+                                />
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>Record</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
+    );
+}
+
+function EditAssetDialog({
+    asset,
+    assetTypes,
+}: {
+    asset: Asset;
+    assetTypes: AssetType[];
+}) {
+    return (
+        <FormDialog
+            title={`Edit ${asset.name}`}
+            className="sm:max-w-2xl"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Pencil aria-hidden />
+                    Edit
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    key={asset.id}
+                    {...AssetController.update.form(asset.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <AssetFields
+                                asset={asset}
+                                assetTypes={assetTypes}
+                                errors={errors}
+                            />
+                            <DialogFooter>
+                                <Button disabled={processing}>Save</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

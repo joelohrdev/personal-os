@@ -1,7 +1,9 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
+import { Pencil, Plus, TrendingUp } from 'lucide-react';
 import GoalController from '@/actions/App/Domains/Goals/Http/Controllers/GoalController';
 import GoalRecordController from '@/actions/App/Domains/Goals/Http/Controllers/GoalRecordController';
 import { DeleteButton } from '@/components/delete-button';
+import { FormDialog } from '@/components/form-dialog';
 import {
     SelectField,
     TextareaField,
@@ -11,6 +13,7 @@ import { Page, Section } from '@/components/page';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DialogFooter } from '@/components/ui/dialog';
 import { GoalFields } from '@/features/goals/goal-fields';
 import { ProgressBar } from '@/features/goals/progress-bar';
 import { TaskRow } from '@/features/tasks/task-row';
@@ -77,14 +80,29 @@ export default function GoalShow({
                     .join(' · ')}
                 actions={
                     canManage && (
-                        <DeleteButton
-                            href={destroy(goal.id)}
-                            title={`Delete ${goal.title}?`}
-                            description="Its milestones and history are deleted. Goals and tasks under it are kept."
-                        />
+                        <div className="flex gap-2">
+                            <DeleteButton
+                                href={destroy(goal.id)}
+                                title={`Delete ${goal.title}?`}
+                                description="Its milestones and history are deleted. Goals and tasks under it are kept."
+                            />
+                            <EditGoalDialog
+                                goal={goal}
+                                formOptions={formOptions}
+                            />
+                            <RecordUpdateDialog
+                                goal={goal}
+                                statuses={formOptions.statuses}
+                            />
+                        </div>
                     )
                 }
             >
+                {goal.description && (
+                    <p className="max-w-prose text-sm whitespace-pre-line">
+                        {goal.description}
+                    </p>
+                )}
                 <Section title="Progress">
                     <div className="flex flex-wrap items-center gap-3">
                         <ProgressBar percent={goal.percent} />
@@ -116,63 +134,6 @@ export default function GoalShow({
                             )?.description
                         }
                     </p>
-                    {canManage && (
-                        <Form
-                            {...GoalRecordController.storeUpdate.form(goal.id)}
-                            options={{ preserveScroll: true }}
-                            resetOnSuccess
-                            className="grid gap-3 surface p-3 sm:grid-cols-3"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    {goal.progress_mode === 'metric' && (
-                                        <TextField
-                                            label={`New value${goal.unit ? ` (${goal.unit})` : ''}`}
-                                            id="update-value"
-                                            name="value"
-                                            type="number"
-                                            step="any"
-                                            error={errors.value}
-                                        />
-                                    )}
-                                    {goal.progress_mode === 'manual' && (
-                                        <TextField
-                                            label="Progress (%)"
-                                            id="update-progress"
-                                            name="progress"
-                                            type="number"
-                                            min={0}
-                                            max={100}
-                                            error={errors.progress}
-                                        />
-                                    )}
-                                    <SelectField
-                                        label="Status"
-                                        id="update-status"
-                                        name="status"
-                                        placeholder="Unchanged"
-                                        options={options(formOptions.statuses)}
-                                        error={errors.status}
-                                    />
-                                    <TextareaField
-                                        label="Note"
-                                        id="update-note"
-                                        name="note"
-                                        error={errors.note}
-                                        wrapperClassName="sm:col-span-3"
-                                    />
-                                    <div>
-                                        <Button
-                                            disabled={processing}
-                                            variant="outline"
-                                        >
-                                            Record update
-                                        </Button>
-                                    </div>
-                                </>
-                            )}
-                        </Form>
-                    )}
                 </Section>
 
                 <Section title="Milestones">
@@ -231,41 +192,7 @@ export default function GoalShow({
                             </li>
                         ))}
                     </ul>
-                    {canManage && (
-                        <Form
-                            {...GoalRecordController.storeMilestone.form(
-                                goal.id,
-                            )}
-                            options={{ preserveScroll: true }}
-                            resetOnSuccess
-                            className="flex flex-wrap items-end gap-2"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <TextField
-                                        label="Milestone"
-                                        id="milestone-title"
-                                        name="title"
-                                        required
-                                        error={errors.title}
-                                    />
-                                    <TextField
-                                        label="Due"
-                                        id="milestone-due"
-                                        name="due_on"
-                                        type="date"
-                                        error={errors.due_on}
-                                    />
-                                    <Button
-                                        disabled={processing}
-                                        variant="outline"
-                                    >
-                                        Add
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    )}
+                    {canManage && <AddMilestoneDialog goal={goal} />}
                 </Section>
 
                 {(children.length > 0 || goal.level !== 'quarter') && (
@@ -409,32 +336,180 @@ export default function GoalShow({
                         </ol>
                     )}
                 </Section>
-
-                <Section title="Details">
-                    <Form
-                        key={goal.id}
-                        {...GoalController.update.form(goal.id)}
-                        options={{ preserveScroll: true }}
-                    >
-                        {({ errors, processing }) => (
-                            <fieldset
-                                disabled={!canManage}
-                                className="space-y-4"
-                            >
-                                <GoalFields
-                                    {...formOptions}
-                                    goal={goal}
-                                    errors={errors}
-                                />
-                                {canManage && (
-                                    <Button disabled={processing}>Save</Button>
-                                )}
-                            </fieldset>
-                        )}
-                    </Form>
-                </Section>
             </Page>
         </>
+    );
+}
+
+function RecordUpdateDialog({
+    goal,
+    statuses,
+}: {
+    goal: Goal;
+    statuses: GoalFormOptions['statuses'];
+}) {
+    return (
+        <FormDialog
+            title="Record an update"
+            description="Logs progress on this goal. Leave the status unchanged to keep it as is."
+            className="sm:max-w-2xl"
+            trigger={
+                <Button size="sm">
+                    <TrendingUp aria-hidden />
+                    Record update
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...GoalRecordController.storeUpdate.form(goal.id)}
+                    options={{ preserveScroll: true }}
+                    resetOnSuccess
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-3 sm:grid-cols-3">
+                                {goal.progress_mode === 'metric' && (
+                                    <TextField
+                                        label={`New value${goal.unit ? ` (${goal.unit})` : ''}`}
+                                        id="update-value"
+                                        name="value"
+                                        type="number"
+                                        step="any"
+                                        error={errors.value}
+                                    />
+                                )}
+                                {goal.progress_mode === 'manual' && (
+                                    <TextField
+                                        label="Progress (%)"
+                                        id="update-progress"
+                                        name="progress"
+                                        type="number"
+                                        min={0}
+                                        max={100}
+                                        error={errors.progress}
+                                    />
+                                )}
+                                <SelectField
+                                    label="Status"
+                                    id="update-status"
+                                    name="status"
+                                    placeholder="Unchanged"
+                                    options={options(statuses)}
+                                    error={errors.status}
+                                />
+                                <TextareaField
+                                    label="Note"
+                                    id="update-note"
+                                    name="note"
+                                    error={errors.note}
+                                    wrapperClassName="sm:col-span-3"
+                                />
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>
+                                    Record update
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
+    );
+}
+
+function AddMilestoneDialog({ goal }: { goal: Goal }) {
+    return (
+        <FormDialog
+            title="Add a milestone"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Plus aria-hidden />
+                    Add milestone
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...GoalRecordController.storeMilestone.form(goal.id)}
+                    options={{ preserveScroll: true }}
+                    resetOnSuccess
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <TextField
+                                    label="Milestone"
+                                    id="milestone-title"
+                                    name="title"
+                                    required
+                                    error={errors.title}
+                                />
+                                <TextField
+                                    label="Due"
+                                    id="milestone-due"
+                                    name="due_on"
+                                    type="date"
+                                    error={errors.due_on}
+                                />
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>Add</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
+    );
+}
+
+function EditGoalDialog({
+    goal,
+    formOptions,
+}: {
+    goal: Goal;
+    formOptions: GoalFormOptions;
+}) {
+    return (
+        <FormDialog
+            title={`Edit ${goal.title}`}
+            className="sm:max-w-2xl"
+            trigger={
+                <Button variant="outline" size="sm">
+                    <Pencil aria-hidden />
+                    Edit
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    key={goal.id}
+                    {...GoalController.update.form(goal.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <GoalFields
+                                {...formOptions}
+                                goal={goal}
+                                errors={errors}
+                            />
+                            <DialogFooter>
+                                <Button disabled={processing}>Save</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

@@ -1,7 +1,10 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import LearningController from '@/actions/App/Domains/Journal/Http/Controllers/LearningController';
-import { EmptyState, Page, Section } from '@/components/page';
+import { FormDialog } from '@/components/form-dialog';
+import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SelectControl } from '@/components/select-control';
 import { LearningFields } from '@/features/journal/learning-fields';
@@ -40,6 +43,45 @@ export default function LearningIndex({
             <Page
                 title="Learning"
                 description="Notes, bookmarks, books and courses. Private to you."
+                actions={
+                    <FormDialog
+                        title="Add to learning"
+                        description="A note, bookmark, book or course."
+                        className="sm:max-w-2xl"
+                        trigger={
+                            <Button size="sm">
+                                <Plus aria-hidden />
+                                Add
+                            </Button>
+                        }
+                    >
+                        {(close) => (
+                            <Form
+                                {...LearningController.store.form()}
+                                resetOnSuccess
+                                options={{ preserveScroll: true }}
+                                onSuccess={close}
+                                className="space-y-4"
+                            >
+                                {({ errors, processing }) => (
+                                    <>
+                                        <LearningFields
+                                            kinds={kinds}
+                                            statuses={statuses}
+                                            lifeAreas={lifeAreas}
+                                            errors={errors}
+                                        />
+                                        <DialogFooter>
+                                            <Button disabled={processing}>
+                                                Save
+                                            </Button>
+                                        </DialogFooter>
+                                    </>
+                                )}
+                            </Form>
+                        )}
+                    </FormDialog>
+                }
             >
                 <Form
                     action={index()}
@@ -157,27 +199,6 @@ export default function LearningIndex({
                         </Link>
                     )}
                 </div>
-
-                <Section title="Add">
-                    <Form
-                        {...LearningController.store.form()}
-                        resetOnSuccess
-                        options={{ preserveScroll: true }}
-                        className="space-y-4"
-                    >
-                        {({ errors, processing }) => (
-                            <>
-                                <LearningFields
-                                    kinds={kinds}
-                                    statuses={statuses}
-                                    lifeAreas={lifeAreas}
-                                    errors={errors}
-                                />
-                                <Button disabled={processing}>Save</Button>
-                            </>
-                        )}
-                    </Form>
-                </Section>
             </Page>
         </>
     );

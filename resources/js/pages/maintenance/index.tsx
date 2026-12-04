@@ -1,9 +1,11 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import MaintenanceController from '@/actions/App/Domains/Household/Http/Controllers/MaintenanceController';
+import { FormDialog } from '@/components/form-dialog';
 import { SelectField, TextField } from '@/components/form-fields';
-import { EmptyState, Page, Section } from '@/components/page';
+import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import { CompleteMaintenanceForm } from '@/features/maintenance/complete-form';
 import { ScheduleFields } from '@/features/maintenance/schedule-fields';
 import { formatDate, options } from '@/lib/format';
@@ -29,7 +31,6 @@ function ItemRow({
     today: string;
     canManage: boolean;
 }) {
-    const [logging, setLogging] = useState(false);
     const mileage = item.asset?.current_mileage ?? null;
     const scheduled = item.due_on !== null || item.due_mileage != null;
     const mileageDue =
@@ -46,7 +47,7 @@ function ItemRow({
         .join(' ');
 
     return (
-        <li className="space-y-3 p-3">
+        <li className="p-3">
             <div className="flex items-center justify-between gap-3">
                 <Link
                     href={show(item.id)}
@@ -70,23 +71,25 @@ function ItemRow({
                 >
                     {due || 'No longer scheduled'}
                 </span>
-                {canManage && scheduled && !logging && (
-                    <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setLogging(true)}
+                {canManage && scheduled && (
+                    <FormDialog
+                        title={`Mark ${item.title} done`}
+                        trigger={
+                            <Button size="sm" variant="secondary">
+                                Mark done
+                            </Button>
+                        }
                     >
-                        Mark done
-                    </Button>
+                        {(close) => (
+                            <CompleteMaintenanceForm
+                                item={item}
+                                today={today}
+                                onDone={close}
+                            />
+                        )}
+                    </FormDialog>
                 )}
             </div>
-            {logging && (
-                <CompleteMaintenanceForm
-                    item={item}
-                    today={today}
-                    onDone={() => setLogging(false)}
-                />
-            )}
         </li>
     );
 }
@@ -104,6 +107,19 @@ export default function MaintenanceIndex({
             <Page
                 title="Maintenance"
                 description="Recurring upkeep for your home, vehicles and appliances."
+                actions={
+                    canManage && (
+                        <div className="flex gap-2">
+                            <AddAssetDialog
+                                assetTypes={assetTypes}
+                                primary={assets.length === 0}
+                            />
+                            {assets.length > 0 && (
+                                <ScheduleMaintenanceDialog assets={assets} />
+                            )}
+                        </div>
+                    )
+                }
             >
                 <p className="text-sm">
                     Details, warranties and files live under{' '}
@@ -126,79 +142,107 @@ export default function MaintenanceIndex({
                         ))}
                     </ul>
                 )}
-
-                {canManage && assets.length > 0 && (
-                    <Section title="Schedule maintenance">
-                        <Form
-                            {...MaintenanceController.store.form()}
-                            resetOnSuccess
-                            options={{ preserveScroll: true }}
-                            className="space-y-3"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <ScheduleFields
-                                        assets={assets}
-                                        errors={errors}
-                                    />
-                                    <Button
-                                        disabled={processing}
-                                        data-test="add-maintenance-button"
-                                    >
-                                        Add
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
-                )}
-
-                {canManage && (
-                    <Section
-                        title={
-                            assets.length === 0
-                                ? 'Start by adding something to look after'
-                                : 'Add something to look after'
-                        }
-                    >
-                        <Form
-                            {...MaintenanceController.storeAsset.form()}
-                            resetOnSuccess
-                            options={{ preserveScroll: true }}
-                            className="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <TextField
-                                        label="Name"
-                                        id="asset-name"
-                                        name="name"
-                                        required
-                                        placeholder="House, Honda Civic, Dishwasher…"
-                                        error={errors.name}
-                                    />
-                                    <SelectField
-                                        label="Type"
-                                        id="asset-type"
-                                        name="type"
-                                        defaultValue="home"
-                                        options={options(assetTypes)}
-                                        error={errors.type}
-                                    />
-                                    <Button
-                                        variant="secondary"
-                                        disabled={processing}
-                                        data-test="add-asset-button"
-                                    >
-                                        Add
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
-                )}
             </Page>
         </>
+    );
+}
+
+function ScheduleMaintenanceDialog({ assets }: { assets: Props['assets'] }) {
+    return (
+        <FormDialog
+            title="Schedule maintenance"
+            className="sm:max-w-2xl"
+            trigger={
+                <Button size="sm">
+                    <Plus aria-hidden />
+                    Schedule maintenance
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...MaintenanceController.store.form()}
+                    resetOnSuccess
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <ScheduleFields assets={assets} errors={errors} />
+                            <DialogFooter>
+                                <Button
+                                    disabled={processing}
+                                    data-test="add-maintenance-button"
+                                >
+                                    Add
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
+    );
+}
+
+function AddAssetDialog({
+    assetTypes,
+    primary,
+}: {
+    assetTypes: string[];
+    primary: boolean;
+}) {
+    return (
+        <FormDialog
+            title="Add something to look after"
+            description="A home, vehicle or appliance to schedule upkeep for."
+            trigger={
+                <Button size="sm" variant={primary ? 'default' : 'outline'}>
+                    <Plus aria-hidden />
+                    Add an asset
+                </Button>
+            }
+        >
+            {(close) => (
+                <Form
+                    {...MaintenanceController.storeAsset.form()}
+                    resetOnSuccess
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <TextField
+                                label="Name"
+                                id="asset-name"
+                                name="name"
+                                required
+                                placeholder="House, Honda Civic, Dishwasher…"
+                                error={errors.name}
+                            />
+                            <SelectField
+                                label="Type"
+                                id="asset-type"
+                                name="type"
+                                defaultValue="home"
+                                options={options(assetTypes)}
+                                error={errors.type}
+                            />
+                            <DialogFooter>
+                                <Button
+                                    disabled={processing}
+                                    data-test="add-asset-button"
+                                >
+                                    Add
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

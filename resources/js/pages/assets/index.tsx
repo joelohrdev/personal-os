@@ -1,9 +1,10 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import MaintenanceController from '@/actions/App/Domains/Household/Http/Controllers/MaintenanceController';
+import { FormDialog } from '@/components/form-dialog';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { DialogFooter } from '@/components/ui/dialog';
 import { AssetFields } from '@/features/assets/asset-fields';
 import { RenewalList } from '@/features/assets/renewal-list';
 import { label } from '@/lib/format';
@@ -39,6 +40,63 @@ export default function AssetsIndex({
             <Page
                 title="Assets"
                 description="Vehicles, appliances, electronics and the home: details, warranties, receipts and service history."
+                actions={
+                    <div className="flex gap-2">
+                        <Button asChild variant="ghost" size="sm">
+                            <Link
+                                href={index.url({
+                                    query: {
+                                        archived: showArchived ? undefined : 1,
+                                    },
+                                })}
+                                preserveScroll
+                                aria-pressed={showArchived}
+                            >
+                                {showArchived
+                                    ? 'Hide archived'
+                                    : 'Show archived'}
+                            </Link>
+                        </Button>
+                        {canManage && (
+                            <FormDialog
+                                title="Add an asset"
+                                className="sm:max-w-2xl"
+                                trigger={
+                                    <Button size="sm">
+                                        <Plus aria-hidden />
+                                        Add an asset
+                                    </Button>
+                                }
+                            >
+                                {(close) => (
+                                    <Form
+                                        {...MaintenanceController.storeAsset.form()}
+                                        resetOnSuccess
+                                        options={{ preserveScroll: true }}
+                                        onSuccess={close}
+                                        className="space-y-4"
+                                    >
+                                        {({ errors, processing }) => (
+                                            <>
+                                                <AssetFields
+                                                    assetTypes={assetTypes}
+                                                    errors={errors}
+                                                />
+                                                <DialogFooter>
+                                                    <Button
+                                                        disabled={processing}
+                                                    >
+                                                        Add
+                                                    </Button>
+                                                </DialogFooter>
+                                            </>
+                                        )}
+                                    </Form>
+                                )}
+                            </FormDialog>
+                        )}
+                    </div>
+                }
             >
                 {renewals.length > 0 && (
                     <Section title="Renewals">
@@ -99,44 +157,6 @@ export default function AssetsIndex({
                             </ul>
                         </Section>
                     ))
-                )}
-
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        id="show-archived"
-                        checked={showArchived}
-                        onCheckedChange={(on) =>
-                            router.get(
-                                index.url({
-                                    query: { archived: on ? 1 : undefined },
-                                }),
-                                {},
-                                { preserveScroll: true },
-                            )
-                        }
-                    />
-                    <Label htmlFor="show-archived">Show archived</Label>
-                </div>
-
-                {canManage && (
-                    <Section title="Add an asset">
-                        <Form
-                            {...MaintenanceController.storeAsset.form()}
-                            resetOnSuccess
-                            options={{ preserveScroll: true }}
-                            className="space-y-3"
-                        >
-                            {({ errors, processing }) => (
-                                <>
-                                    <AssetFields
-                                        assetTypes={assetTypes}
-                                        errors={errors}
-                                    />
-                                    <Button disabled={processing}>Add</Button>
-                                </>
-                            )}
-                        </Form>
-                    </Section>
                 )}
             </Page>
         </>

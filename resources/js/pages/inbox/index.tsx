@@ -1,10 +1,11 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { useState } from 'react';
 import InboxController from '@/actions/App/Domains/Inbox/Http/Controllers/InboxController';
+import { FormDialog } from '@/components/form-dialog';
 import { SelectField, TextField } from '@/components/form-fields';
 import InputError from '@/components/input-error';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { openQuickCapture } from '@/features/inbox/quick-capture';
 import { SplitSuggestion } from '@/features/inbox/split-suggestion';
 import { options } from '@/lib/format';
@@ -21,22 +22,14 @@ function PendingItem({
     canManage: boolean;
     canSuggest: boolean;
 }) {
-    const [converting, setConverting] = useState(false);
-
     return (
         <li className="space-y-3 p-3">
             <p className="text-sm break-words whitespace-pre-wrap">
                 {item.raw_text}
             </p>
-            {canManage && !converting && (
+            {canManage && (
                 <div className="flex gap-2">
-                    <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setConverting(true)}
-                    >
-                        Make task
-                    </Button>
+                    <MakeTaskDialog item={item} />
                     <Form
                         {...InboxController.process.form(item.id)}
                         options={{ preserveScroll: true }}
@@ -60,78 +53,90 @@ function PendingItem({
                     </Form>
                 </div>
             )}
-            {canManage && canSuggest && !converting && (
-                <SplitSuggestion itemId={item.id} />
-            )}
-            {converting && (
+            {canManage && canSuggest && <SplitSuggestion itemId={item.id} />}
+        </li>
+    );
+}
+
+function MakeTaskDialog({ item }: { item: InboxItem }) {
+    return (
+        <FormDialog
+            title="Make a task"
+            trigger={
+                <Button size="sm" variant="secondary">
+                    Make task
+                </Button>
+            }
+        >
+            {(close) => (
                 <Form
                     {...InboxController.process.form(item.id)}
                     options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
                 >
                     {({ errors, processing }) => (
-                        <div className="grid gap-3 sm:grid-cols-3">
-                            <input
-                                type="hidden"
-                                name="resolution"
-                                value="task"
-                            />
-                            <TextField
-                                label="Title"
-                                id={`title-${item.id}`}
-                                name="title"
-                                required
-                                maxLength={255}
-                                defaultValue={item.raw_text
-                                    .split('\n')[0]
-                                    .slice(0, 255)}
-                                error={errors.title}
-                                wrapperClassName="sm:col-span-3"
-                            />
-                            <SelectField
-                                label="Priority"
-                                id={`priority-${item.id}`}
-                                name="priority"
-                                defaultValue="normal"
-                                options={options(['low', 'normal', 'high'])}
-                                error={errors.priority}
-                            />
-                            <TextField
-                                label="Planned for"
-                                id={`scheduled-${item.id}`}
-                                name="scheduled_on"
-                                type="date"
-                                error={errors.scheduled_on}
-                            />
-                            <TextField
-                                label="Due"
-                                id={`due-${item.id}`}
-                                name="due_on"
-                                type="date"
-                                error={errors.due_on}
-                            />
-                            <InputError message={errors.resolution} />
-                            <div className="flex gap-2 sm:col-span-3">
+                        <>
+                            <div className="grid gap-3 sm:grid-cols-3">
+                                <input
+                                    type="hidden"
+                                    name="resolution"
+                                    value="task"
+                                />
+                                <TextField
+                                    label="Title"
+                                    id={`title-${item.id}`}
+                                    name="title"
+                                    required
+                                    maxLength={255}
+                                    defaultValue={item.raw_text
+                                        .split('\n')[0]
+                                        .slice(0, 255)}
+                                    error={errors.title}
+                                    wrapperClassName="sm:col-span-3"
+                                />
+                                <SelectField
+                                    label="Priority"
+                                    id={`priority-${item.id}`}
+                                    name="priority"
+                                    defaultValue="normal"
+                                    options={options(['low', 'normal', 'high'])}
+                                    error={errors.priority}
+                                />
+                                <TextField
+                                    label="Planned for"
+                                    id={`scheduled-${item.id}`}
+                                    name="scheduled_on"
+                                    type="date"
+                                    error={errors.scheduled_on}
+                                />
+                                <TextField
+                                    label="Due"
+                                    id={`due-${item.id}`}
+                                    name="due_on"
+                                    type="date"
+                                    error={errors.due_on}
+                                />
+                                <InputError message={errors.resolution} />
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button variant="ghost" type="button">
+                                        Cancel
+                                    </Button>
+                                </DialogClose>
                                 <Button
-                                    size="sm"
                                     disabled={processing}
                                     data-test="create-task-from-item-button"
                                 >
                                     Create task
                                 </Button>
-                                <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    type="button"
-                                    onClick={() => setConverting(false)}
-                                >
-                                    Cancel
-                                </Button>
-                            </div>
-                        </div>
+                            </DialogFooter>
+                        </>
                     )}
                 </Form>
             )}
-        </li>
+        </FormDialog>
     );
 }
 
