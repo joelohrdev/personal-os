@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Domains\Meals\Http\Requests;
+namespace App\Domains\Shopping\Http\Requests;
 
 use App\Domains\Identity\Http\Requests\HouseholdFormRequest;
-use App\Domains\Meals\Models\ShoppingList;
+use App\Domains\Shopping\Models\ShoppingList;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Gate;
 

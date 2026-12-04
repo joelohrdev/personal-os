@@ -31,12 +31,9 @@ use App\Domains\Identity\Enums\HouseholdRole;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
 use App\Domains\Journal\Models\JournalEntry;
-use App\Domains\Meals\Enums\MealSlot;
-use App\Domains\Meals\Models\MealPlanEntry;
-use App\Domains\Meals\Models\Recipe;
-use App\Domains\Meals\Models\ShoppingList;
 use App\Domains\Projects\Enums\ProjectStatus;
 use App\Domains\Projects\Models\Project;
+use App\Domains\Shopping\Models\ShoppingList;
 use App\Domains\Tasks\Enums\RecurrenceMode;
 use App\Domains\Tasks\Enums\TaskPriority;
 use App\Domains\Tasks\Enums\TaskStatus;
@@ -88,7 +85,7 @@ class DemoSeeder extends Seeder
         $this->tasks($household, $owner, $family);
         $this->goalsAndHabits($household, $owner);
         $this->finances($household);
-        $this->meals($household, $owner);
+        $this->shopping($household, $owner);
         $this->homeAndDocuments($household, $family);
         $this->journal($household, $owner);
 
@@ -265,20 +262,8 @@ class DemoSeeder extends Seeder
             ->contributions()->create(['amount' => '6200.00', 'contributed_on' => $this->date(-90)]);
     }
 
-    private function meals(Household $household, User $owner): void
+    private function shopping(Household $household, User $owner): void
     {
-        $recipes = [
-            Recipe::factory()->create(['household_id' => $household->id, 'title' => 'Chili', 'ingredients' => "Ground beef\nKidney beans\nTinned tomatoes\nOnion\nChili powder"]),
-            Recipe::factory()->create(['household_id' => $household->id, 'title' => 'Tomato pasta', 'ingredients' => "Pasta\nTinned tomatoes\nGarlic\nBasil"]),
-            Recipe::factory()->create(['household_id' => $household->id, 'title' => 'Sheet-pan chicken', 'ingredients' => "Chicken thighs\nPotatoes\nLemon\nRosemary"]),
-        ];
-
-        foreach ($recipes as $offset => $recipe) {
-            MealPlanEntry::query()->forceCreate(['household_id' => $household->id, 'planned_on' => $this->date($offset), 'slot' => MealSlot::Dinner, 'recipe_id' => $recipe->id, 'title' => $recipe->title]);
-        }
-
-        MealPlanEntry::query()->forceCreate(['household_id' => $household->id, 'planned_on' => $this->date(5), 'slot' => MealSlot::Dinner, 'title' => 'Pizza night']);
-
         $list = ShoppingList::defaultFor($household);
 
         foreach (['Milk', 'Eggs', 'Bananas', 'Coffee', 'Dish soap'] as $item) {

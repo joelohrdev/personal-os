@@ -35,7 +35,7 @@ test('the demo seeder builds a household the three demo accounts can sign in to'
             ->has('overdueTasks', 1)
             ->has('bills', 3));
 
-    foreach (['tasks.index', 'calendar.index', 'family.index', 'bills.index', 'savings.index', 'meals.index', 'documents.index', 'goals.index', 'habits.index', 'journal.index', 'assets.index', 'inbox.index'] as $page) {
+    foreach (['tasks.index', 'calendar.index', 'family.index', 'bills.index', 'savings.index', 'shopping.index', 'documents.index', 'goals.index', 'habits.index', 'journal.index', 'assets.index', 'inbox.index'] as $page) {
         $this->actingAs($owner)->get(route($page))->assertOk();
     }
 });

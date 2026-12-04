@@ -29,10 +29,6 @@ use App\Domains\Inbox\Models\InboxItem;
 use App\Domains\Intelligence\Models\AiProposal;
 use App\Domains\Journal\Models\JournalEntry;
 use App\Domains\Journal\Models\LearningItem;
-use App\Domains\Meals\Models\MealPlanEntry;
-use App\Domains\Meals\Models\Recipe;
-use App\Domains\Meals\Models\ShoppingList;
-use App\Domains\Meals\Models\ShoppingListItem;
 use App\Domains\Projects\Models\Project;
 use App\Domains\Projects\Models\ProjectActivity;
 use App\Domains\Projects\Models\ProjectMilestone;
@@ -41,6 +37,8 @@ use App\Domains\Reminders\Models\Reminder;
 use App\Domains\Reviews\Models\DailyReview;
 use App\Domains\Reviews\Models\MonthlyReview;
 use App\Domains\Reviews\Models\WeeklyReview;
+use App\Domains\Shopping\Models\ShoppingList;
+use App\Domains\Shopping\Models\ShoppingListItem;
 use App\Domains\Tasks\Models\DailyPriority;
 use App\Domains\Tasks\Models\Tag;
 use App\Domains\Tasks\Models\Task;
@@ -102,8 +100,6 @@ class ExportDatasets
             'bill_payments' => $within(BillPayment::class, 'bill_id', Bill::query()->forHousehold($household)),
             'savings_goals' => $shared(SavingsGoal::class),
             'savings_contributions' => $within(SavingsContribution::class, 'savings_goal_id', SavingsGoal::query()->forHousehold($household)),
-            'recipes' => $shared(Recipe::class),
-            'meal_plan_entries' => $shared(MealPlanEntry::class),
             'shopping_lists' => $shared(ShoppingList::class),
             'shopping_list_items' => $within(ShoppingListItem::class, 'shopping_list_id', ShoppingList::query()->forHousehold($household)),
             'journal_entries' => JournalEntry::query()->forHousehold($household)->whereBelongsTo($user),

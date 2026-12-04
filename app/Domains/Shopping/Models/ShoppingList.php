@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Domains\Meals\Models;
+namespace App\Domains\Shopping\Models;
 
 use App\Domains\Identity\Models\Concerns\BelongsToHousehold;
 use App\Domains\Identity\Models\Household;
-use App\Domains\Meals\Policies\ShoppingListPolicy;
+use App\Domains\Shopping\Policies\ShoppingListPolicy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;

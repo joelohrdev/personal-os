@@ -2,9 +2,9 @@
 
 namespace App\Domains\Privacy\Actions;
 
-use App\Domains\Meals\Models\ShoppingListItem;
 use App\Domains\Reminders\Enums\ReminderStatus;
 use App\Domains\Reminders\Models\Reminder;
+use App\Domains\Shopping\Models\ShoppingListItem;
 
 /**
  * The retention policy for short-lived records. History people keep on purpose (journals,

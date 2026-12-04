@@ -1,5 +1,5 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import ShoppingListController from '@/actions/App/Domains/Meals/Http/Controllers/ShoppingListController';
+import ShoppingListController from '@/actions/App/Domains/Shopping/Http/Controllers/ShoppingListController';
 import { Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';

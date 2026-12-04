@@ -9,7 +9,7 @@ use App\Domains\Intelligence\Enums\AiCategory;
 use App\Domains\Intelligence\Enums\ProposalStatus;
 use App\Domains\Intelligence\Models\AiProposal;
 use App\Domains\Intelligence\Support\AiSettings;
-use App\Domains\Meals\Models\ShoppingListItem;
+use App\Domains\Shopping\Models\ShoppingListItem;
 use App\Domains\Tasks\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;

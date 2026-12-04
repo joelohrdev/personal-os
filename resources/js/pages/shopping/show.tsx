@@ -1,5 +1,5 @@
 import { Form, Head, router } from '@inertiajs/react';
-import ShoppingListController from '@/actions/App/Domains/Meals/Http/Controllers/ShoppingListController';
+import ShoppingListController from '@/actions/App/Domains/Shopping/Http/Controllers/ShoppingListController';
 import { DeleteButton } from '@/components/delete-button';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
@@ -102,12 +102,6 @@ export default function ShoppingShow({ list, items, canDelete }: Props) {
                                         <span className="text-muted-foreground">
                                             {' '}
                                             · {item.quantity}
-                                        </span>
-                                    )}
-                                    {item.recipe && (
-                                        <span className="text-xs text-muted-foreground">
-                                            {' '}
-                                            ({item.recipe.title})
                                         </span>
                                     )}
                                 </Label>

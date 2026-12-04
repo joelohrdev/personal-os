@@ -9,7 +9,7 @@ export type * from './insights';
 export type * from './journal';
 export type * from './projects';
 export type * from './maintenance';
-export type * from './meals';
+export type * from './shopping';
 export type * from './reminders';
 export type * from './reviews';
 export type * from './tasks';

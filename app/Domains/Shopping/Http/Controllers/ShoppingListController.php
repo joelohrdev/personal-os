@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Domains\Meals\Http\Controllers;
+namespace App\Domains\Shopping\Http\Controllers;
 
 use App\Domains\Identity\Models\Household;
-use App\Domains\Meals\Actions\AddItemsToList;
-use App\Domains\Meals\Http\Requests\ShoppingItemRequest;
-use App\Domains\Meals\Models\ShoppingList;
-use App\Domains\Meals\Models\ShoppingListItem;
+use App\Domains\Shopping\Actions\AddItemsToList;
+use App\Domains\Shopping\Http\Requests\ShoppingItemRequest;
+use App\Domains\Shopping\Models\ShoppingList;
+use App\Domains\Shopping\Models\ShoppingListItem;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -52,9 +52,8 @@ class ShoppingListController extends Controller
         return Inertia::render('shopping/show', [
             'list' => $shoppingList->only('id', 'name', 'archived_at'),
             'items' => $shoppingList->items()
-                ->with('recipe:id,title')
                 ->orderByRaw('checked_at is not null')->latest('checked_at')->oldest('id')
-                ->get(['id', 'name', 'quantity', 'recipe_id', 'checked_at']),
+                ->get(['id', 'name', 'quantity', 'checked_at']),
             'canDelete' => $request->user()->can('delete', $shoppingList),
         ]);
     }

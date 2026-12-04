@@ -14,13 +14,12 @@ use App\Domains\Identity\Enums\HouseholdRole;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
 use App\Domains\Journal\Models\JournalEntry;
-use App\Domains\Meals\Models\Recipe;
-use App\Domains\Meals\Models\ShoppingList;
 use App\Domains\Privacy\Actions\PruneExpiredRecords;
 use App\Domains\Privacy\Actions\PurgeHousehold;
 use App\Domains\Projects\Models\Project;
 use App\Domains\Reminders\Enums\ReminderStatus;
 use App\Domains\Reminders\Models\Reminder;
+use App\Domains\Shopping\Models\ShoppingList;
 use App\Domains\Tasks\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -144,8 +143,7 @@ test('purging removes every household record, file and member account, and nothi
     Habit::factory()->create(['household_id' => $household->id])->logs()->create(['local_date' => '2026-12-01', 'value' => '1']);
     JournalEntry::factory()->create(['household_id' => $household->id, 'user_id' => $this->member->id]);
     Bill::factory()->create(['household_id' => $household->id])->payments()->create(['amount' => '1', 'currency' => 'USD', 'paid_on' => '2026-12-01']);
-    $recipe = Recipe::factory()->create(['household_id' => $household->id]);
-    ShoppingList::defaultFor($household)->items()->create(['name' => 'Milk', 'recipe_id' => $recipe->id]);
+    ShoppingList::defaultFor($household)->items()->create(['name' => 'Milk']);
     $otherTask = Task::factory()->create();
     $household->forceFill(['deletion_scheduled_for' => now()->subMinute()])->save();
 

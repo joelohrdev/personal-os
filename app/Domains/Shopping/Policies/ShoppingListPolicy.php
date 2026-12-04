@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Domains\Meals\Policies;
+namespace App\Domains\Shopping\Policies;
 
 use App\Domains\Identity\Enums\HouseholdRole;
 use App\Domains\Identity\Models\Household;
-use App\Domains\Meals\Models\ShoppingList;
+use App\Domains\Shopping\Models\ShoppingList;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 

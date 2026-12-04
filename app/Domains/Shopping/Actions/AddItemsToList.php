@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domains\Meals\Actions;
+namespace App\Domains\Shopping\Actions;
 
-use App\Domains\Meals\Models\ShoppingList;
+use App\Domains\Shopping\Models\ShoppingList;
 use App\Models\User;
 
 /**
@@ -14,7 +14,7 @@ class AddItemsToList
      * @param  list<string>  $names
      * @return int how many were added
      */
-    public function handle(ShoppingList $list, User $user, array $names, ?int $recipeId = null): int
+    public function handle(ShoppingList $list, User $user, array $names): int
     {
         $open = $list->items()->whereNull('checked_at')->pluck('name')
             ->map(fn (string $name): string => mb_strtolower($name))
@@ -29,7 +29,7 @@ class AddItemsToList
                 continue;
             }
 
-            $list->items()->create(['name' => $name, 'recipe_id' => $recipeId, 'added_by' => $user->id]);
+            $list->items()->create(['name' => $name, 'added_by' => $user->id]);
             $open[] = $key;
             $added++;
         }
