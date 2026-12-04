@@ -9,6 +9,7 @@ use App\Domains\Reading\Models\ReadingSession;
 use App\Domains\Reading\Support\OpenLibrary;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -60,7 +61,11 @@ class BookController extends Controller
         $book->household()->associate($this->household($request));
         $book->user()->associate($request->user());
         $this->stampFinished($book, $request->user());
-        $this->findCover($book, $openLibrary);
+
+        if (! $request->has('cover_url')) {
+            $this->findCover($book, $openLibrary);
+        }
+
         $book->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Book added.')]);
@@ -75,7 +80,7 @@ class BookController extends Controller
         $book->fill($request->validated());
         $this->stampFinished($book, $request->user());
 
-        if ($book->isDirty('title', 'author') || $book->cover_url === null) {
+        if (! $request->has('cover_url') && ($book->isDirty('title', 'author') || $book->cover_url === null)) {
             $this->findCover($book, $openLibrary);
         }
 
@@ -84,6 +89,16 @@ class BookController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Book saved.')]);
 
         return back();
+    }
+
+    /**
+     * Covers from Open Library to choose from for the book's title and author.
+     */
+    public function covers(Book $book, OpenLibrary $openLibrary): JsonResponse
+    {
+        Gate::authorize('update', $book);
+
+        return response()->json(['covers' => $openLibrary->coverChoices($book->title, $book->author)]);
     }
 
     public function destroy(Book $book): RedirectResponse

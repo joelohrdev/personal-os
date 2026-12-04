@@ -53,6 +53,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('learning', LearningController::class)->parameters(['learning' => 'item'])->only(['index', 'store', 'show', 'update', 'destroy']);
 
     Route::resource('books', BookController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::get('books/{book}/covers', [BookController::class, 'covers'])->middleware('throttle:30,1')->name('books.covers');
     Route::post('books/{book}/sessions', [ReadingSessionController::class, 'store'])->name('books.sessions.store');
     Route::delete('reading-sessions/{session}', [ReadingSessionController::class, 'destroy'])->name('books.sessions.destroy');
 

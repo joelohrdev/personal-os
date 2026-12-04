@@ -18,6 +18,7 @@ class BookRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'author' => ['nullable', 'string', 'max:255'],
             'status' => ['sometimes', Rule::enum(BookStatus::class)],
+            'cover_url' => ['sometimes', 'nullable', 'url:https', 'max:2048'],
         ];
     }
 }

@@ -126,3 +126,48 @@ test('a book gets the cover of its closest Open Library match, looked up again w
     expect($book->refresh()->cover_url)->toBeNull()
         ->and($book->title)->toBe('The Ladies of Grace Adieu');
 });
+
+test('a reader can pick another edition\'s cover, their own image link, or none, and it is not looked up again', function () {
+    Http::fake();
+    $book = Book::factory()->create(['household_id' => $this->household->id, 'cover_url' => 'https://covers.openlibrary.org/b/id/1-M.jpg']);
+    $update = fn (?string $cover) => $this->patch(route('books.update', $book), ['title' => 'A new title', 'cover_url' => $cover]);
+
+    $this->actingAs($this->owner);
+    $update('https://images.example.com/my-copy.jpg')->assertSessionHasNoErrors();
+    expect($book->refresh()->cover_url)->toBe('https://images.example.com/my-copy.jpg');
+
+    $update(null)->assertSessionHasNoErrors();
+    expect($book->refresh()->cover_url)->toBeNull();
+
+    $update('javascript:alert(1)')->assertSessionHasErrors('cover_url');
+    $update('http://images.example.com/plain.jpg')->assertSessionHasErrors('cover_url');
+
+    Http::assertNothingSent();
+});
+
+test('cover choices list each work\'s cover and every edition of the closest match, without repeats', function () {
+    Http::fake([
+        'openlibrary.org/search.json*' => Http::response(['docs' => [
+            ['key' => '/works/OL1W', 'cover_i' => 11],
+            ['key' => '/works/OL2W'],
+            ['key' => '/works/OL3W', 'cover_i' => 33],
+        ]]),
+        'openlibrary.org/works/OL1W/editions.json*' => Http::response(['entries' => [
+            ['covers' => [11, 12]],
+            ['covers' => [-1]],
+            [],
+            ['covers' => [13]],
+        ]]),
+    ]);
+    $book = Book::factory()->create(['household_id' => $this->household->id]);
+    $cover = fn (int $id) => "https://covers.openlibrary.org/b/id/{$id}-M.jpg";
+
+    $this->actingAs($this->owner)
+        ->getJson(route('books.covers', $book))
+        ->assertOk()
+        ->assertExactJson(['covers' => [$cover(11), $cover(33), $cover(12), $cover(13)]]);
+
+    $this->actingAs(Household::factory()->create()->owner)
+        ->getJson(route('books.covers', $book))
+        ->assertNotFound();
+});

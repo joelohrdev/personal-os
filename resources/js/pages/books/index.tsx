@@ -10,6 +10,7 @@ import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { BookCover } from '@/features/books/book-cover';
+import { CoverPicker } from '@/features/books/cover-picker';
 import { ReadingTimer } from '@/features/books/reading-timer';
 import { formatDate, options } from '@/lib/format';
 import { destroy, index } from '@/routes/books';
@@ -300,6 +301,7 @@ function EditBookDialog({
     return (
         <FormDialog
             title={`Edit ${book.title}`}
+            className="sm:max-w-xl"
             trigger={
                 <Button
                     variant="ghost"
@@ -340,6 +342,7 @@ function EditBookDialog({
                                 options={options(statuses)}
                                 error={errors.status}
                             />
+                            <CoverPicker book={book} error={errors.cover_url} />
                             <DialogFooter className="sm:justify-between">
                                 <DeleteButton
                                     href={destroy(book.id)}

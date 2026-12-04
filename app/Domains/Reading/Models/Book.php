@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property BookStatus $status
  * @property Carbon|null $finished_on
  */
-#[Fillable(['title', 'author', 'status'])]
+#[Fillable(['title', 'author', 'cover_url', 'status'])]
 #[UseFactory(BookFactory::class)]
 #[UsePolicy(BookPolicy::class)]
 class Book extends Model
