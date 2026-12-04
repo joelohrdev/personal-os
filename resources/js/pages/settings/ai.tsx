@@ -25,6 +25,7 @@ const labels: Record<string, string> = {
     journal: 'Your recent journal entries',
     documents: 'Document titles, categories and expiry dates (never the files)',
     family: 'Family names, relationships and birthdays',
+    chores: 'Rooms and the coming week’s chores',
 };
 
 export default function AiSettings({

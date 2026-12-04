@@ -17,6 +17,7 @@ enum AiCategory: string
     case Journal = 'journal';
     case Documents = 'documents';
     case Family = 'family';
+    case Chores = 'chores';
 
     public function isSensitive(): bool
     {

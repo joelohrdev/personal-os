@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { edit as editAiSettings } from '@/routes/ai-settings';
 import { index, plan as planWeek } from '@/routes/chores';
 import { update as updateItem } from '@/routes/chores/items';
 import { destroy as destroyRoom } from '@/routes/rooms';
@@ -45,6 +46,7 @@ type Props = {
     } | null;
     canManage: boolean;
     aiEnabled: boolean;
+    aiSharesChores: boolean;
 };
 
 const frequencies = [1, 2, 3, 4, 5, 6, 7].map((value) => ({
@@ -225,7 +227,9 @@ export default function ChoresIndex({
     plan,
     canManage,
     aiEnabled,
+    aiSharesChores,
 }: Props) {
+    const canPlanWithAi = aiEnabled && aiSharesChores;
     const [planning, setPlanning] = useState<'ai' | 'even' | null>(null);
     const items = plan?.items ?? [];
     const done = items.filter((item) => item.done).length;
@@ -251,7 +255,7 @@ export default function ChoresIndex({
                     canManage &&
                     rooms.length > 0 && (
                         <div className="flex flex-wrap gap-2">
-                            {aiEnabled && (
+                            {canPlanWithAi && (
                                 <Button
                                     disabled={planning !== null}
                                     onClick={() => generate('ai')}
@@ -264,7 +268,7 @@ export default function ChoresIndex({
                                 </Button>
                             )}
                             <Button
-                                variant={aiEnabled ? 'outline' : 'default'}
+                                variant={canPlanWithAi ? 'outline' : 'default'}
                                 disabled={planning !== null}
                                 onClick={() => generate('even')}
                             >
@@ -307,6 +311,16 @@ export default function ChoresIndex({
                         </p>
                     )}
                 </div>
+
+                {canManage && aiEnabled && !aiSharesChores && (
+                    <p className="text-sm text-muted-foreground">
+                        To plan with AI, turn on{' '}
+                        <Link href={editAiSettings()} className="underline">
+                            Rooms and the coming week’s chores
+                        </Link>{' '}
+                        in AI settings.
+                    </p>
+                )}
 
                 {plan?.summary && (
                     <p className="max-w-3xl font-serif text-lg italic">

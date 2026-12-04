@@ -10,6 +10,7 @@ use App\Domains\Intelligence\Contracts\LanguageModel;
 use App\Domains\Intelligence\Drivers\FakeModel;
 use App\Domains\Intelligence\Enums\AiCategory;
 use App\Domains\Intelligence\Support\AiSettings;
+use App\Domains\Intelligence\Support\ContextBuilder;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -103,7 +104,7 @@ test('the AI plan keeps only days in the week and rooms of this household', func
         ],
     ]]);
     app()->instance(LanguageModel::class, $fake);
-    app(AiSettings::class)->update($this->owner, true, []);
+    app(AiSettings::class)->update($this->owner, true, [AiCategory::Chores]);
 
     $this->actingAs($this->owner)->post(route('chores.plan'), ['week' => '2026-11-30', 'source' => 'ai'])->assertSessionHasNoErrors();
 
@@ -124,8 +125,8 @@ test('the AI reads the calendar only when it is shared', function (array $shared
     expect($this->household->auditLogs()->where('action', AuditAction::AiContextShared)->exists())->toBe($seesEvents)
         ->and(ChorePlan::query()->count())->toBe(0);
 })->with([
-    'calendar shared' => [[AiCategory::Calendar], true],
-    'nothing shared' => [[], false],
+    'calendar shared' => [[AiCategory::Chores, AiCategory::Calendar], true],
+    'calendar not shared' => [[AiCategory::Chores], false],
 ]);
 
 test('when AI is off or answers badly no plan is saved and the person is told', function () {
@@ -135,11 +136,26 @@ test('when AI is off or answers badly no plan is saved and the person is told', 
     $this->actingAs($this->owner)->post(route('chores.plan'), ['week' => '2026-11-30', 'source' => 'ai'])
         ->assertInertiaFlash('toast.type', 'error');
 
-    app(AiSettings::class)->update($this->owner, true, []);
+    app(AiSettings::class)->update($this->owner, true, [AiCategory::Chores]);
     $this->actingAs($this->owner)->post(route('chores.plan'), ['week' => '2026-11-30', 'source' => 'ai'])
         ->assertInertiaFlash('toast.type', 'error');
 
     expect(ChorePlan::query()->count())->toBe(0);
+});
+
+test('the AI plans chores only when rooms and chores are shared with it', function () {
+    choresRoom();
+    $fake = new FakeModel([['summary' => 'x', 'days' => []]]);
+    app()->instance(LanguageModel::class, $fake);
+    app(AiSettings::class)->update($this->owner, true, [AiCategory::Calendar]);
+
+    $this->actingAs($this->owner)->get(route('chores.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('aiEnabled', true)->where('aiSharesChores', false));
+
+    $this->actingAs($this->owner)->post(route('chores.plan'), ['week' => '2026-11-30', 'source' => 'ai'])
+        ->assertInertiaFlash('toast.type', 'error');
+
+    expect($fake->requests)->toBe([])->and(ChorePlan::query()->count())->toBe(0);
 });
 
 test('members see the plan and tick chores off, but cannot change rooms or plan', function () {
@@ -191,4 +207,15 @@ test('the Today page lists only today\'s chores from this household\'s plan', fu
         ->assertInertia(fn (Assert $page) => $page->has('chores', 1)
             ->where('chores.0.room_name', 'Kitchen')
             ->where('chores.0.done', false));
+});
+
+test('sharing chores gives the AI this household\'s rooms and the coming week\'s chores', function () {
+    choresRoom(['name' => 'Kitchen', 'times_per_week' => 7]);
+    $this->actingAs($this->owner)->post(route('chores.plan'), ['week' => '2026-11-30', 'source' => 'even']);
+    Room::factory()->create(['name' => 'Their garage']);
+
+    $records = app(ContextBuilder::class)->records($this->household, $this->owner, [AiCategory::Chores]);
+
+    expect(collect($records)->pluck('title')->all())->toBe(['Kitchen', 'Kitchen: Tidy and clean', 'Kitchen: Tidy and clean', 'Kitchen: Tidy and clean', 'Kitchen: Tidy and clean'])
+        ->and(collect($records)->where('type', 'chore')->pluck('date')->all())->toBe(['2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
 });

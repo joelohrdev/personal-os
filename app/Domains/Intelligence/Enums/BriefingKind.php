@@ -26,7 +26,7 @@ enum BriefingKind: string
     public function needs(): array
     {
         return match ($this) {
-            self::Daily => [AiCategory::Tasks, AiCategory::Calendar, AiCategory::Bills, AiCategory::Habits, AiCategory::Inbox],
+            self::Daily => [AiCategory::Tasks, AiCategory::Calendar, AiCategory::Bills, AiCategory::Habits, AiCategory::Inbox, AiCategory::Chores],
             self::WeekAhead => [AiCategory::Calendar, AiCategory::Tasks, AiCategory::Bills, AiCategory::Goals, AiCategory::Family, AiCategory::Documents],
             self::Review => [AiCategory::Goals, AiCategory::Habits, AiCategory::Journal, AiCategory::Tasks],
         };

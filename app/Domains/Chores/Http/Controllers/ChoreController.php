@@ -7,6 +7,7 @@ use App\Domains\Chores\Enums\PlanSource;
 use App\Domains\Chores\Models\ChorePlan;
 use App\Domains\Chores\Models\ChorePlanItem;
 use App\Domains\Chores\Models\Room;
+use App\Domains\Intelligence\Enums\AiCategory;
 use App\Domains\Intelligence\Exceptions\AiUnavailable;
 use App\Domains\Intelligence\Support\AiSettings;
 use App\Http\Controllers\Controller;
@@ -53,6 +54,7 @@ class ChoreController extends Controller
             ],
             'canManage' => $user->can('create', Room::class),
             'aiEnabled' => $aiSettings->enabledFor($user),
+            'aiSharesChores' => $aiSettings->shares($user, AiCategory::Chores),
         ]);
     }
 

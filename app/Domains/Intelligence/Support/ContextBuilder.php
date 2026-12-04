@@ -3,6 +3,8 @@
 namespace App\Domains\Intelligence\Support;
 
 use App\Domains\Calendar\Models\CalendarEvent;
+use App\Domains\Chores\Models\ChorePlanItem;
+use App\Domains\Chores\Models\Room;
 use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Documents\Models\Document;
 use App\Domains\Family\Models\FamilyMember;
@@ -82,6 +84,12 @@ class ContextBuilder
                 ->map(fn (Document $document) => $this->record('document', $document->id, $document->title, $document->expires_on?->toDateString(), $document->category->value, route('documents.show', $document))),
             AiCategory::Family => FamilyMember::query()->forHousehold($household)->orderBy('name')->limit($limit)->get()
                 ->map(fn (FamilyMember $member) => $this->record('family', $member->id, $member->name, $member->birthday?->toDateString(), $member->relationship->value, route('family.show', $member))),
+            AiCategory::Chores => Room::query()->forHousehold($household)->orderBy('name')->limit($limit)->get()
+                ->map(fn (Room $room) => $this->record('room', $room->id, $room->name, null, $room->times_per_week.' times a week, '.($room->minutes ?? Room::DEFAULT_MINUTES).' minutes: '.$room->taskLabel(), route('chores.index')))
+                ->concat(ChorePlanItem::query()->whereHas('plan', fn ($query) => $query->where('household_id', $household->id))
+                    ->whereBetween('day', [$user->localDate(), now()->addDays(7)->toDateString()])
+                    ->orderBy('day')->orderBy('room_name')->limit($limit)->get()
+                    ->map(fn (ChorePlanItem $item) => $this->record('chore', $item->id, $item->room_name.': '.$item->task, $item->day->toDateString(), $item->done_at === null ? 'to do' : 'done', route('chores.index')))),
         };
 
         return array_values($rows->all());

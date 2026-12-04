@@ -9,6 +9,7 @@ use App\Domains\Identity\Models\Household;
 use App\Domains\Intelligence\Actions\AskModel;
 use App\Domains\Intelligence\Enums\AiCategory;
 use App\Domains\Intelligence\Exceptions\AiUnavailable;
+use App\Domains\Intelligence\Support\AiSettings;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,7 +24,7 @@ use Illuminate\Support\Str;
  */
 class GenerateChorePlan
 {
-    public function __construct(private AskModel $askModel) {}
+    public function __construct(private AskModel $askModel, private AiSettings $settings) {}
 
     public function handle(Household $household, User $user, CarbonImmutable $weekStart, PlanSource $source): ChorePlan
     {
@@ -101,6 +102,10 @@ class GenerateChorePlan
      */
     private function fromModel(Household $household, User $user, Collection $rooms, array $days): array
     {
+        if (! $this->settings->shares($user, AiCategory::Chores)) {
+            throw new AiUnavailable('Rooms and chores are not shared with AI.');
+        }
+
         $result = $this->askModel->handle(
             $household,
             $user,
