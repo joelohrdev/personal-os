@@ -35,6 +35,7 @@ class PurgeHousehold
         'calendars',
         'shopping_lists',
         'chore_plans',
+        'chore_rules',
         'rooms',
         'bills',
         'savings_goals',

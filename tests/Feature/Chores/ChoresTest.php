@@ -2,6 +2,7 @@
 
 use App\Domains\Chores\Models\ChorePlan;
 use App\Domains\Chores\Models\ChorePlanItem;
+use App\Domains\Chores\Models\ChoreRule;
 use App\Domains\Chores\Models\Room;
 use App\Domains\Identity\Enums\AuditAction;
 use App\Domains\Identity\Enums\HouseholdRole;
@@ -43,20 +44,27 @@ function choreDays(string $roomName): array
         ->map(fn (ChorePlanItem $item): string => $item->day->toDateString())->all();
 }
 
-test('owners add, edit and remove rooms, with validated frequency and minutes', function () {
-    $this->actingAs($this->owner)->post(route('rooms.store'), ['name' => 'Kitchen', 'tasks' => 'Wipe counters', 'times_per_week' => 3, 'minutes' => 25])
-        ->assertSessionHasNoErrors();
-    $room = Room::query()->sole();
-    expect($room->only('household_id', 'name', 'times_per_week', 'minutes'))->toBe(['household_id' => $this->household->id, 'name' => 'Kitchen', 'times_per_week' => 3, 'minutes' => 25]);
+test('owners list rooms and things to clean one per line, and set details later', function () {
+    choresRoom(['name' => 'Kitchen']);
 
-    $this->actingAs($this->owner)->post(route('rooms.store'), ['name' => 'Attic', 'times_per_week' => 8, 'minutes' => 1])
+    $this->actingAs($this->owner)->post(route('rooms.store'), ['names' => "kitchen\n- Bathroom\n\n• Litter boxes\nBathroom\n"])
+        ->assertSessionHasNoErrors();
+
+    expect(Room::query()->orderBy('name')->pluck('times_per_week', 'name')->all())
+        ->toBe(['Bathroom' => null, 'Kitchen' => null, 'Litter boxes' => null]);
+
+    $room = Room::query()->where('name', 'Litter boxes')->sole();
+    $this->actingAs($this->owner)->put(route('rooms.update', $room), ['name' => 'Litter boxes', 'times_per_week' => 8, 'minutes' => 1])
         ->assertSessionHasErrors(['times_per_week', 'minutes']);
 
-    $this->actingAs($this->owner)->put(route('rooms.update', $room), ['name' => 'Kitchen', 'times_per_week' => 7])->assertSessionHasNoErrors();
-    expect($room->refresh()->times_per_week)->toBe(7)->and($room->minutes)->toBeNull();
+    $this->actingAs($this->owner)->put(route('rooms.update', $room), ['name' => 'Litter boxes', 'times_per_week' => 7, 'minutes' => 10])->assertSessionHasNoErrors();
+    expect($room->refresh()->only('times_per_week', 'minutes'))->toBe(['times_per_week' => 7, 'minutes' => 10]);
+
+    $this->actingAs($this->owner)->put(route('rooms.update', $room), ['name' => 'Litter boxes']);
+    expect($room->refresh()->times_per_week)->toBeNull();
 
     $this->actingAs($this->owner)->delete(route('rooms.destroy', $room));
-    expect(Room::query()->count())->toBe(0);
+    expect(Room::query()->count())->toBe(2);
 });
 
 test('spreading evenly gives each room its visits on separate days of the requested week', function () {
@@ -176,7 +184,7 @@ test('members see the plan and tick chores off, but cannot change rooms or plan'
     $this->actingAs($member)->patch(route('chores.items.update', $item), ['done' => false]);
     expect($item->refresh()->done_at)->toBeNull();
 
-    $this->actingAs($member)->post(route('rooms.store'), ['name' => 'Den', 'times_per_week' => 1])->assertForbidden();
+    $this->actingAs($member)->post(route('rooms.store'), ['names' => 'Den'])->assertForbidden();
     $this->actingAs($member)->post(route('chores.plan'), ['week' => '2026-11-30', 'source' => 'even'])->assertForbidden();
 });
 
@@ -218,4 +226,78 @@ test('sharing chores gives the AI this household\'s rooms and the coming week\'s
 
     expect(collect($records)->pluck('title')->all())->toBe(['Kitchen', 'Kitchen: Tidy and clean', 'Kitchen: Tidy and clean', 'Kitchen: Tidy and clean', 'Kitchen: Tidy and clean'])
         ->and(collect($records)->where('type', 'chore')->pluck('date')->all())->toBe(['2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
+});
+
+/**
+ * @param  list<array{date: string, items: list<array{room_id: int, task: string}>}>  $days
+ * @return array<string, mixed>
+ */
+function revisedPlan(array $days, ?string $remember = null, array $forget = []): array
+{
+    return ['summary' => 'Moved it.', 'remember' => $remember, 'forget_rule_ids' => $forget, 'days' => $days];
+}
+
+test('asking the AI for a lasting change moves the chore, remembers it and replaces the rule it contradicts', function () {
+    $litter = choresRoom(['name' => 'Litter boxes']);
+    $kitchen = choresRoom(['name' => 'Kitchen']);
+    $old = new ChoreRule;
+    $old->forceFill(['household_id' => $this->household->id, 'rule' => 'Litter boxes on Tuesdays'])->save();
+    $plan = new ChorePlan;
+    $plan->forceFill(['household_id' => $this->household->id, 'week_start' => '2026-11-30', 'source' => 'ai'])->save();
+    $plan->items()->create(['room_id' => $litter->id, 'room_name' => 'Litter boxes', 'day' => '2026-12-01', 'task' => 'Scoop']);
+    $plan->items()->create(['room_id' => $kitchen->id, 'room_name' => 'Kitchen', 'day' => '2026-11-30', 'task' => 'Wipe'])->forceFill(['done_at' => now(), 'done_by' => $this->owner->id])->save();
+
+    $fake = new FakeModel([revisedPlan([
+        ['date' => '2026-11-30', 'items' => [['room_id' => $kitchen->id, 'task' => 'Wipe']]],
+        ['date' => '2026-12-04', 'items' => [['room_id' => $litter->id, 'task' => 'Scoop and refill']]],
+    ], 'Clean the litter boxes every Friday', [$old->id, 999])]);
+    app()->instance(LanguageModel::class, $fake);
+    app(AiSettings::class)->update($this->owner, true, [AiCategory::Chores]);
+
+    $this->actingAs($this->owner)->post(route('chores.revise'), ['week' => '2026-12-02', 'change' => 'Litter boxes every Friday instead of Tuesday'])
+        ->assertInertiaFlash('toast.message', 'Plan updated. Future weeks will follow this too.');
+
+    expect(choreDays('Litter boxes'))->toBe(['2026-12-04'])
+        ->and(ChorePlanItem::query()->where('room_name', 'Kitchen')->sole()->done_at)->not->toBeNull()
+        ->and(ChoreRule::query()->pluck('rule')->all())->toBe(['Clean the litter boxes every Friday'])
+        ->and($fake->requests[0]['input'])->toContain('Litter boxes every Friday instead of Tuesday')->toContain('"rule":"Litter boxes on Tuesdays"');
+});
+
+test('a one-off change only changes this week, and remembered rules guide every new AI plan', function () {
+    $kitchen = choresRoom(['name' => 'Kitchen']);
+    $rule = new ChoreRule;
+    $rule->forceFill(['household_id' => $this->household->id, 'rule' => 'Nothing on Sundays'])->save();
+    $this->actingAs($this->owner)->post(route('chores.plan'), ['week' => '2026-11-30', 'source' => 'even']);
+
+    $fake = new FakeModel([
+        revisedPlan([['date' => '2026-12-02', 'items' => [['room_id' => $kitchen->id, 'task' => 'Wipe']]]]),
+        ['summary' => 'Next week.', 'days' => [['date' => '2026-12-08', 'items' => [['room_id' => $kitchen->id, 'task' => 'Mop']]]]],
+    ]);
+    app()->instance(LanguageModel::class, $fake);
+    app(AiSettings::class)->update($this->owner, true, [AiCategory::Chores]);
+
+    $this->actingAs($this->owner)->post(route('chores.revise'), ['week' => '2026-11-30', 'change' => 'Skip the kitchen Monday, I am away'])
+        ->assertInertiaFlash('toast.message', 'Plan updated for this week.');
+    $this->actingAs($this->owner)->post(route('chores.plan'), ['week' => '2026-12-07', 'source' => 'ai']);
+
+    expect(ChoreRule::query()->pluck('rule')->all())->toBe(['Nothing on Sundays'])
+        ->and($fake->requests[1]['input'])->toContain('Nothing on Sundays')
+        ->and(ChorePlan::query()->count())->toBe(2);
+});
+
+test('only owners and adults revise plans or forget rules, and only for their household', function () {
+    $member = choresMember();
+    $rule = new ChoreRule;
+    $rule->forceFill(['household_id' => $this->household->id, 'rule' => 'Nothing on Sundays'])->save();
+    $theirs = Room::factory()->create();
+    $foreign = new ChoreRule;
+    $foreign->forceFill(['household_id' => $theirs->household_id, 'rule' => 'Theirs'])->save();
+
+    $this->actingAs($member)->post(route('chores.revise'), ['week' => '2026-11-30', 'change' => 'Anything'])->assertForbidden();
+    $this->actingAs($member)->delete(route('chores.rules.destroy', $rule))->assertForbidden();
+    $this->actingAs($this->owner)->delete(route('chores.rules.destroy', $foreign))->assertNotFound();
+    $this->actingAs($this->owner)->post(route('chores.revise'), ['week' => '2026-11-30', 'change' => 'Anything'])->assertNotFound();
+
+    $this->actingAs($this->owner)->delete(route('chores.rules.destroy', $rule));
+    expect(ChoreRule::query()->pluck('rule')->all())->toBe(['Theirs']);
 });

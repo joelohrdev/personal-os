@@ -120,6 +120,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('shopping-items/{item}', [ShoppingListController::class, 'destroyItem'])->name('shopping.items.destroy');
     Route::get('chores', [ChoreController::class, 'index'])->name('chores.index');
     Route::post('chores/plan', [ChoreController::class, 'plan'])->middleware('throttle:10,1')->name('chores.plan');
+    Route::post('chores/revise', [ChoreController::class, 'revise'])->middleware('throttle:10,1')->name('chores.revise');
+    Route::delete('chore-rules/{rule}', [ChoreController::class, 'destroyRule'])->name('chores.rules.destroy');
     Route::post('rooms', [ChoreController::class, 'storeRoom'])->name('rooms.store');
     Route::put('rooms/{room}', [ChoreController::class, 'updateRoom'])->name('rooms.update');
     Route::delete('rooms/{room}', [ChoreController::class, 'destroyRoom'])->name('rooms.destroy');

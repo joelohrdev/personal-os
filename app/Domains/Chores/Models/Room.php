@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $household_id
  * @property string $name
  * @property string|null $tasks
- * @property int $times_per_week
+ * @property int|null $times_per_week
  * @property int|null $minutes
  */
 #[Fillable(['name', 'tasks', 'times_per_week', 'minutes'])]
@@ -31,6 +31,12 @@ class Room extends Model
 
     /** Minutes assumed for a room without an estimate. */
     public const int DEFAULT_MINUTES = 20;
+
+    /** Visits a week when nobody set it and no AI chose it. */
+    public function visitsPerWeek(): int
+    {
+        return max(1, min(7, $this->times_per_week ?? 1));
+    }
 
     /** What a chore in this room is, when nobody wrote it down. */
     public function taskLabel(): string

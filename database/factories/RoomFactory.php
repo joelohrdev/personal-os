@@ -22,7 +22,7 @@ class RoomFactory extends Factory
             'household_id' => Household::factory(),
             'name' => fake()->randomElement(['Kitchen', 'Bathroom', 'Living room', 'Bedroom', 'Hallway', 'Office']),
             'tasks' => null,
-            'times_per_week' => 1,
+            'times_per_week' => null,
             'minutes' => null,
         ];
     }

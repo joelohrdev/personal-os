@@ -14,13 +14,14 @@ import { cn } from '@/lib/utils';
 import { edit as editAiSettings } from '@/routes/ai-settings';
 import { index, plan as planWeek } from '@/routes/chores';
 import { update as updateItem } from '@/routes/chores/items';
+import { destroy as destroyRule } from '@/routes/chores/rules';
 import { destroy as destroyRoom } from '@/routes/rooms';
 
 type Room = {
     id: number;
     name: string;
     tasks: string | null;
-    times_per_week: number;
+    times_per_week: number | null;
     minutes: number | null;
 };
 
@@ -39,6 +40,7 @@ type Props = {
     previousWeek: string;
     nextWeek: string;
     rooms: Room[];
+    rules: { id: number; rule: string }[];
     plan: {
         source: 'ai' | 'even';
         summary: string | null;
@@ -96,11 +98,19 @@ function ChoreItem({ item }: { item: PlanItem }) {
     );
 }
 
-function RoomRow({ room, canManage }: { room: Room; canManage: boolean }) {
+function RoomRow({
+    room,
+    canManage,
+    aiDecides,
+}: {
+    room: Room;
+    canManage: boolean;
+    aiDecides: boolean;
+}) {
     const [editing, setEditing] = useState(false);
     const often =
         frequencies.find((option) => option.value === room.times_per_week)
-            ?.label ?? '';
+            ?.label ?? (aiDecides ? 'AI decides how often' : 'Once a week');
 
     if (editing) {
         return <RoomForm room={room} onDone={() => setEditing(false)} />;
@@ -142,15 +152,42 @@ function RoomRow({ room, canManage }: { room: Room; canManage: boolean }) {
     );
 }
 
-function RoomForm({ room, onDone }: { room?: Room; onDone?: () => void }) {
-    const prefix = room ? `room-${room.id}` : 'new-room';
+function AddRoomsForm() {
+    return (
+        <Form
+            {...ChoreController.storeRoom.form()}
+            resetOnSuccess
+            options={{ preserveScroll: true }}
+            className="grid gap-3"
+        >
+            {({ errors, processing }) => (
+                <>
+                    <TextareaField
+                        label="Add rooms and things to clean, one per line"
+                        id="new-rooms"
+                        name="names"
+                        rows={5}
+                        required
+                        placeholder={
+                            'Kitchen\nBathroom\nLitter boxes\nLiving room'
+                        }
+                        error={errors.names}
+                    />
+                    <div>
+                        <Button disabled={processing}>Add to the list</Button>
+                    </div>
+                </>
+            )}
+        </Form>
+    );
+}
+
+function RoomForm({ room, onDone }: { room: Room; onDone: () => void }) {
+    const prefix = `room-${room.id}`;
 
     return (
         <Form
-            {...(room
-                ? ChoreController.updateRoom.form(room.id)
-                : ChoreController.storeRoom.form())}
-            resetOnSuccess={!room}
+            {...ChoreController.updateRoom.form(room.id)}
             onSuccess={onDone}
             options={{ preserveScroll: true }}
             className="grid gap-3 py-2 sm:grid-cols-2"
@@ -158,11 +195,11 @@ function RoomForm({ room, onDone }: { room?: Room; onDone?: () => void }) {
             {({ errors, processing }) => (
                 <>
                     <TextField
-                        label="Room"
+                        label="Name"
                         id={`${prefix}-name`}
                         name="name"
                         required
-                        defaultValue={room?.name}
+                        defaultValue={room.name}
                         placeholder="Kitchen"
                         error={errors.name}
                     />
@@ -171,7 +208,8 @@ function RoomForm({ room, onDone }: { room?: Room; onDone?: () => void }) {
                             label="How often"
                             id={`${prefix}-times`}
                             name="times_per_week"
-                            defaultValue={room?.times_per_week ?? 1}
+                            placeholder="Let AI decide"
+                            defaultValue={room.times_per_week}
                             options={frequencies}
                             error={errors.times_per_week}
                         />
@@ -182,7 +220,7 @@ function RoomForm({ room, onDone }: { room?: Room; onDone?: () => void }) {
                             type="number"
                             min={5}
                             max={240}
-                            defaultValue={room?.minutes ?? ''}
+                            defaultValue={room.minutes ?? ''}
                             placeholder="20"
                             error={errors.minutes}
                         />
@@ -192,24 +230,16 @@ function RoomForm({ room, onDone }: { room?: Room; onDone?: () => void }) {
                         id={`${prefix}-tasks`}
                         name="tasks"
                         rows={2}
-                        defaultValue={room?.tasks ?? ''}
+                        defaultValue={room.tasks ?? ''}
                         placeholder="Wipe counters, clean the hob, mop the floor"
                         error={errors.tasks}
                         wrapperClassName="sm:col-span-2"
                     />
                     <div className="flex gap-2">
-                        <Button disabled={processing}>
-                            {room ? 'Save room' : 'Add room'}
+                        <Button disabled={processing}>Save</Button>
+                        <Button type="button" variant="ghost" onClick={onDone}>
+                            Cancel
                         </Button>
-                        {room && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={onDone}
-                            >
-                                Cancel
-                            </Button>
-                        )}
                     </div>
                 </>
             )}
@@ -224,6 +254,7 @@ export default function ChoresIndex({
     previousWeek,
     nextWeek,
     rooms,
+    rules,
     plan,
     canManage,
     aiEnabled,
@@ -331,7 +362,7 @@ export default function ChoresIndex({
                 {!plan ? (
                     <EmptyState>
                         {rooms.length === 0
-                            ? 'Add the rooms you keep clean, then plan the week.'
+                            ? 'List the rooms and things you keep clean below, then plan the week.'
                             : canManage
                               ? 'No plan for this week yet. Plan it with the buttons above.'
                               : 'No plan for this week yet.'}
@@ -392,10 +423,71 @@ export default function ChoresIndex({
                     </div>
                 )}
 
-                <Section title="Rooms">
+                {plan && canManage && canPlanWithAi && (
+                    <Form
+                        {...ChoreController.revise.form()}
+                        resetOnSuccess
+                        options={{ preserveScroll: true }}
+                        className="flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-end"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <input type="hidden" name="week" value={week} />
+                                <TextField
+                                    label="Ask AI to change the plan"
+                                    id="chore-change"
+                                    name="change"
+                                    required
+                                    maxLength={500}
+                                    placeholder="Clean the litter boxes every Friday instead of Tuesday"
+                                    error={errors.change}
+                                    wrapperClassName="flex-1"
+                                />
+                                <Button disabled={processing}>
+                                    {processing ? 'Updating…' : 'Update plan'}
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                )}
+
+                {rules.length > 0 && (
+                    <Section title="AI remembers">
+                        <ul className="max-w-3xl divide-y">
+                            {rules.map((rule) => (
+                                <li
+                                    key={rule.id}
+                                    className="flex items-center gap-3 py-2 text-sm"
+                                >
+                                    <span className="flex-1">{rule.rule}</span>
+                                    {canManage && (
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() =>
+                                                router.delete(
+                                                    destroyRule.url(rule.id),
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        >
+                                            Forget
+                                        </Button>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="text-sm text-muted-foreground">
+                            Every AI plan follows these. Ask for a lasting
+                            change above to add one.
+                        </p>
+                    </Section>
+                )}
+
+                <Section title="Things to clean">
                     {rooms.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                            No rooms yet.
+                            Nothing on the list yet.
                         </p>
                     ) : (
                         <ul className="max-w-3xl divide-y">
@@ -404,13 +496,14 @@ export default function ChoresIndex({
                                     key={room.id}
                                     room={room}
                                     canManage={canManage}
+                                    aiDecides={canPlanWithAi}
                                 />
                             ))}
                         </ul>
                     )}
                     {canManage && (
                         <div className="max-w-3xl">
-                            <RoomForm />
+                            <AddRoomsForm />
                         </div>
                     )}
                 </Section>
