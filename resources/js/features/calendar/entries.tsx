@@ -202,11 +202,11 @@ export function EntryList({
                     <Link
                         href={entryHref(entry)}
                         className={cn(
-                            'flex gap-3 p-3 text-sm hover:bg-accent',
+                            'flex flex-col gap-1 p-3 text-sm hover:bg-accent sm:flex-row sm:gap-4',
                             isYearlyDate(entry) && 'bg-brand/8 font-medium',
                         )}
                     >
-                        <span className="w-24 shrink-0 text-muted-foreground">
+                        <span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums sm:w-40">
                             {timeLabel(entry, day)}
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col">
