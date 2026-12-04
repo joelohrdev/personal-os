@@ -3,6 +3,7 @@ import { Pause, Play, RotateCcw, Save, SkipForward } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { SelectControl } from '@/components/select-control';
 import { Button } from '@/components/ui/button';
+import { BookCover } from '@/features/books/book-cover';
 import { cn } from '@/lib/utils';
 import { store as storeSession } from '@/routes/books/sessions';
 
@@ -109,7 +110,7 @@ function clock(ms: number): string {
 export function ReadingTimer({
     books,
 }: {
-    books: { id: number; title: string }[];
+    books: { id: number; title: string; cover_url: string | null }[];
 }) {
     const [state, setState] = useState<TimerState>(initialState);
     const [now, setNow] = useState(() => Date.now());
@@ -158,6 +159,7 @@ export function ReadingTimer({
         state.bookId !== null && books.some((book) => book.id === state.bookId)
             ? state.bookId
             : (books[0]?.id ?? null);
+    const selectedBook = books.find((book) => book.id === bookId);
     const elapsed = phaseElapsed(state, now);
     const phaseLength =
         (state.phase === 'focus' ? state.focusMinutes : BREAK_MINUTES) * 60_000;
@@ -239,29 +241,39 @@ export function ReadingTimer({
                 />
             </div>
 
-            <div className="text-center">
-                <p
-                    className={cn(
-                        'text-xs font-medium tracking-wide uppercase',
-                        state.phase === 'break'
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-muted-foreground',
-                    )}
-                >
-                    {state.phase === 'focus' ? 'Reading' : 'Break'}
-                </p>
-                <p
-                    className="font-mono text-6xl font-light tabular-nums"
-                    role="timer"
-                    aria-live="off"
-                >
-                    {clock(phaseLength - elapsed)}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    {readMinutes === 1
-                        ? '1 minute read this session'
-                        : `${readMinutes} minutes read this session`}
-                </p>
+            <div className="flex items-center justify-center gap-5">
+                {selectedBook && (
+                    <BookCover
+                        key={selectedBook.id}
+                        url={selectedBook.cover_url}
+                        title={selectedBook.title}
+                        className="w-20"
+                    />
+                )}
+                <div className="text-center">
+                    <p
+                        className={cn(
+                            'text-xs font-medium tracking-wide uppercase',
+                            state.phase === 'break'
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-muted-foreground',
+                        )}
+                    >
+                        {state.phase === 'focus' ? 'Reading' : 'Break'}
+                    </p>
+                    <p
+                        className="font-mono text-6xl font-light tabular-nums"
+                        role="timer"
+                        aria-live="off"
+                    >
+                        {clock(phaseLength - elapsed)}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        {readMinutes === 1
+                            ? '1 minute read this session'
+                            : `${readMinutes} minutes read this session`}
+                    </p>
+                </div>
             </div>
 
             <div className="flex flex-wrap justify-center gap-2">

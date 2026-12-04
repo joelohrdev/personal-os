@@ -1,5 +1,5 @@
 import { Form, Head, router } from '@inertiajs/react';
-import { BookMarked, Clock, Pencil, Plus, X } from 'lucide-react';
+import { Clock, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import BookController from '@/actions/App/Domains/Reading/Http/Controllers/BookController';
 import ReadingSessionController from '@/actions/App/Domains/Reading/Http/Controllers/ReadingSessionController';
@@ -9,6 +9,7 @@ import { SelectField, TextField } from '@/components/form-fields';
 import { EmptyState, Page, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
+import { BookCover } from '@/features/books/book-cover';
 import { ReadingTimer } from '@/features/books/reading-timer';
 import { formatDate, options } from '@/lib/format';
 import { destroy, index } from '@/routes/books';
@@ -20,6 +21,7 @@ type Book = {
     id: number;
     title: string;
     author: string | null;
+    cover_url: string | null;
     status: BookStatus;
     finished_on: string | null;
     total_minutes: number;
@@ -57,6 +59,7 @@ export default function BooksIndex({ today, statuses, books, log }: Props) {
     const wantToRead = books.filter((book) => book.status === 'want_to_read');
     const finished = books.filter((book) => book.status === 'finished');
     const titles = new Map(books.map((book) => [book.id, book.title]));
+    const covers = new Map(books.map((book) => [book.id, book.cover_url]));
     const days = Map.groupBy(log, (session) => session.read_on);
 
     return (
@@ -127,9 +130,18 @@ export default function BooksIndex({ today, statuses, books, log }: Props) {
                                                 key={session.id}
                                                 className="flex items-center gap-3 p-3"
                                             >
-                                                <BookMarked
-                                                    aria-hidden
-                                                    className="size-4 shrink-0 text-muted-foreground"
+                                                <BookCover
+                                                    url={
+                                                        covers.get(
+                                                            session.book_id,
+                                                        ) ?? null
+                                                    }
+                                                    title={
+                                                        titles.get(
+                                                            session.book_id,
+                                                        ) ?? ''
+                                                    }
+                                                    className="w-6"
                                                 />
                                                 <span className="min-w-0 flex-1 truncate">
                                                     {titles.get(
@@ -194,6 +206,7 @@ function BookList({
         <ul className="divide-y surface">
             {books.map((book) => (
                 <li key={book.id} className="flex items-center gap-3 p-3">
+                    <BookCover url={book.cover_url} title={book.title} />
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">
                             {book.title}

@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property string $title
  * @property string|null $author
+ * @property string|null $cover_url
  * @property BookStatus $status
  * @property Carbon|null $finished_on
  */

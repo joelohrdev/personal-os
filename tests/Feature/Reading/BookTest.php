@@ -6,15 +6,18 @@ use App\Domains\Reading\Enums\BookStatus;
 use App\Domains\Reading\Models\Book;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->household = Household::factory()->create();
     $this->owner = $this->household->owner;
     $this->owner->update(['timezone' => 'America/Chicago']);
+    Http::preventStrayRequests();
 });
 
 test('time saved from the timer is logged on the reader\'s day and adds up per book', function () {
+    Http::fake(['openlibrary.org/*' => Http::response(['docs' => []])]);
     $this->travelTo(CarbonImmutable::parse('2026-12-05 03:00:00 UTC')); // still Dec 4 in Chicago
 
     $this->actingAs($this->owner)
@@ -100,3 +103,26 @@ test('books and reading time are private to their reader', function (Closure $ac
         return $member;
     }],
 ]);
+
+test('a book gets the cover of its closest Open Library match, looked up again when its title changes', function () {
+    Http::fake(['openlibrary.org/search.json*' => Http::sequence()
+        ->push(['docs' => [['cover_i' => null], ['cover_i' => 1234]]])
+        ->push(['docs' => [['cover_i' => 5678]]])
+        ->push('', 503)]);
+
+    $this->actingAs($this->owner)->post(route('books.store'), ['title' => 'Piranesi', 'author' => 'Susanna Clarke']);
+    $book = Book::query()->sole();
+
+    expect($book->cover_url)->toBe('https://covers.openlibrary.org/b/id/1234-M.jpg');
+    Http::assertSent(fn ($request) => $request['title'] === 'Piranesi' && $request['author'] === 'Susanna Clarke');
+
+    $this->patch(route('books.update', $book), ['title' => 'Piranesi', 'author' => 'Susanna Clarke', 'status' => 'finished']);
+    Http::assertSentCount(1);
+
+    $this->patch(route('books.update', $book), ['title' => 'Jonathan Strange & Mr Norrell', 'author' => 'Susanna Clarke']);
+    expect($book->refresh()->cover_url)->toBe('https://covers.openlibrary.org/b/id/5678-M.jpg');
+
+    $this->patch(route('books.update', $book), ['title' => 'The Ladies of Grace Adieu', 'author' => 'Susanna Clarke'])->assertSessionHasNoErrors();
+    expect($book->refresh()->cover_url)->toBeNull()
+        ->and($book->title)->toBe('The Ladies of Grace Adieu');
+});

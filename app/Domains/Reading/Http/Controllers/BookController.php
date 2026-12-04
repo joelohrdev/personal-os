@@ -6,6 +6,7 @@ use App\Domains\Reading\Enums\BookStatus;
 use App\Domains\Reading\Http\Requests\BookRequest;
 use App\Domains\Reading\Models\Book;
 use App\Domains\Reading\Models\ReadingSession;
+use App\Domains\Reading\Support\OpenLibrary;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class BookController extends Controller
             'today' => $user->localDate(),
             'statuses' => array_column(BookStatus::cases(), 'value'),
             'books' => $books->map(fn (Book $book): array => [
-                ...$book->only('id', 'title', 'author', 'status'),
+                ...$book->only('id', 'title', 'author', 'cover_url', 'status'),
                 'finished_on' => $book->finished_on?->toDateString(),
                 'total_minutes' => (int) $book->getAttribute('sessions_sum_minutes'),
                 'last_read_on' => $book->getAttribute('sessions_max_read_on'),
@@ -51,7 +52,7 @@ class BookController extends Controller
         ]);
     }
 
-    public function store(BookRequest $request): RedirectResponse
+    public function store(BookRequest $request, OpenLibrary $openLibrary): RedirectResponse
     {
         Gate::authorize('create', Book::class);
 
@@ -59,6 +60,7 @@ class BookController extends Controller
         $book->household()->associate($this->household($request));
         $book->user()->associate($request->user());
         $this->stampFinished($book, $request->user());
+        $this->findCover($book, $openLibrary);
         $book->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Book added.')]);
@@ -66,12 +68,17 @@ class BookController extends Controller
         return back();
     }
 
-    public function update(BookRequest $request, Book $book): RedirectResponse
+    public function update(BookRequest $request, Book $book, OpenLibrary $openLibrary): RedirectResponse
     {
         Gate::authorize('update', $book);
 
         $book->fill($request->validated());
         $this->stampFinished($book, $request->user());
+
+        if ($book->isDirty('title', 'author') || $book->cover_url === null) {
+            $this->findCover($book, $openLibrary);
+        }
+
         $book->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Book saved.')]);
@@ -88,6 +95,14 @@ class BookController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Book and its reading time deleted.')]);
 
         return back();
+    }
+
+    /**
+     * Use the cover of the closest match by title and author.
+     */
+    private function findCover(Book $book, OpenLibrary $openLibrary): void
+    {
+        $book->forceFill(['cover_url' => $openLibrary->coverUrl($book->title, $book->author)]);
     }
 
     /**
