@@ -1,5 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { EmptyState, Page, Section } from '@/components/page';
+import { WeatherButton } from '@/features/weather/weather-button';
+import type { WeatherReport } from '@/features/weather/weather-button';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { EntryList } from '@/features/calendar/entries';
@@ -60,6 +62,8 @@ type Props = {
     chores: { id: number; room_name: string; task: string; done: boolean }[];
     canManageTasks: boolean;
     aiEnabled: boolean;
+    hasWeatherLocation: boolean;
+    weather?: WeatherReport | null;
 };
 
 function Stat({
@@ -130,6 +134,8 @@ export default function Dashboard(props: Props) {
         chores,
         canManageTasks,
         aiEnabled,
+        hasWeatherLocation,
+        weather,
     } = props;
     const needsAttention =
         overdueTasks.length > 0 ||
@@ -150,7 +156,12 @@ export default function Dashboard(props: Props) {
                     day: 'numeric',
                 })}
                 actions={
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                        <WeatherButton
+                            weather={weather}
+                            hasLocation={hasWeatherLocation}
+                            today={today}
+                        />
                         {aiEnabled && (
                             <Button variant="outline" asChild>
                                 <Link href={showBriefing('daily')}>

@@ -29,7 +29,7 @@ class HouseholdController extends Controller
         $canUpdate = $user->can('update', $household);
 
         return Inertia::render('settings/household', [
-            'household' => $household->only('id', 'name'),
+            'household' => $household->only('id', 'name', 'weather_place'),
             'canUpdate' => $canUpdate,
             'members' => $household->memberships()->with('user:id,name,email')->oldest('id')->get()
                 ->map(fn (HouseholdMembership $membership): array => [
@@ -51,7 +51,7 @@ class HouseholdController extends Controller
 
     public function update(UpdateHouseholdRequest $request, Household $household, UpdateHousehold $updateHousehold): RedirectResponse
     {
-        $updateHousehold->handle($household, $request->user(), $request->string('name')->toString());
+        $updateHousehold->handle($household, $request->user(), $request->householdAttributes());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Household updated.')]);
 

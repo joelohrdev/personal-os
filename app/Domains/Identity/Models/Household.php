@@ -17,13 +17,16 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $name
+ * @property string|null $weather_place
+ * @property float|null $weather_latitude
+ * @property float|null $weather_longitude
  * @property int $owner_user_id
  * @property Carbon|null $deletion_scheduled_for
  * @property int|null $deletion_requested_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name'])]
+#[Fillable(['name', 'weather_place', 'weather_latitude', 'weather_longitude'])]
 #[UseFactory(HouseholdFactory::class)]
 #[UsePolicy(HouseholdPolicy::class)]
 class Household extends Model
@@ -36,7 +39,11 @@ class Household extends Model
      */
     protected function casts(): array
     {
-        return ['deletion_scheduled_for' => 'datetime'];
+        return [
+            'deletion_scheduled_for' => 'datetime',
+            'weather_latitude' => 'float',
+            'weather_longitude' => 'float',
+        ];
     }
 
     /**

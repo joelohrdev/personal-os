@@ -18,7 +18,7 @@ import {
 type Role = { value: string; label: string };
 
 type Props = {
-    household: { id: number; name: string };
+    household: { id: number; name: string; weather_place: string | null };
     canUpdate: boolean;
     members: {
         id: number;
@@ -84,7 +84,7 @@ export default function Household({
                     title="Household"
                     description={
                         canUpdate
-                            ? 'Rename your household'
+                            ? 'Rename your household and set where its weather comes from'
                             : 'Only the owner can change the household'
                     }
                 />
@@ -109,6 +109,28 @@ export default function Household({
                                 />
 
                                 <InputError message={errors.name} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="weather_location">
+                                    Weather location
+                                </Label>
+
+                                <Input
+                                    id="weather_location"
+                                    name="weather_location"
+                                    className="mt-1 block w-full"
+                                    defaultValue={household.weather_place ?? ''}
+                                    disabled={!canUpdate}
+                                    placeholder="City or ZIP code"
+                                />
+
+                                <p className="text-sm text-muted-foreground">
+                                    Shows the weather on Today. Leave it empty
+                                    to hide it.
+                                </p>
+
+                                <InputError message={errors.weather_location} />
                             </div>
 
                             {canUpdate && (

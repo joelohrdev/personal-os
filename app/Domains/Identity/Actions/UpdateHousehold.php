@@ -11,10 +11,13 @@ class UpdateHousehold
 {
     public function __construct(private RecordAuditEvent $recordAuditEvent) {}
 
-    public function handle(Household $household, User $actor, string $name): void
+    /**
+     * @param  array<string, string|float|null>  $attributes
+     */
+    public function handle(Household $household, User $actor, array $attributes): void
     {
-        DB::transaction(function () use ($household, $actor, $name): void {
-            $household->fill(['name' => $name]);
+        DB::transaction(function () use ($household, $actor, $attributes): void {
+            $household->fill($attributes);
 
             if (! $household->isDirty()) {
                 return;
