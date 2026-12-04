@@ -43,6 +43,7 @@ class PurgeHousehold
         'journal_entries',
         'learning_items',
         'habits',
+        'books',
         'projects',
         'goals',
         'life_areas',

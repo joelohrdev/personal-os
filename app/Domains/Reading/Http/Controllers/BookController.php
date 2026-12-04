@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Domains\Reading\Http\Controllers;
+
+use App\Domains\Reading\Enums\BookStatus;
+use App\Domains\Reading\Http\Requests\BookRequest;
+use App\Domains\Reading\Models\Book;
+use App\Domains\Reading\Models\ReadingSession;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class BookController extends Controller
+{
+    private const int LOG_LIMIT = 100;
+
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+        $books = Book::query()->whereBelongsTo($user)
+            ->withSum('sessions', 'minutes')
+            ->withMax('sessions', 'read_on')
+            ->orderByRaw("case status when 'reading' then 0 when 'want_to_read' then 1 else 2 end")
+            ->latest('updated_at')->latest('id')
+            ->get();
+
+        return Inertia::render('books/index', [
+            'today' => $user->localDate(),
+            'statuses' => array_column(BookStatus::cases(), 'value'),
+            'books' => $books->map(fn (Book $book): array => [
+                ...$book->only('id', 'title', 'author', 'status'),
+                'finished_on' => $book->finished_on?->toDateString(),
+                'total_minutes' => (int) $book->getAttribute('sessions_sum_minutes'),
+                'last_read_on' => $book->getAttribute('sessions_max_read_on'),
+            ]),
+            'log' => ReadingSession::query()
+                ->whereIn('book_id', $books->modelKeys())
+                ->orderByDesc('read_on')->latest('id')
+                ->limit(self::LOG_LIMIT)
+                ->get(['id', 'book_id', 'read_on', 'minutes'])
+                ->map(fn (ReadingSession $session): array => [
+                    'id' => $session->id,
+                    'book_id' => $session->book_id,
+                    'read_on' => $session->read_on->toDateString(),
+                    'minutes' => $session->minutes,
+                ]),
+        ]);
+    }
+
+    public function store(BookRequest $request): RedirectResponse
+    {
+        Gate::authorize('create', Book::class);
+
+        $book = new Book($request->validated());
+        $book->household()->associate($this->household($request));
+        $book->user()->associate($request->user());
+        $this->stampFinished($book, $request->user());
+        $book->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Book added.')]);
+
+        return back();
+    }
+
+    public function update(BookRequest $request, Book $book): RedirectResponse
+    {
+        Gate::authorize('update', $book);
+
+        $book->fill($request->validated());
+        $this->stampFinished($book, $request->user());
+        $book->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Book saved.')]);
+
+        return back();
+    }
+
+    public function destroy(Book $book): RedirectResponse
+    {
+        Gate::authorize('delete', $book);
+
+        $book->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Book and its reading time deleted.')]);
+
+        return back();
+    }
+
+    /**
+     * A book is finished on the reader's day it was marked finished, and not otherwise.
+     */
+    private function stampFinished(Book $book, User $user): void
+    {
+        if ($book->status !== BookStatus::Finished) {
+            $book->forceFill(['finished_on' => null]);
+        } elseif ($book->finished_on === null) {
+            $book->forceFill(['finished_on' => $user->localDate()]);
+        }
+    }
+}

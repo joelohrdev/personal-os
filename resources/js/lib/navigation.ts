@@ -15,6 +15,7 @@ import {
     FolderKanban,
     Repeat,
     BookOpen,
+    BookMarked,
     Lightbulb,
     CalendarRange,
     ChartLine,
@@ -43,6 +44,7 @@ import { index as chores } from '@/routes/chores';
 import { index as shopping } from '@/routes/shopping';
 import { index as savings } from '@/routes/savings';
 import { index as habits } from '@/routes/habits';
+import { index as books } from '@/routes/books';
 import { index as journal } from '@/routes/journal';
 import { index as learning } from '@/routes/learning';
 import { index as family } from '@/routes/family';
@@ -94,6 +96,7 @@ export const navigationGroups: NavGroup[] = [
             { title: 'Goals', href: goals(), icon: Target },
             { title: 'Projects', href: projects(), icon: FolderKanban },
             { title: 'Habits', href: habits(), icon: Repeat },
+            { title: 'Books', href: books(), icon: BookMarked },
             { title: 'Shopping', href: shopping(), icon: ShoppingCart },
             { title: 'Chores', href: chores(), icon: SprayCan },
             { title: 'Bills', href: bills(), icon: Receipt },

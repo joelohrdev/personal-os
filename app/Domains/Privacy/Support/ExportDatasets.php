@@ -37,6 +37,8 @@ use App\Domains\Projects\Models\Project;
 use App\Domains\Projects\Models\ProjectActivity;
 use App\Domains\Projects\Models\ProjectMilestone;
 use App\Domains\Projects\Models\ProjectResource;
+use App\Domains\Reading\Models\Book;
+use App\Domains\Reading\Models\ReadingSession;
 use App\Domains\Reminders\Models\Reminder;
 use App\Domains\Reviews\Models\DailyReview;
 use App\Domains\Reviews\Models\MonthlyReview;
@@ -74,6 +76,7 @@ class ExportDatasets
         $goals = Goal::query()->forHousehold($household);
         $projects = Project::query()->forHousehold($household);
         $habits = Habit::query()->forHousehold($household)->whereBelongsTo($user);
+        $books = Book::query()->forHousehold($household)->whereBelongsTo($user);
 
         return [
             'tasks' => $shared(Task::class),
@@ -116,6 +119,8 @@ class ExportDatasets
             'learning_items' => LearningItem::query()->forHousehold($household)->whereBelongsTo($user),
             'habits' => $habits,
             'habit_logs' => $within(HabitLog::class, 'habit_id', $habits),
+            'books' => $books,
+            'reading_sessions' => $within(ReadingSession::class, 'book_id', $books),
             'daily_reviews' => DailyReview::query()->whereBelongsTo($user),
             'weekly_reviews' => WeeklyReview::query()->whereBelongsTo($user),
             'monthly_reviews' => MonthlyReview::query()->whereBelongsTo($user),

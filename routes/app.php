@@ -25,6 +25,8 @@ use App\Domains\Journal\Http\Controllers\JournalController;
 use App\Domains\Journal\Http\Controllers\LearningController;
 use App\Domains\Projects\Http\Controllers\ProjectController;
 use App\Domains\Projects\Http\Controllers\ProjectRecordController;
+use App\Domains\Reading\Http\Controllers\BookController;
+use App\Domains\Reading\Http\Controllers\ReadingSessionController;
 use App\Domains\Reminders\Http\Controllers\ReminderController;
 use App\Domains\Reviews\Http\Controllers\DailyReviewController;
 use App\Domains\Reviews\Http\Controllers\MonthlyReviewController;
@@ -49,6 +51,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('journal', JournalController::class)->parameters(['journal' => 'entry'])->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::resource('learning', LearningController::class)->parameters(['learning' => 'item'])->only(['index', 'store', 'show', 'update', 'destroy']);
+
+    Route::resource('books', BookController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::post('books/{book}/sessions', [ReadingSessionController::class, 'store'])->name('books.sessions.store');
+    Route::delete('reading-sessions/{session}', [ReadingSessionController::class, 'destroy'])->name('books.sessions.destroy');
 
     Route::resource('habits', HabitController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
     Route::post('habits/{habit}/archive', [HabitController::class, 'archive'])->name('habits.archive');
