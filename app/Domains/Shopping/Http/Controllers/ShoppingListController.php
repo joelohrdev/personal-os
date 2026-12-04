@@ -54,6 +54,11 @@ class ShoppingListController extends Controller
 
         return Inertia::render('shopping/show', [
             'list' => $shoppingList->only('id', 'name', 'archived_at'),
+            'lists' => ShoppingList::query()->forHousehold($this->household($request))
+                ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhereKey($shoppingList->id))
+                ->withCount(['items as open_count' => fn (Builder $query) => $query->whereNull('checked_at')])
+                ->oldest('id')
+                ->get(['id', 'name']),
             'items' => $shoppingList->items()
                 ->orderByRaw('checked_at is not null')->latest('checked_at')->oldest('id')
                 ->get(['id', 'name', 'quantity', 'category', 'checked_at']),

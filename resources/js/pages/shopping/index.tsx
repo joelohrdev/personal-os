@@ -1,9 +1,19 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import ShoppingListController from '@/actions/App/Domains/Shopping/Http/Controllers/ShoppingListController';
-import { Page, Section } from '@/components/page';
+import { Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
 import { index, show } from '@/routes/shopping';
 
@@ -24,6 +34,26 @@ export default function ShoppingIndex({ showArchived, lists }: Props) {
             <Page
                 title="Shopping lists"
                 description="Shared with everyone in the household."
+                actions={
+                    <div className="flex gap-2">
+                        <Button asChild variant="ghost" size="sm">
+                            <Link
+                                href={index.url({
+                                    query: {
+                                        archived: showArchived ? undefined : 1,
+                                    },
+                                })}
+                                preserveScroll
+                                aria-pressed={showArchived}
+                            >
+                                {showArchived
+                                    ? 'Hide archived'
+                                    : 'Show archived'}
+                            </Link>
+                        </Button>
+                        <NewListDialog />
+                    </div>
+                }
             >
                 <ul className="divide-y surface text-sm">
                     {lists.map((list) => (
@@ -48,46 +78,57 @@ export default function ShoppingIndex({ showArchived, lists }: Props) {
                         </li>
                     ))}
                 </ul>
+            </Page>
+        </>
+    );
+}
 
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        id="show-archived"
-                        checked={showArchived}
-                        onCheckedChange={(on) =>
-                            router.get(
-                                index.url({
-                                    query: { archived: on ? 1 : undefined },
-                                }),
-                                {},
-                                { preserveScroll: true },
-                            )
-                        }
-                    />
-                    <Label htmlFor="show-archived">Show archived</Label>
-                </div>
-
-                <Section title="New list">
-                    <Form
-                        {...ShoppingListController.store.form()}
-                        className="flex gap-2"
-                    >
-                        {({ errors, processing }) => (
-                            <>
+function NewListDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button size="sm">
+                    <Plus aria-hidden />
+                    New list
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogTitle>New list</DialogTitle>
+                <DialogDescription>
+                    A list for another store or trip, shared with the household.
+                </DialogDescription>
+                <Form
+                    {...ShoppingListController.store.form()}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-2">
+                                <Label htmlFor="new-list-name">Name</Label>
                                 <Input
+                                    id="new-list-name"
                                     name="name"
                                     required
                                     maxLength={255}
                                     placeholder="Hardware store"
-                                    aria-label="List name"
                                     aria-invalid={!!errors.name}
+                                    autoFocus
                                 />
+                                <InputError message={errors.name} />
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button type="button" variant="secondary">
+                                        Cancel
+                                    </Button>
+                                </DialogClose>
                                 <Button disabled={processing}>Create</Button>
-                            </>
-                        )}
-                    </Form>
-                </Section>
-            </Page>
-        </>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            </DialogContent>
+        </Dialog>
     );
 }
 

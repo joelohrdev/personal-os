@@ -120,3 +120,18 @@ test('items cannot be moved to an unknown section or on another household\'s lis
 
     expect($item->refresh()->category->value)->toBe('dairy_eggs');
 });
+
+test('a list page offers the household\'s open lists to switch to, plus the list being viewed', function () {
+    $groceries = ShoppingList::defaultFor($this->household);
+    $club = ShoppingList::query()->forceCreate(['household_id' => $this->household->id, 'name' => 'Club']);
+    $old = ShoppingList::query()->forceCreate(['household_id' => $this->household->id, 'name' => 'Old', 'archived_at' => now()]);
+    ShoppingList::query()->forceCreate(['household_id' => Household::factory()->create()->id, 'name' => 'Neighbours']);
+    $club->items()->forceCreate(['name' => 'Paper towels']);
+
+    $switchable = fn (ShoppingList $viewing) => $this->actingAs($this->owner)->get(route('shopping.show', $viewing))
+        ->inertiaProps('lists');
+
+    expect(collect($switchable($groceries))->map(fn ($list) => [$list['name'], $list['open_count']])->all())
+        ->toBe([[$groceries->name, 0], ['Club', 1]])
+        ->and(collect($switchable($old))->pluck('name')->all())->toBe([$groceries->name, 'Club', 'Old']);
+});
