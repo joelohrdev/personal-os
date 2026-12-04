@@ -46,6 +46,7 @@ use App\Domains\Reviews\Models\WeeklyReview;
 use App\Domains\Shopping\Models\ShoppingCategoryChoice;
 use App\Domains\Shopping\Models\ShoppingList;
 use App\Domains\Shopping\Models\ShoppingListItem;
+use App\Domains\Shopping\Models\ShoppingListSection;
 use App\Domains\Tasks\Models\DailyPriority;
 use App\Domains\Tasks\Models\Tag;
 use App\Domains\Tasks\Models\Task;
@@ -111,6 +112,7 @@ class ExportDatasets
             'shopping_lists' => $shared(ShoppingList::class),
             'shopping_category_choices' => $shared(ShoppingCategoryChoice::class),
             'shopping_list_items' => $within(ShoppingListItem::class, 'shopping_list_id', ShoppingList::query()->forHousehold($household)),
+            'shopping_list_sections' => $within(ShoppingListSection::class, 'shopping_list_id', ShoppingList::query()->forHousehold($household)),
             'rooms' => $shared(Room::class),
             'chore_plans' => $shared(ChorePlan::class),
             'chore_rules' => $shared(ChoreRule::class),

@@ -36,6 +36,14 @@ class ShoppingList extends Model
     }
 
     /**
+     * @return HasMany<ShoppingListSection, $this>
+     */
+    public function sections(): HasMany
+    {
+        return $this->hasMany(ShoppingListSection::class);
+    }
+
+    /**
      * The household's first open list, created as "Groceries" when there is none.
      */
     public static function defaultFor(Household $household): self

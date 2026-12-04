@@ -9,12 +9,15 @@ use App\Domains\Shopping\Http\Requests\ShoppingItemRequest;
 use App\Domains\Shopping\Models\ShoppingCategoryChoice;
 use App\Domains\Shopping\Models\ShoppingList;
 use App\Domains\Shopping\Models\ShoppingListItem;
+use App\Domains\Shopping\Models\ShoppingListSection;
 use App\Domains\Shopping\Support\ShoppingCategorizer;
 use App\Http\Controllers\Controller;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -60,9 +63,14 @@ class ShoppingListController extends Controller
                 ->oldest('id')
                 ->get(['id', 'name']),
             'items' => $shoppingList->items()
-                ->orderByRaw('checked_at is not null')->latest('checked_at')->oldest('id')
-                ->get(['id', 'name', 'quantity', 'category', 'checked_at']),
-            'categories' => ShoppingCategory::options(),
+                ->orderByRaw('checked_at is not null')->latest('checked_at')->orderBy('position')->oldest('id')
+                ->get(['id', 'name', 'quantity', 'category', 'section_id', 'checked_at'])
+                ->map(fn (ShoppingListItem $item): array => [...$item->only('id', 'name', 'quantity', 'checked_at'), 'category' => $item->sectionKey()]),
+            'categories' => [
+                ...$shoppingList->sections()->oldest('id')->get()
+                    ->map(fn (ShoppingListSection $section): array => ['value' => $section->key(), 'label' => $section->name, 'id' => $section->id]),
+                ...ShoppingCategory::options(),
+            ],
             'canDelete' => $request->user()->can('delete', $shoppingList),
         ]);
     }
@@ -115,23 +123,135 @@ class ShoppingListController extends Controller
     }
 
     /**
-     * Move an item to another store section. The household's choice is remembered, so the
-     * same item lands there next time.
+     * Move an item to another section. Moving to a built-in section is remembered for the
+     * household, so the same item lands there next time; a list's own sections are not.
      */
     public function moveItem(Request $request, ShoppingListItem $item): RedirectResponse
     {
         Gate::authorize('update', $item->list);
-        $validated = $request->validate(['category' => ['required', Rule::enum(ShoppingCategory::class)]]);
-        $category = ShoppingCategory::from($validated['category']);
+        $validated = $request->validate(['category' => ['required', 'string', $this->sectionOn($item->list)]]);
 
-        $item->update(['category' => $category]);
+        $this->placeItem($item, $validated['category'], (int) $item->list->items()->max('position') + 1);
 
+        return back();
+    }
+
+    /**
+     * Set the order of a section's items after one is dragged, including an item dragged in
+     * from another section, which is then moved there.
+     */
+    public function orderItems(Request $request, ShoppingList $shoppingList): RedirectResponse
+    {
+        Gate::authorize('update', $shoppingList);
+        $validated = $request->validate([
+            'category' => ['required', 'string', $this->sectionOn($shoppingList)],
+            'items' => ['required', 'array', 'max:500'],
+            'items.*' => ['integer', 'distinct', Rule::exists('shopping_list_items', 'id')->where('shopping_list_id', $shoppingList->id)],
+        ]);
+        $items = $shoppingList->items()->whereKey($validated['items'])->get()->keyBy('id');
+
+        DB::transaction(function () use ($validated, $items): void {
+            foreach (array_values($validated['items']) as $position => $id) {
+                $this->placeItem($items[$id], $validated['category'], $position);
+            }
+        });
+
+        return back();
+    }
+
+    public function storeSection(Request $request, ShoppingList $shoppingList): RedirectResponse
+    {
+        Gate::authorize('update', $shoppingList);
+
+        $shoppingList->sections()->create($this->validateSection($request, $shoppingList));
+
+        return back();
+    }
+
+    public function updateSection(Request $request, ShoppingListSection $section): RedirectResponse
+    {
+        Gate::authorize('update', $section->list);
+
+        $section->update($this->validateSection($request, $section->list, $section));
+
+        return back();
+    }
+
+    /**
+     * Its items go back to their built-in sections.
+     */
+    public function destroySection(ShoppingListSection $section): RedirectResponse
+    {
+        Gate::authorize('update', $section->list);
+
+        $section->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Section deleted. Its items went back to their usual sections.')]);
+
+        return back();
+    }
+
+    /**
+     * @return array{name: string}
+     */
+    private function validateSection(Request $request, ShoppingList $list, ?ShoppingListSection $section = null): array
+    {
+        /** @var array{name: string} */
+        return $request->validate([
+            'name' => [
+                'required', 'string', 'max:64',
+                Rule::unique('shopping_list_sections', 'name')->where('shopping_list_id', $list->id)->ignore($section?->id),
+                Rule::notIn(array_map(fn (ShoppingCategory $category): string => $category->label(), ShoppingCategory::cases())),
+            ],
+        ], ['name.unique' => __('This list already has that section.'), 'name.not_in' => __('That is already one of the usual sections.')]);
+    }
+
+    /**
+     * A built-in category, or one of this list's own sections.
+     */
+    private function sectionOn(ShoppingList $list): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($list): void {
+            if (! is_string($value) || ($this->customSection($list, $value) === null && ShoppingCategory::tryFrom($value) === null)) {
+                $fail(__('Choose one of the list’s sections.'));
+            }
+        };
+    }
+
+    private function customSection(ShoppingList $list, string $key): ?ShoppingListSection
+    {
+        if (! str_starts_with($key, ShoppingListSection::KEY_PREFIX)) {
+            return null;
+        }
+
+        return $list->sections()->whereKey((int) substr($key, strlen(ShoppingListSection::KEY_PREFIX)))->first();
+    }
+
+    private function placeItem(ShoppingListItem $item, string $key, int $position): void
+    {
+        $section = $this->customSection($item->list, $key);
+
+        if ($section !== null) {
+            $item->update(['section_id' => $section->id, 'position' => $position]);
+
+            return;
+        }
+
+        $category = ShoppingCategory::from($key);
+        $moved = $item->section_id !== null || $item->category !== $category;
+        $item->update(['section_id' => null, 'category' => $category, 'position' => $position]);
+
+        if ($moved) {
+            $this->rememberCategory($item, $category);
+        }
+    }
+
+    private function rememberCategory(ShoppingListItem $item, ShoppingCategory $category): void
+    {
         $key = ShoppingCategorizer::key($item->name);
         $choice = ShoppingCategoryChoice::query()->where('household_id', $item->list->household_id)->where('item_key', $key)->first()
             ?? new ShoppingCategoryChoice;
         $choice->forceFill(['household_id' => $item->list->household_id, 'item_key' => $key, 'category' => $category])->save();
-
-        return back();
     }
 
     public function destroyItem(ShoppingListItem $item): RedirectResponse

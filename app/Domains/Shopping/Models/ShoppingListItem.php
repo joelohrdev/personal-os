@@ -14,11 +14,13 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string|null $quantity
  * @property ShoppingCategory $category
+ * @property int|null $section_id A custom section on its list, which takes the place of its category.
+ * @property int $position Order within its section, lowest first.
  * @property Carbon|null $checked_at
  * @property int|null $added_by
  * @property-read ShoppingList $list
  */
-#[Fillable(['name', 'quantity', 'category', 'added_by'])]
+#[Fillable(['name', 'quantity', 'category', 'section_id', 'position', 'added_by'])]
 class ShoppingListItem extends Model
 {
     /**
@@ -30,12 +32,29 @@ class ShoppingListItem extends Model
     }
 
     /**
+     * @return BelongsTo<ShoppingListSection, $this>
+     */
+    public function section(): BelongsTo
+    {
+        return $this->belongsTo(ShoppingListSection::class);
+    }
+
+    /**
+     * The key of the section it shows in: its custom section, or else its category.
+     */
+    public function sectionKey(): string
+    {
+        return $this->section_id === null ? $this->category->value : ShoppingListSection::KEY_PREFIX.$this->section_id;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'checked_at' => 'datetime',
+            'position' => 'integer',
             'category' => ShoppingCategory::class,
         ];
     }

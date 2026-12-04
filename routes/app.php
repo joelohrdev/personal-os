@@ -122,6 +122,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('shopping/{shoppingList}', [ShoppingListController::class, 'update'])->name('shopping.update');
     Route::delete('shopping/{shoppingList}', [ShoppingListController::class, 'destroy'])->name('shopping.destroy');
     Route::post('shopping/{shoppingList}/items', [ShoppingListController::class, 'storeItem'])->name('shopping.items.store');
+    Route::put('shopping/{shoppingList}/order', [ShoppingListController::class, 'orderItems'])->name('shopping.items.order');
+    Route::post('shopping/{shoppingList}/sections', [ShoppingListController::class, 'storeSection'])->name('shopping.sections.store');
+    Route::patch('shopping-sections/{section}', [ShoppingListController::class, 'updateSection'])->name('shopping.sections.update');
+    Route::delete('shopping-sections/{section}', [ShoppingListController::class, 'destroySection'])->name('shopping.sections.destroy');
     Route::post('shopping/{shoppingList}/clear', [ShoppingListController::class, 'clearChecked'])->name('shopping.clear');
     Route::patch('shopping-items/{item}', [ShoppingListController::class, 'updateItem'])->name('shopping.items.update');
     Route::patch('shopping-items/{item}/category', [ShoppingListController::class, 'moveItem'])->name('shopping.items.category');

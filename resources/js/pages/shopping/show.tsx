@@ -1,8 +1,16 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { Check, ChevronsUpDown, Settings } from 'lucide-react';
+import {
+    Check,
+    ChevronsUpDown,
+    GripVertical,
+    Pencil,
+    Plus,
+    Settings,
+} from 'lucide-react';
 import { useState } from 'react';
 import ShoppingListController from '@/actions/App/Domains/Shopping/Http/Controllers/ShoppingListController';
 import { DeleteButton } from '@/components/delete-button';
+import { FormDialog } from '@/components/form-dialog';
 import InputError from '@/components/input-error';
 import { EmptyState, Page } from '@/components/page';
 import { Button } from '@/components/ui/button';
@@ -28,6 +36,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useItemDrag } from '@/features/shopping/use-item-drag';
 import { cn } from '@/lib/utils';
 import { clear, destroy, index, show } from '@/routes/shopping';
 import {
@@ -35,25 +44,53 @@ import {
     destroy as destroyItem,
     update as updateItem,
 } from '@/routes/shopping/items';
+import { destroy as destroySection } from '@/routes/shopping/sections';
 import type { ShoppingListItem } from '@/types';
 
 type Props = {
     list: { id: number; name: string; archived_at: string | null };
     lists: { id: number; name: string; open_count: number }[];
     items: ShoppingListItem[];
-    categories: { value: string; label: string }[];
+    categories: { value: string; label: string; id?: number }[];
     canDelete: boolean;
 };
 
 function ItemRow({
     item,
     categories,
+    dragHandle,
+    dragging = false,
 }: {
     item: ShoppingListItem;
     categories: Props['categories'];
+    dragHandle?: ReturnType<ReturnType<typeof useItemDrag>['handleProps']>;
+    dragging?: boolean;
 }) {
     return (
-        <li className="flex items-center gap-3 p-3">
+        <li
+            data-item-id={dragHandle ? item.id : undefined}
+            className={cn(
+                'flex items-center gap-3 p-3',
+                dragHandle && 'pl-1',
+                dragging &&
+                    'relative z-10 rounded-md bg-accent shadow-lg ring-1 ring-border',
+            )}
+        >
+            {dragHandle && (
+                <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-label={`Drag ${item.name} to reorder or move it to another section`}
+                    title="Drag to reorder"
+                    className={cn(
+                        'flex h-8 w-6 shrink-0 touch-none items-center justify-center rounded text-muted-foreground/60 hover:text-foreground',
+                        dragging ? 'cursor-grabbing' : 'cursor-grab',
+                    )}
+                    {...dragHandle}
+                >
+                    <GripVertical aria-hidden className="size-4" />
+                </button>
+            )}
             <Checkbox
                 id={`item-${item.id}`}
                 checked={item.checked_at !== null}
@@ -137,14 +174,26 @@ export default function ShoppingShow({
 }: Props) {
     const checked = items.filter((item) => item.checked_at);
     const checkedCount = checked.length;
-    const sections = categories
-        .map((category) => ({
-            ...category,
-            items: items.filter(
-                (item) => !item.checked_at && item.category === category.value,
-            ),
-        }))
-        .filter((section) => section.items.length > 0);
+    const { order, draggingId, handleProps } = useItemDrag(
+        list.id,
+        items,
+        categories,
+    );
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const sections = categories.map((category) => ({
+        ...category,
+        items: (order[category.value] ?? []).flatMap((id) => {
+            const item = byId.get(id);
+
+            return item ? [item] : [];
+        }),
+    }));
+    const filled = sections.filter(
+        (section) => section.items.length > 0 || section.id !== undefined,
+    );
+    const empty = sections.filter(
+        (section) => section.items.length === 0 && section.id === undefined,
+    );
 
     return (
         <>
@@ -154,6 +203,7 @@ export default function ShoppingShow({
                 description={`${items.length - checkedCount} to get${list.archived_at ? ' · archived' : ''}`}
                 actions={
                     <div className="flex gap-2">
+                        <SectionDialog list={list} />
                         <ListSwitcher current={list.id} lists={lists} />
                         <ListSettingsDialog list={list} canDelete={canDelete} />
                     </div>
@@ -192,27 +242,75 @@ export default function ShoppingShow({
                 {items.length === 0 ? (
                     <EmptyState>The list is empty.</EmptyState>
                 ) : (
-                    <div className="space-y-5">
-                        {sections.map((section) => (
+                    <div
+                        className={cn(
+                            'space-y-5',
+                            draggingId !== null && 'select-none',
+                        )}
+                    >
+                        {filled.map((section) => (
                             <section
                                 key={section.value}
                                 aria-label={section.label}
+                                data-category={section.value}
+                                className="space-y-1.5"
+                            >
+                                <div className="flex items-center gap-2">
+                                    <h2 className="eyebrow text-muted-foreground">
+                                        {section.label}
+                                    </h2>
+                                    {section.id !== undefined && (
+                                        <SectionDialog
+                                            list={list}
+                                            section={{
+                                                id: section.id,
+                                                name: section.label,
+                                            }}
+                                        />
+                                    )}
+                                </div>
+                                {section.items.length === 0 ? (
+                                    <p className="rounded-md border border-dashed p-3 text-center text-xs text-muted-foreground">
+                                        Drag items here, or use Move on an item.
+                                    </p>
+                                ) : (
+                                    <ul className="divide-y surface text-sm">
+                                        {section.items.map((item) => (
+                                            <ItemRow
+                                                key={item.id}
+                                                item={item}
+                                                categories={categories}
+                                                dragHandle={handleProps(item)}
+                                                dragging={
+                                                    draggingId === item.id
+                                                }
+                                            />
+                                        ))}
+                                    </ul>
+                                )}
+                            </section>
+                        ))}
+                        {draggingId !== null && empty.length > 0 && (
+                            <section
+                                aria-label="Other sections"
                                 className="space-y-1.5"
                             >
                                 <h2 className="eyebrow text-muted-foreground">
-                                    {section.label}
+                                    Or drop into
                                 </h2>
-                                <ul className="divide-y surface text-sm">
-                                    {section.items.map((item) => (
-                                        <ItemRow
-                                            key={item.id}
-                                            item={item}
-                                            categories={categories}
-                                        />
+                                <div className="flex flex-wrap gap-2">
+                                    {empty.map((section) => (
+                                        <div
+                                            key={section.value}
+                                            data-category={section.value}
+                                            className="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground"
+                                        >
+                                            {section.label}
+                                        </div>
                                     ))}
-                                </ul>
+                                </div>
                             </section>
-                        ))}
+                        )}
                         {checkedCount > 0 && (
                             <section
                                 aria-label="In the cart"
@@ -252,6 +350,91 @@ export default function ShoppingShow({
                 )}
             </Page>
         </>
+    );
+}
+
+/** Add a section of the list's own, or rename or delete one. */
+function SectionDialog({
+    list,
+    section,
+}: {
+    list: Props['list'];
+    section?: { id: number; name: string };
+}) {
+    return (
+        <FormDialog
+            title={section ? `Edit ${section.name}` : 'Add a section'}
+            description={
+                section
+                    ? undefined
+                    : `A section just for ${list.name}, like a store or an occasion. Drag items into it.`
+            }
+            trigger={
+                section ? (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-6"
+                        aria-label={`Edit the ${section.name} section`}
+                    >
+                        <Pencil aria-hidden className="size-3" />
+                    </Button>
+                ) : (
+                    <Button variant="outline" size="sm">
+                        <Plus aria-hidden />
+                        <span className="hidden sm:inline">Section</span>
+                    </Button>
+                )
+            }
+        >
+            {(close) => (
+                <Form
+                    {...(section
+                        ? ShoppingListController.updateSection.form(section.id)
+                        : ShoppingListController.storeSection.form(list.id))}
+                    resetOnSuccess={!section}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-2">
+                                <Label
+                                    htmlFor={`section-name-${section?.id ?? 'new'}`}
+                                >
+                                    Name
+                                </Label>
+                                <Input
+                                    id={`section-name-${section?.id ?? 'new'}`}
+                                    name="name"
+                                    required
+                                    maxLength={64}
+                                    defaultValue={section?.name}
+                                    placeholder="Costco, Party, Pharmacy"
+                                    aria-invalid={!!errors.name}
+                                />
+                                <InputError message={errors.name} />
+                            </div>
+                            <DialogFooter
+                                className={cn(section && 'sm:justify-between')}
+                            >
+                                {section && (
+                                    <DeleteButton
+                                        href={destroySection(section.id)}
+                                        title={`Delete the ${section.name} section?`}
+                                        description="Its items go back to their usual sections."
+                                    />
+                                )}
+                                <Button disabled={processing}>
+                                    {section ? 'Save' : 'Add section'}
+                                </Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 

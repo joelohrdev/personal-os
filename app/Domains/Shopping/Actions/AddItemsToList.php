@@ -9,7 +9,7 @@ use App\Models\User;
 
 /**
  * Put names on a list, skipping any already there and not yet ticked off (ignoring case).
- * Each item goes straight into its store section.
+ * Each item goes straight into its store section, at the end.
  */
 class AddItemsToList
 {
@@ -25,6 +25,7 @@ class AddItemsToList
             ->map(fn (string $name): string => mb_strtolower($name))
             ->all();
         $household = Household::query()->findOrFail($list->household_id);
+        $position = (int) $list->items()->max('position');
         $added = 0;
 
         foreach ($names as $name) {
@@ -35,7 +36,7 @@ class AddItemsToList
                 continue;
             }
 
-            $list->items()->create(['name' => $name, 'category' => $this->categorizer->categorize($household, $name), 'added_by' => $user->id]);
+            $list->items()->create(['name' => $name, 'category' => $this->categorizer->categorize($household, $name), 'position' => ++$position, 'added_by' => $user->id]);
             $open[] = $key;
             $added++;
         }
