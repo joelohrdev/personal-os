@@ -1,7 +1,9 @@
 import { Link } from '@inertiajs/react';
-import { ListTodo } from 'lucide-react';
+import { Cake, CalendarHeart, ListTodo } from 'lucide-react';
 import { show as showEvent } from '@/routes/calendar/events';
+import { index as familyIndex, show as showMember } from '@/routes/family';
 import { show as showTask } from '@/routes/tasks';
+import { cn } from '@/lib/utils';
 import type { CalendarEntry } from '@/types';
 
 export const addDays = (date: string, days: number): string => {
@@ -29,6 +31,10 @@ export const timeLabel = (entry: CalendarEntry, day: string): string => {
         return 'Due';
     }
 
+    if (entry.kind === 'birthday') {
+        return 'Birthday';
+    }
+
     if (entry.all_day) {
         return 'All day';
     }
@@ -39,14 +45,36 @@ export const timeLabel = (entry: CalendarEntry, day: string): string => {
     return `${start} – ${end}`;
 };
 
-export const entryHref = (entry: CalendarEntry) =>
-    entry.kind === 'task'
+/** Birthdays and yearly dates: shown with their own icon and a terracotta tint so they stand out. */
+export const isYearlyDate = (entry: CalendarEntry) =>
+    entry.kind === 'birthday' || entry.kind === 'date';
+
+export const entryHref = (entry: CalendarEntry) => {
+    if (isYearlyDate(entry)) {
+        return entry.id > 0 ? showMember(entry.id) : familyIndex();
+    }
+
+    return entry.kind === 'task'
         ? showTask(entry.id)
         : showEvent(entry.id, {
               query: entry.occurrence ? { occurrence: entry.occurrence } : {},
           });
+};
 
 export function EntryMarker({ entry }: { entry: CalendarEntry }) {
+    if (entry.kind === 'birthday') {
+        return <Cake aria-hidden className="size-3.5 shrink-0 text-brand" />;
+    }
+
+    if (entry.kind === 'date') {
+        return (
+            <CalendarHeart
+                aria-hidden
+                className="size-3.5 shrink-0 text-brand"
+            />
+        );
+    }
+
     return entry.kind === 'task' ? (
         <ListTodo aria-hidden className="size-3 shrink-0" />
     ) : (
@@ -71,7 +99,10 @@ export function EntryList({
                 <li key={entry.key}>
                     <Link
                         href={entryHref(entry)}
-                        className="flex gap-3 p-3 text-sm hover:bg-accent"
+                        className={cn(
+                            'flex gap-3 p-3 text-sm hover:bg-accent',
+                            isYearlyDate(entry) && 'bg-brand/8 font-medium',
+                        )}
                     >
                         <span className="w-24 shrink-0 text-muted-foreground">
                             {timeLabel(entry, day)}

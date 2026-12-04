@@ -8,6 +8,7 @@ import {
     EntryList,
     EntryMarker,
     entryHref,
+    isYearlyDate,
     timeLabel,
 } from '@/features/calendar/entries';
 import { formatDate, label } from '@/lib/format';
@@ -230,7 +231,11 @@ export default function CalendarIndex(props: Props) {
                                         <Link
                                             key={entry.key}
                                             href={entryHref(entry)}
-                                            className="flex items-start gap-1 rounded px-1 py-0.5 text-xs leading-snug hover:bg-accent"
+                                            className={cn(
+                                                'flex items-start gap-1 rounded px-1 py-0.5 text-xs leading-snug hover:bg-accent',
+                                                isYearlyDate(entry) &&
+                                                    'bg-brand/10 font-medium',
+                                            )}
                                         >
                                             <span className="flex h-4 shrink-0 items-center">
                                                 <EntryMarker entry={entry} />
@@ -299,7 +304,11 @@ export default function CalendarIndex(props: Props) {
                                             <Link
                                                 key={entry.key}
                                                 href={entryHref(entry)}
-                                                className="block rounded-sm border border-l-[3px] bg-card px-2 py-1.5 text-xs leading-snug hover:bg-accent"
+                                                className={cn(
+                                                    'block rounded-sm border border-l-[3px] bg-card px-2 py-1.5 text-xs leading-snug hover:bg-accent',
+                                                    isYearlyDate(entry) &&
+                                                        'border-l-brand bg-brand/10',
+                                                )}
                                                 style={{
                                                     borderLeftColor:
                                                         entry.color ??
@@ -307,7 +316,7 @@ export default function CalendarIndex(props: Props) {
                                                 }}
                                             >
                                                 <span className="flex items-center gap-1 font-mono text-[10.5px] text-muted-foreground">
-                                                    {entry.kind === 'task' && (
+                                                    {entry.kind !== 'event' && (
                                                         <EntryMarker
                                                             entry={entry}
                                                         />

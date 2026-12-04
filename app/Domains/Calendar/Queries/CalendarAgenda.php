@@ -4,6 +4,7 @@ namespace App\Domains\Calendar\Queries;
 
 use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Calendar\Models\EventException;
+use App\Domains\Family\Queries\UpcomingDates;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Tasks\Models\Task;
 use Carbon\CarbonImmutable;
@@ -11,23 +12,27 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Events (with recurring occurrences expanded) and task deadlines for a range of the
- * viewer's local days.
+ * viewer's local days, plus, when asked, family birthdays and other yearly dates.
  *
- * @phpstan-type Entry array{key: string, kind: 'event'|'task', id: int, occurrence: string|null, title: string, category: string|null, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
+ * @phpstan-type Entry array{key: string, kind: 'event'|'task'|'birthday'|'date', id: int, occurrence: string|null, title: string, category: string|null, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
  */
 class CalendarAgenda
 {
     /** Longest event span, in days, considered when expanding a series into a range. */
     private const int MAX_SPAN_DAYS = 31;
 
+    public function __construct(private UpcomingDates $upcomingDates) {}
+
     /**
+     * @param  bool  $withYearlyDates  add birthdays and other yearly dates (pages that list them separately leave this off)
      * @return list<Entry>
      */
-    public function between(Household $household, string $from, string $to, string $timezone, ?int $calendarId = null, ?int $memberId = null): array
+    public function between(Household $household, string $from, string $to, string $timezone, ?int $calendarId = null, ?int $memberId = null, bool $withYearlyDates = false): array
     {
         $events = $this->events($household, $from, $to, $timezone, $calendarId, $memberId);
         $deadlines = $calendarId === null ? $this->deadlines($household, $from, $to, $memberId) : [];
-        $entries = [...$events, ...$deadlines];
+        $yearly = $calendarId === null && $withYearlyDates ? $this->yearlyDates($household, $from, $to, $memberId) : [];
+        $entries = [...$events, ...$deadlines, ...$yearly];
 
         usort($entries, fn (array $a, array $b): int => [$a['start_date'], ! $a['all_day'], $a['start_time'], $a['title']]
             <=> [$b['start_date'], ! $b['all_day'], $b['start_time'], $b['title']]);
@@ -218,6 +223,38 @@ class CalendarAgenda
             ->get();
 
         return array_values(array_map(fn (Task $task): array => $this->deadlineEntry($task), $tasks->all()));
+    }
+
+    /**
+     * Birthdays and yearly dates falling in the range, as all-day entries.
+     *
+     * @return list<Entry>
+     */
+    private function yearlyDates(Household $household, string $from, string $to, ?int $memberId): array
+    {
+        $days = (int) CarbonImmutable::parse($from)->diffInDays(CarbonImmutable::parse($to));
+
+        return array_map(fn (array $date): array => [
+            'key' => $date['key'],
+            'kind' => $date['kind'],
+            'id' => $date['member_id'] ?? 0,
+            'occurrence' => null,
+            'title' => $date['kind'] === 'birthday' && $date['years'] !== null && $date['years'] > 0
+                ? "{$date['title']} ({$date['years']})"
+                : $date['title'],
+            'category' => null,
+            'all_day' => true,
+            'start_date' => $date['date'],
+            'end_date' => $date['date'],
+            'start_time' => null,
+            'end_time' => null,
+            'starts_at' => null,
+            'ends_at' => null,
+            'color' => null,
+            'calendar' => null,
+            'location' => null,
+            'people' => $date['member'] === null ? [] : [$date['member']],
+        ], $this->upcomingDates->handle($household, $from, $days, $memberId));
     }
 
     /**

@@ -3,6 +3,7 @@
 use App\Domains\Calendar\Models\Calendar;
 use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Family\Models\FamilyMember;
+use App\Domains\Family\Models\ImportantDate;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Tasks\Models\Task;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -118,6 +119,24 @@ test('events can be filtered by person', function () {
     $this->actingAs($this->owner)
         ->get(route('calendar.index', ['view' => 'day', 'date' => '2026-12-10', 'member' => $member->id]))
         ->assertInertia(fn (Assert $page) => $page->has('entries', 1)->where('entries.0.title', 'theirs'));
+});
+
+test('birthdays and yearly dates show on the calendar with their age, but not when one calendar is picked', function () {
+    $maya = FamilyMember::factory()->create(['household_id' => $this->household->id, 'name' => 'Maya', 'birthday' => '2018-12-14']);
+    FamilyMember::factory()->create(['household_id' => $this->household->id, 'name' => 'Later', 'birthday' => '2000-01-20']);
+    FamilyMember::factory()->create(['name' => 'Stranger', 'birthday' => '1990-12-14']);
+    ImportantDate::query()->forceCreate(['household_id' => $this->household->id, 'family_member_id' => null, 'title' => 'Anniversary', 'month' => 12, 'day' => 16, 'year' => 2015]);
+
+    $this->actingAs($this->owner)
+        ->get(route('calendar.index', ['view' => 'week', 'date' => '2026-12-14']))
+        ->assertInertia(fn (Assert $page) => $page->where('entries', fn ($entries) => collect($entries)->map(fn ($entry) => [$entry['kind'], $entry['title'], $entry['start_date'], $entry['id']])->all() === [
+            ['birthday', 'Maya’s birthday (8)', '2026-12-14', $maya->id],
+            ['date', 'Anniversary', '2026-12-16', 0],
+        ]));
+
+    $this->actingAs($this->owner)
+        ->get(route('calendar.index', ['view' => 'week', 'date' => '2026-12-14', 'calendar' => $this->calendar->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('entries', []));
 });
 
 test('a calendar with events cannot be deleted', function () {

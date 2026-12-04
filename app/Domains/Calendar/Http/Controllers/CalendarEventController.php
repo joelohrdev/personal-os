@@ -46,7 +46,7 @@ class CalendarEventController extends Controller
             'previous' => $view->step($anchor, -1)->toDateString(),
             'next' => $view->step($anchor, 1)->toDateString(),
             'timezone' => $request->user()->displayTimezone(),
-            'entries' => $agenda->between($household, $from->toDateString(), $to->toDateString(), $request->user()->displayTimezone(), $calendarId, $memberId),
+            'entries' => $agenda->between($household, $from->toDateString(), $to->toDateString(), $request->user()->displayTimezone(), $calendarId, $memberId, withYearlyDates: true),
             'filters' => ['calendar' => $calendarId, 'member' => $memberId],
             ...$this->choices($household),
             'canManage' => $request->user()->can('create', CalendarEvent::class),
