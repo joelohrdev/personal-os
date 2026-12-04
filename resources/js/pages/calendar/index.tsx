@@ -8,6 +8,7 @@ import {
     EntryList,
     EntryMarker,
     entryHref,
+    timeLabel,
 } from '@/features/calendar/entries';
 import { formatDate, label } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -260,10 +261,89 @@ export default function CalendarIndex(props: Props) {
                     </div>
                 )}
 
+                {view === 'week' && (
+                    <div className="hidden grid-cols-7 overflow-hidden surface sm:grid">
+                        {days.map((day) => {
+                            const dayEntries = entriesOn(entries, day);
+
+                            return (
+                                <div
+                                    key={day}
+                                    className={cn(
+                                        'flex min-h-[28rem] min-w-0 flex-col border-r [&:nth-child(7n)]:border-r-0',
+                                        day === today && 'bg-accent/40',
+                                    )}
+                                >
+                                    <Link
+                                        href={url({ view: 'day', date: day })}
+                                        aria-label={formatDate(day, longDay)}
+                                        className="flex items-baseline gap-2 border-b px-2 py-2 hover:bg-accent"
+                                    >
+                                        <span className="eyebrow text-muted-foreground">
+                                            {formatDate(day, {
+                                                weekday: 'short',
+                                            })}
+                                        </span>
+                                        <span
+                                            className={cn(
+                                                'inline-flex size-7 items-center justify-center rounded-full font-serif text-lg',
+                                                day === today &&
+                                                    'bg-primary text-primary-foreground',
+                                            )}
+                                        >
+                                            {Number(day.slice(8))}
+                                        </span>
+                                    </Link>
+                                    <div className="flex flex-1 flex-col gap-1.5 p-1.5">
+                                        {dayEntries.map((entry) => (
+                                            <Link
+                                                key={entry.key}
+                                                href={entryHref(entry)}
+                                                className="block rounded-sm border border-l-[3px] bg-card px-2 py-1.5 text-xs leading-snug hover:bg-accent"
+                                                style={{
+                                                    borderLeftColor:
+                                                        entry.color ??
+                                                        undefined,
+                                                }}
+                                            >
+                                                <span className="flex items-center gap-1 font-mono text-[10.5px] text-muted-foreground">
+                                                    {entry.kind === 'task' && (
+                                                        <EntryMarker
+                                                            entry={entry}
+                                                        />
+                                                    )}
+                                                    {timeLabel(entry, day)}
+                                                </span>
+                                                <span className="mt-0.5 block font-medium break-words">
+                                                    {entry.title}
+                                                </span>
+                                                {(entry.location ||
+                                                    entry.people.length >
+                                                        0) && (
+                                                    <span className="mt-0.5 block break-words text-muted-foreground">
+                                                        {[
+                                                            entry.location,
+                                                            entry.people.join(
+                                                                ', ',
+                                                            ),
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(' · ')}
+                                                    </span>
+                                                )}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+
                 <div
                     className={cn(
                         'flex flex-col gap-4',
-                        view === 'month' && 'sm:hidden',
+                        (view === 'month' || view === 'week') && 'sm:hidden',
                     )}
                 >
                     {listedDays.length === 0 && (
