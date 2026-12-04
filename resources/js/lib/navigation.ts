@@ -24,6 +24,7 @@ import {
     Receipt,
     ShoppingCart,
     Sparkles,
+    SprayCan,
 } from 'lucide-react';
 import { index as tasks } from '@/routes/tasks';
 import { index as assistant } from '@/routes/assistant';
@@ -38,6 +39,7 @@ import { index as projects } from '@/routes/projects';
 import { index as assets } from '@/routes/assets';
 import { index as documents } from '@/routes/documents';
 import { index as bills } from '@/routes/bills';
+import { index as chores } from '@/routes/chores';
 import { index as shopping } from '@/routes/shopping';
 import { index as savings } from '@/routes/savings';
 import { index as habits } from '@/routes/habits';
@@ -95,6 +97,7 @@ export const navigationGroups: NavGroup[] = [
             { title: 'Assets', href: assets(), icon: Package },
             { title: 'Documents', href: documents(), icon: FileText },
             { title: 'Shopping', href: shopping(), icon: ShoppingCart },
+            { title: 'Chores', href: chores(), icon: SprayCan },
             { title: 'Bills', href: bills(), icon: Receipt },
             { title: 'Savings', href: savings(), icon: PiggyBank },
             { title: 'Maintenance', href: maintenance(), icon: Wrench },

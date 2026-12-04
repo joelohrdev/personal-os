@@ -5,6 +5,9 @@ namespace App\Domains\Privacy\Support;
 use App\Domains\Calendar\Models\Calendar;
 use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Calendar\Models\EventException;
+use App\Domains\Chores\Models\ChorePlan;
+use App\Domains\Chores\Models\ChorePlanItem;
+use App\Domains\Chores\Models\Room;
 use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Family\Models\FamilyContact;
 use App\Domains\Family\Models\FamilyMember;
@@ -102,6 +105,9 @@ class ExportDatasets
             'savings_contributions' => $within(SavingsContribution::class, 'savings_goal_id', SavingsGoal::query()->forHousehold($household)),
             'shopping_lists' => $shared(ShoppingList::class),
             'shopping_list_items' => $within(ShoppingListItem::class, 'shopping_list_id', ShoppingList::query()->forHousehold($household)),
+            'rooms' => $shared(Room::class),
+            'chore_plans' => $shared(ChorePlan::class),
+            'chore_plan_items' => $within(ChorePlanItem::class, 'chore_plan_id', ChorePlan::query()->forHousehold($household)),
             'journal_entries' => JournalEntry::query()->forHousehold($household)->whereBelongsTo($user),
             'learning_items' => LearningItem::query()->forHousehold($household)->whereBelongsTo($user),
             'habits' => $habits,

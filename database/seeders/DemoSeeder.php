@@ -6,6 +6,9 @@ use App\Domains\Calendar\Actions\SaveCalendarEvent;
 use App\Domains\Calendar\Data\EventDetails;
 use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Models\Calendar;
+use App\Domains\Chores\Actions\GenerateChorePlan;
+use App\Domains\Chores\Enums\PlanSource;
+use App\Domains\Chores\Models\Room;
 use App\Domains\Documents\Enums\DocumentCategory;
 use App\Domains\Documents\Models\Document;
 use App\Domains\Family\Enums\GiftStatus;
@@ -61,7 +64,7 @@ class DemoSeeder extends Seeder
 
     private CarbonImmutable $today;
 
-    public function run(CreateOwner $createOwner, SaveCalendarEvent $saveCalendarEvent): void
+    public function run(CreateOwner $createOwner, SaveCalendarEvent $saveCalendarEvent, GenerateChorePlan $generateChorePlan): void
     {
         if (app()->isProduction()) {
             throw new RuntimeException('The demo seeder never runs in production.');
@@ -86,6 +89,7 @@ class DemoSeeder extends Seeder
         $this->goalsAndHabits($household, $owner);
         $this->finances($household);
         $this->shopping($household, $owner);
+        $this->chores($household, $owner, $generateChorePlan);
         $this->homeAndDocuments($household, $family);
         $this->journal($household, $owner);
 
@@ -271,6 +275,23 @@ class DemoSeeder extends Seeder
         }
 
         $list->items()->create(['name' => 'Bread', 'added_by' => $owner->id])->forceFill(['checked_at' => now()])->save();
+    }
+
+    private function chores(Household $household, User $owner, GenerateChorePlan $generateChorePlan): void
+    {
+        $rooms = [
+            ['name' => 'Kitchen', 'tasks' => 'Wipe counters, clean the hob, sweep and mop the floor', 'times_per_week' => 3, 'minutes' => 25],
+            ['name' => 'Bathroom', 'tasks' => 'Scrub the sink, toilet and shower, change towels', 'times_per_week' => 2, 'minutes' => 30],
+            ['name' => 'Living room', 'tasks' => 'Dust shelves, vacuum the rug, tidy cushions', 'times_per_week' => 1, 'minutes' => 30],
+            ['name' => 'Bedrooms', 'tasks' => 'Change sheets, vacuum, put laundry away', 'times_per_week' => 1, 'minutes' => 40],
+            ['name' => 'Hallway', 'tasks' => 'Sort shoes, sweep the entry', 'times_per_week' => 1, 'minutes' => 10],
+        ];
+
+        foreach ($rooms as $room) {
+            Room::factory()->create(['household_id' => $household->id, ...$room]);
+        }
+
+        $generateChorePlan->handle($household, $owner, $this->today->startOfWeek(CarbonImmutable::MONDAY), PlanSource::Even);
     }
 
     /**
