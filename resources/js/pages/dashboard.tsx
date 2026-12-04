@@ -141,6 +141,7 @@ export default function Dashboard(props: Props) {
         <>
             <Head title="Today" />
             <Page
+                wide
                 title={`Good ${period}.`}
                 description={formatDate(today, {
                     weekday: 'long',
