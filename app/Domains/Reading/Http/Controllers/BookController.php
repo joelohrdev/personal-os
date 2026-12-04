@@ -2,6 +2,7 @@
 
 namespace App\Domains\Reading\Http\Controllers;
 
+use App\Domains\Reading\Actions\SyncReadingHabits;
 use App\Domains\Reading\Enums\BookStatus;
 use App\Domains\Reading\Http\Requests\BookRequest;
 use App\Domains\Reading\Models\Book;
@@ -101,11 +102,13 @@ class BookController extends Controller
         return response()->json(['covers' => $openLibrary->coverChoices($book->title, $book->author)]);
     }
 
-    public function destroy(Book $book): RedirectResponse
+    public function destroy(Request $request, Book $book, SyncReadingHabits $syncReadingHabits): RedirectResponse
     {
         Gate::authorize('delete', $book);
 
+        $dates = $book->sessions()->distinct()->pluck('read_on')->map(fn (mixed $date): string => substr((string) $date, 0, 10));
         $book->delete();
+        $syncReadingHabits->handle($request->user(), $dates);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Book and its reading time deleted.')]);
 

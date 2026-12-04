@@ -23,6 +23,7 @@ class HabitRequest extends HouseholdFormRequest
             'times_per_week' => ['exclude_unless:schedule,weekly', 'required', 'integer', 'between:1,7'],
             'target' => ['required', 'numeric', 'min:0.01', 'max:99999'],
             'unit' => ['nullable', 'string', 'max:32'],
+            'tracks_reading' => ['sometimes', 'boolean'],
             'starts_on' => ['required', 'date_format:Y-m-d'],
             'life_area_id' => ['nullable', 'integer', $this->inHousehold('life_areas')],
             'goal_id' => ['nullable', 'integer', $this->inHousehold('goals')],
@@ -41,6 +42,7 @@ class HabitRequest extends HouseholdFormRequest
             ...$this->safe()->except('weekdays', 'times_per_week'),
             'weekdays' => $schedule === HabitSchedule::Weekdays ? $weekdays : [],
             'times_per_week' => $schedule === HabitSchedule::Weekly ? $this->integer('times_per_week') : null,
+            ...($this->boolean('tracks_reading') ? ['tracks_reading' => true, 'unit' => 'minutes'] : ['tracks_reading' => false]),
         ];
     }
 }

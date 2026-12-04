@@ -113,7 +113,7 @@ class BuildTodayDashboard
         return array_values($habits
             ->filter(fn (Habit $habit): bool => $habit->isScheduledOn($today))
             ->map(fn (Habit $habit): array => [
-                ...$habit->only('id', 'name', 'schedule', 'target', 'unit', 'times_per_week'),
+                ...$habit->only('id', 'name', 'schedule', 'target', 'unit', 'times_per_week', 'tracks_reading'),
                 'today' => $stats[$habit->id]['today'],
                 'week' => $stats[$habit->id]['week'],
                 'streak' => $stats[$habit->id]['streak'],

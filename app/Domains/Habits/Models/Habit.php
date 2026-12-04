@@ -33,12 +33,13 @@ use Illuminate\Support\Carbon;
  * @property int|null $times_per_week
  * @property string $target
  * @property string|null $unit
+ * @property bool $tracks_reading Its daily value is the minutes read in Books.
  * @property Carbon $starts_on
  * @property Carbon|null $archived_at
  * @property-read Goal|null $goal
  * @property-read LifeArea|null $lifeArea
  */
-#[Fillable(['life_area_id', 'goal_id', 'name', 'description', 'schedule', 'weekdays', 'times_per_week', 'target', 'unit', 'starts_on'])]
+#[Fillable(['life_area_id', 'goal_id', 'name', 'description', 'schedule', 'weekdays', 'times_per_week', 'target', 'unit', 'tracks_reading', 'starts_on'])]
 #[UseFactory(HabitFactory::class)]
 #[UsePolicy(HabitPolicy::class)]
 class Habit extends Model
@@ -120,6 +121,7 @@ class Habit extends Model
             'weekdays' => 'array',
             'times_per_week' => 'integer',
             'target' => 'decimal:2',
+            'tracks_reading' => 'boolean',
             'starts_on' => 'date:Y-m-d',
             'archived_at' => 'datetime',
         ];

@@ -9,6 +9,7 @@ use App\Domains\Habits\Http\Requests\HabitRequest;
 use App\Domains\Habits\Models\Habit;
 use App\Domains\Habits\Queries\HabitStats;
 use App\Domains\Identity\Models\Household;
+use App\Domains\Reading\Actions\SyncReadingHabits;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -38,13 +39,14 @@ class HabitController extends Controller
         ]);
     }
 
-    public function store(HabitRequest $request): RedirectResponse
+    public function store(HabitRequest $request, SyncReadingHabits $syncReadingHabits): RedirectResponse
     {
         Gate::authorize('create', Habit::class);
 
         $habit = new Habit($request->habitAttributes());
         $habit->household()->associate($request->household());
         $habit->user()->associate($request->user())->save();
+        $syncReadingHabits->backfill($habit);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Habit added.')]);
 
@@ -65,11 +67,12 @@ class HabitController extends Controller
         ]);
     }
 
-    public function update(HabitRequest $request, Habit $habit): RedirectResponse
+    public function update(HabitRequest $request, Habit $habit, SyncReadingHabits $syncReadingHabits): RedirectResponse
     {
         Gate::authorize('update', $habit);
 
         $habit->update($request->habitAttributes());
+        $syncReadingHabits->backfill($habit);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Habit saved.')]);
 

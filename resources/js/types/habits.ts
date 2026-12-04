@@ -26,6 +26,7 @@ export type Habit = {
     times_per_week: number | null;
     target: string;
     unit: string | null;
+    tracks_reading: boolean;
     starts_on: string;
     archived_at: string | null;
     life_area?: { id: number; name: string; color: string } | null;
@@ -35,7 +36,13 @@ export type Habit = {
 
 export type TodayHabit = Pick<
     Habit,
-    'id' | 'name' | 'schedule' | 'target' | 'unit' | 'times_per_week'
+    | 'id'
+    | 'name'
+    | 'schedule'
+    | 'target'
+    | 'unit'
+    | 'times_per_week'
+    | 'tracks_reading'
 > & {
     today: HabitDay;
     week: HabitStats['week'];

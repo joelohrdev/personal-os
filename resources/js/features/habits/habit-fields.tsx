@@ -6,7 +6,8 @@ import {
 } from '@/components/form-fields';
 import InputError from '@/components/input-error';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { Habit, HabitSchedule } from '@/types';
+import { Label } from '@/components/ui/label';
+import type { Habit, HabitDay, HabitSchedule } from '@/types';
 
 const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -115,6 +116,23 @@ export function HabitFields({
                     error={errors.unit}
                 />
             </div>
+            <div className="flex items-start gap-2 sm:col-span-2">
+                <input type="hidden" name="tracks_reading" value="0" />
+                <Checkbox
+                    id="habit-tracks-reading"
+                    name="tracks_reading"
+                    value="1"
+                    className="mt-0.5"
+                    defaultChecked={habit?.tracks_reading ?? false}
+                />
+                <Label
+                    htmlFor="habit-tracks-reading"
+                    className="leading-snug font-normal"
+                >
+                    Count my reading time from Books. Each day fills in from the
+                    minutes you save, and the target is in minutes.
+                </Label>
+            </div>
             <TextField
                 label="Starts"
                 id="habit-starts"
@@ -163,7 +181,12 @@ export function HabitFields({
 export function describeSchedule(
     habit: Pick<
         Habit,
-        'schedule' | 'weekdays' | 'times_per_week' | 'target' | 'unit'
+        | 'schedule'
+        | 'weekdays'
+        | 'times_per_week'
+        | 'target'
+        | 'unit'
+        | 'tracks_reading'
     >,
 ): string {
     const when =
@@ -189,4 +212,22 @@ export function habitGoal(
     }
 
     return amount > 1 ? `${amount} times` : null;
+}
+
+/**
+ * Today's progress toward the goal, like "12 of 30 minutes", or just the goal before anything is
+ * logged or once it is met. Reading habits say where their minutes come from.
+ */
+export function habitProgress(
+    habit: Pick<Habit, 'target' | 'unit' | 'tracks_reading'> & {
+        today: HabitDay;
+    },
+): string | null {
+    const goal = habitGoal(habit);
+    const logged =
+        habit.today.value !== null && !habit.today.done && habit.unit
+            ? `${Number(habit.today.value)} of ${goal}`
+            : goal;
+
+    return habit.tracks_reading && logged ? `${logged} · from Books` : logged;
 }
