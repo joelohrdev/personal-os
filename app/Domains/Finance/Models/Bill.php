@@ -58,6 +58,33 @@ class Bill extends Model
     }
 
     /**
+     * The latest due date a recorded payment covered. Needs withMax('payments', 'due_on') or
+     * loadMax('payments', 'due_on') first.
+     */
+    public function lastPaidDueOn(): ?string
+    {
+        $value = $this->getAttribute('payments_max_due_on');
+
+        return is_string($value) ? substr($value, 0, 10) : null;
+    }
+
+    /**
+     * The next date still to pay. Normally the stored next due date, but when a payment already
+     * covers that date (say the due date was edited back after paying), the one after it.
+     */
+    public function unpaidDueOn(): ?string
+    {
+        $dueOn = $this->next_due_on?->toDateString();
+        $paidDueOn = $this->lastPaidDueOn();
+
+        if ($dueOn === null || $paidDueOn === null || $paidDueOn < $dueOn) {
+            return $dueOn;
+        }
+
+        return $this->rule()?->oneIntervalAfter($paidDueOn);
+    }
+
+    /**
      * Average monthly cost, or null for a one-off.
      *
      * @return numeric-string|null

@@ -189,7 +189,7 @@ export default function Dashboard(props: Props) {
                     <Rituals today={today} reviews={reviews} period={period} />
                 )}
 
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
                     <Section title="Today’s three priorities">
                         {priorities.length === 0 ? (
                             <EmptyState>
@@ -310,7 +310,7 @@ export default function Dashboard(props: Props) {
                     </Section>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
                     <Section title="Tasks for today">
                         {tasks.length === 0 ? (
                             <EmptyState>
@@ -424,7 +424,7 @@ export default function Dashboard(props: Props) {
                     </Section>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
                     <Section title="Coming up this week">
                         {upcoming.length === 0 ? (
                             <EmptyState>

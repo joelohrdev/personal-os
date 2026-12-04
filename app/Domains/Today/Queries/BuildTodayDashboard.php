@@ -74,9 +74,14 @@ class BuildTodayDashboard
                 ->get(['id', 'title', 'due_on']),
             'bills' => Bill::query()->forHousehold($household)->active()
                 ->where('next_due_on', '<=', $week)
+                ->withMax('payments', 'due_on')
                 ->orderBy('next_due_on')
-                ->limit(5)
-                ->get(['id', 'name', 'amount', 'currency', 'next_due_on', 'autopay']),
+                ->get(['id', 'name', 'amount', 'currency', 'next_due_on', 'recurrence_rule', 'autopay'])
+                ->map(fn (Bill $bill): array => [...$bill->only('id', 'name', 'amount', 'currency', 'autopay'), 'next_due_on' => $bill->unpaidDueOn()])
+                // A payment already covering the due date means there is nothing to pay this week.
+                ->filter(fn (array $bill): bool => $bill['next_due_on'] !== null && $bill['next_due_on'] <= $week)
+                ->take(5)
+                ->values(),
             'habits' => $this->habits($user, $today),
             'chores' => ChorePlanItem::query()
                 ->whereHas('plan', fn ($query) => $query->where('household_id', $household->id))

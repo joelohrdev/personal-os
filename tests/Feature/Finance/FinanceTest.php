@@ -139,6 +139,18 @@ test('Today lists active bills due within the week', function () {
         ->assertInertia(fn (Assert $page) => $page->has('bills', 1)->where('bills.0.name', 'Water'));
 });
 
+test('a bill already paid for its due date is not listed on Today, even if the due date was set back after paying', function () {
+    $bill = billFor(['name' => 'Car', 'next_due_on' => '2026-12-07', 'recurrence_rule' => 'FREQ=MONTHLY']);
+    billFor(['name' => 'Water', 'next_due_on' => '2026-12-09']);
+    $this->actingAs($this->owner)->post(route('bills.payments.store', $bill), ['amount' => '300', 'paid_on' => '2026-12-03'])->assertSessionHasNoErrors();
+    $bill->refresh()->forceFill(['next_due_on' => '2026-12-07'])->save();
+
+    $this->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->has('bills', 1)->where('bills.0.name', 'Water'));
+    expect(collect($this->get(route('bills.show', $bill))->inertiaProps('bill'))->only('next_due_on', 'paid_for', 'status')->all())
+        ->toBe(['next_due_on' => '2027-01-07', 'paid_for' => '2026-12-07', 'status' => 'paid']);
+});
+
 test('savings goals add up contributions and withdrawals and work out what is needed each month', function () {
     $goal = savingsFor(['target_amount' => '1200.00', 'target_on' => '2027-06-03']);
 

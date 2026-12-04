@@ -141,9 +141,9 @@ class BillController extends Controller
     public static function present(Bill $bill, string $today): array
     {
         $rule = $bill->rule();
-        $dueOn = $bill->next_due_on?->toDateString();
-        $latestPaidDueOn = $bill->getAttribute('payments_max_due_on');
-        $paidFor = is_string($latestPaidDueOn) && substr($latestPaidDueOn, 0, 10) >= $today ? substr($latestPaidDueOn, 0, 10) : null;
+        $dueOn = $bill->unpaidDueOn();
+        $paidDueOn = $bill->lastPaidDueOn();
+        $paidFor = $paidDueOn !== null && $paidDueOn >= $today ? $paidDueOn : null;
 
         return [
             ...$bill->only('id', 'name', 'kind', 'amount', 'currency', 'remind_days_before', 'autopay', 'payee', 'notes'),
