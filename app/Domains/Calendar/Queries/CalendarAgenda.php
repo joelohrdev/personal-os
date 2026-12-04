@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
  * Events (with recurring occurrences expanded) and task deadlines for a range of the
  * viewer's local days, plus, when asked, family birthdays, other yearly dates and US holidays.
  *
- * @phpstan-type Entry array{key: string, kind: 'event'|'task'|'birthday'|'date'|'holiday', id: int, occurrence: string|null, title: string, category: string|null, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
+ * @phpstan-type Entry array{key: string, kind: 'event'|'task'|'birthday'|'date'|'holiday', id: int, occurrence: string|null, title: string, category: string|null, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, notes: string|null, people: list<string>}
  */
 class CalendarAgenda
 {
@@ -207,6 +207,7 @@ class CalendarAgenda
             'color' => $event->color ?? $event->calendar->color,
             'calendar' => $event->calendar->name,
             'location' => array_key_exists('location', $overrides) ? $overrides['location'] : $event->location,
+            'notes' => array_key_exists('notes', $overrides) ? $overrides['notes'] : $event->notes,
             'people' => array_values($event->familyMembers->map(fn ($member): string => $member->name)->all()),
         ];
     }
@@ -255,6 +256,7 @@ class CalendarAgenda
             'color' => null,
             'calendar' => null,
             'location' => null,
+            'notes' => null,
             'people' => $date['member'] === null ? [] : [$date['member']],
         ], $this->upcomingDates->handle($household, $from, $days, $memberId));
     }
@@ -283,6 +285,7 @@ class CalendarAgenda
             'color' => null,
             'calendar' => null,
             'location' => null,
+            'notes' => null,
             'people' => [],
         ], UsHolidays::between($from, $to));
     }
@@ -309,6 +312,7 @@ class CalendarAgenda
             'color' => null,
             'calendar' => null,
             'location' => null,
+            'notes' => null,
             'people' => $task->assignee === null ? [] : [$task->assignee->name],
         ];
     }

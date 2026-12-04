@@ -15,6 +15,7 @@ export type CalendarEntry = {
     color: string | null;
     calendar: string | null;
     location: string | null;
+    notes: string | null;
     people: string[];
 };
 

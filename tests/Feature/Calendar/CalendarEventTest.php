@@ -76,6 +76,15 @@ test('an event can have its own colour, and without one it takes its calendar\'s
     $this->post(route('calendar.events.store'), eventPayload($this->calendar, ['color' => 'pink']))->assertSessionHasErrors('color');
 });
 
+test('calendar entries carry the event\'s notes for its details dialog', function () {
+    $this->actingAs($this->owner)
+        ->post(route('calendar.events.store'), eventPayload($this->calendar, ['notes' => "Bring the music\nand the stand"]))
+        ->assertSessionHasNoErrors();
+
+    $this->get(route('calendar.index', ['view' => 'day', 'date' => '2027-03-13']))
+        ->assertInertia(fn (Assert $page) => $page->where('entries.0.notes', "Bring the music\nand the stand"));
+});
+
 test('an event cannot end before it starts', function (array $overrides, string $field) {
     $this->actingAs($this->owner)
         ->post(route('calendar.events.store'), eventPayload($this->calendar, $overrides))

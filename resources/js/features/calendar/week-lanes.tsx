@@ -1,5 +1,4 @@
-import { Link } from '@inertiajs/react';
-import { EntryMarker, entryHref, entryTint } from '@/features/calendar/entries';
+import { EntryLink, EntryMarker, entryTint } from '@/features/calendar/entries';
 import { formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { CalendarEntry } from '@/types';
@@ -101,8 +100,8 @@ export function LaneEntry({
     const spans = isMultiDay(entry);
 
     return (
-        <Link
-            href={entryHref(entry)}
+        <EntryLink
+            entry={entry}
             title={entry.title}
             className={cn(
                 'relative z-10 mx-1 flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs leading-snug font-medium hover:brightness-95 dark:hover:brightness-125',
@@ -124,6 +123,6 @@ export function LaneEntry({
                 )}
                 {entry.title}
             </span>
-        </Link>
+        </EntryLink>
     );
 }

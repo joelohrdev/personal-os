@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
-import type { CSSProperties } from 'react';
+import { createContext, useContext } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
     Cake,
     CalendarHeart,
@@ -188,6 +189,56 @@ export function EntryMarker({ entry }: { entry: CalendarEntry }) {
     );
 }
 
+/**
+ * When a page provides this, clicking an event opens it in place (the calendar's details
+ * dialog) instead of going to the event's page. Other entries always follow their link.
+ */
+export const EntryOpener = createContext<
+    ((entry: CalendarEntry) => void) | null
+>(null);
+
+/** A link to an entry, or a button that opens an event in place when an opener is provided. */
+export function EntryLink({
+    entry,
+    className,
+    style,
+    title,
+    children,
+}: {
+    entry: CalendarEntry;
+    className?: string;
+    style?: CSSProperties;
+    title?: string;
+    children: ReactNode;
+}) {
+    const open = useContext(EntryOpener);
+
+    if (open && entry.kind === 'event') {
+        return (
+            <button
+                type="button"
+                title={title}
+                onClick={() => open(entry)}
+                className={cn('cursor-pointer text-left', className)}
+                style={style}
+            >
+                {children}
+            </button>
+        );
+    }
+
+    return (
+        <Link
+            href={entryHref(entry)}
+            title={title}
+            className={className}
+            style={style}
+        >
+            {children}
+        </Link>
+    );
+}
+
 export function EntryList({
     entries,
     day,
@@ -199,10 +250,10 @@ export function EntryList({
         <ul className="divide-y surface">
             {entries.map((entry) => (
                 <li key={entry.key}>
-                    <Link
-                        href={entryHref(entry)}
+                    <EntryLink
+                        entry={entry}
                         className={cn(
-                            'flex flex-col gap-1 p-3 text-sm hover:bg-accent sm:flex-row sm:gap-4',
+                            'flex w-full flex-col gap-1 p-3 text-sm hover:bg-accent sm:flex-row sm:gap-4',
                             isYearlyDate(entry) && 'bg-brand/8 font-medium',
                         )}
                     >
@@ -224,7 +275,7 @@ export function EntryList({
                                     .join(' · ')}
                             </span>
                         </span>
-                    </Link>
+                    </EntryLink>
                 </li>
             ))}
         </ul>
