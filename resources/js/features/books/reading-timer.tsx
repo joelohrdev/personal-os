@@ -9,7 +9,7 @@ import { store as storeSession } from '@/routes/books/sessions';
 
 const STORAGE_KEY = 'reading-timer';
 const BREAK_MINUTES = 5;
-const FOCUS_CHOICES = [15, 25, 45, 60];
+const FOCUS_CHOICES = [15, 25, 30, 45, 60];
 
 type TimerState = {
     bookId: number | null;
@@ -303,7 +303,9 @@ export function ReadingTimer({
                     onClick={save}
                 >
                     <Save aria-hidden />
-                    Save {Math.max(1, readMinutes)} min
+                    {readMs < 30_000
+                        ? 'Save'
+                        : `Save ${Math.max(1, readMinutes)} min`}
                 </Button>
                 {started && (
                     <Button
