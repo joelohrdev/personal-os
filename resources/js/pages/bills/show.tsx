@@ -66,9 +66,14 @@ export default function BillShow({
                     )
                 }
             >
-                <p className="text-sm">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                     <BillStatus bill={bill} />
-                    {!bill.next_due_on && !bill.cancelled && (
+                    {bill.status === 'paid' && bill.next_due_on && (
+                        <span className="text-muted-foreground">
+                            Next due {formatDate(bill.next_due_on)}
+                        </span>
+                    )}
+                    {!bill.next_due_on && !bill.paid_for && !bill.cancelled && (
                         <span className="text-muted-foreground">
                             Nothing due.
                         </span>

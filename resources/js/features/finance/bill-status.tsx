@@ -1,9 +1,34 @@
+import { CircleCheck } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Bill } from '@/types';
 
+/**
+ * Where a bill stands: paid (until the due date it covered passes), overdue, due soon or
+ * simply due.
+ */
 export function BillStatus({ bill }: { bill: Bill }) {
-    if (!bill.next_due_on || bill.cancelled) {
+    if (bill.cancelled) {
+        return null;
+    }
+
+    if (bill.status === 'paid' && bill.paid_for) {
+        return (
+            <span
+                className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400"
+                title={
+                    bill.next_due_on
+                        ? `Next due ${formatDate(bill.next_due_on)}`
+                        : undefined
+                }
+            >
+                <CircleCheck aria-hidden className="size-4" />
+                Paid for {formatDate(bill.paid_for)}
+            </span>
+        );
+    }
+
+    if (!bill.next_due_on) {
         return null;
     }
 

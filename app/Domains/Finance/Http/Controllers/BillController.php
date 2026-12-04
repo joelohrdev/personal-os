@@ -38,6 +38,7 @@ class BillController extends Controller
             'bills' => Bill::query()->forHousehold($household)
                 ->when(! $showCancelled, fn (Builder $query) => $query->whereNull('cancelled_at'))
                 ->orderByRaw('cancelled_at is not null')->orderByRaw('next_due_on is null')->orderBy('next_due_on')->orderBy('name')
+                ->withMax('payments', 'due_on')
                 ->get()
                 ->map(fn (Bill $bill): array => self::present($bill, $today)),
             'monthlyTotals' => $active
@@ -75,7 +76,7 @@ class BillController extends Controller
 
         return Inertia::render('bills/show', [
             'today' => $today,
-            'bill' => self::present($bill, $today),
+            'bill' => self::present($bill->loadMax('payments', 'due_on'), $today),
             'payments' => $bill->payments()->latest('paid_on')->latest('id')->limit(100)
                 ->get(['id', 'amount', 'currency', 'paid_on', 'due_on', 'notes']),
             'billKinds' => array_column(BillKind::cases(), 'value'),
@@ -132,12 +133,17 @@ class BillController extends Controller
     }
 
     /**
+     * A bill paid for a due date still to come shows as paid until that date passes, then
+     * shows its next due date. Expects the latest paid due date loaded with withMax/loadMax.
+     *
      * @return array<string, mixed>
      */
     public static function present(Bill $bill, string $today): array
     {
         $rule = $bill->rule();
         $dueOn = $bill->next_due_on?->toDateString();
+        $latestPaidDueOn = $bill->getAttribute('payments_max_due_on');
+        $paidFor = is_string($latestPaidDueOn) && substr($latestPaidDueOn, 0, 10) >= $today ? substr($latestPaidDueOn, 0, 10) : null;
 
         return [
             ...$bill->only('id', 'name', 'kind', 'amount', 'currency', 'remind_days_before', 'autopay', 'payee', 'notes'),
@@ -146,8 +152,11 @@ class BillController extends Controller
             'next_due_on' => $dueOn,
             'cancelled' => $bill->cancelled_at !== null,
             'monthly_cost' => $bill->monthlyCost(),
+            'paid_for' => $bill->cancelled_at === null ? $paidFor : null,
             'status' => match (true) {
-                $bill->cancelled_at !== null || $dueOn === null => null,
+                $bill->cancelled_at !== null => null,
+                $paidFor !== null => 'paid',
+                $dueOn === null => null,
                 $dueOn < $today => 'overdue',
                 $dueOn <= CarbonImmutable::parse($today)->addDays(self::DUE_SOON_DAYS)->toDateString() => 'due_soon',
                 default => null,

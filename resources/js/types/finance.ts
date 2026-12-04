@@ -15,7 +15,9 @@ export type Bill = {
     notes: string | null;
     cancelled: boolean;
     monthly_cost: string | null;
-    status: 'overdue' | 'due_soon' | null;
+    /** The due date the latest payment covered, while that date is still to come. */
+    paid_for: string | null;
+    status: 'paid' | 'overdue' | 'due_soon' | null;
 };
 
 export type BillPayment = {

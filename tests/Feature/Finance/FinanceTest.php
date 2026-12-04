@@ -74,6 +74,20 @@ test('recording a payment keeps the history and moves a repeating bill to its ne
         ->and($bill->refresh()->next_due_on?->toDateString())->toBe('2027-01-01');
 });
 
+test('a bill paid ahead shows as paid until the due date it covered passes, then shows its next due date', function () {
+    $bill = billFor(['next_due_on' => '2026-12-07', 'recurrence_rule' => 'FREQ=MONTHLY']);
+    $this->actingAs($this->owner)->post(route('bills.payments.store', $bill), ['amount' => '300', 'paid_on' => '2026-12-03'])->assertSessionHasNoErrors();
+    $statusOn = fn () => $this->get(route('bills.index'))->inertiaProps('bills.0');
+
+    expect(collect($statusOn())->only('status', 'paid_for', 'next_due_on')->all())
+        ->toBe(['next_due_on' => '2027-01-07', 'paid_for' => '2026-12-07', 'status' => 'paid'])
+        ->and($this->get(route('bills.show', $bill))->inertiaProps('bill.status'))->toBe('paid');
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-08 15:00:00 UTC'));
+
+    expect(collect($statusOn())->only('status', 'paid_for')->all())->toBe(['paid_for' => null, 'status' => null]);
+});
+
 test('paying a one-off leaves nothing due, and payments cannot be dated ahead', function () {
     $bill = billFor(['recurrence_rule' => null, 'next_due_on' => '2026-12-20']);
 
