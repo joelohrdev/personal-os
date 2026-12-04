@@ -35,6 +35,7 @@ export type CalendarEventForm = {
     location: string | null;
     notes: string | null;
     category: string;
+    color: string | null;
     start_date: string;
     end_date: string;
     start_time: string | null;

@@ -30,6 +30,7 @@ class CalendarEventRequest extends HouseholdFormRequest
             'location' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'category' => ['nullable', Rule::enum(EventCategory::class)],
+            'color' => ['nullable', 'hex_color'],
             'family_member_ids' => ['nullable', 'array', 'max:50'],
             'family_member_ids.*' => ['integer', 'distinct', $this->inHousehold('family_members')],
             'repeat' => ['nullable', Rule::enum(RecurrenceFrequency::class)],
@@ -89,6 +90,7 @@ class CalendarEventRequest extends HouseholdFormRequest
                 count: $this->filled('repeat_count') ? $this->integer('repeat_count') : null,
             ) : null,
             category: EventCategory::tryFrom($this->string('category')->toString()) ?? EventCategory::General,
+            color: $this->filled('color') ? strtolower($this->string('color')->toString()) : null,
         );
     }
 

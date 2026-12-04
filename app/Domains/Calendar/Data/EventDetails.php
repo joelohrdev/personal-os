@@ -27,6 +27,7 @@ class EventDetails
         public array $familyMemberIds = [],
         public ?RecurrenceRule $recurrence = null,
         public EventCategory $category = EventCategory::General,
+        public ?string $color = null,
     ) {}
 
     public function startsAt(): ?CarbonImmutable

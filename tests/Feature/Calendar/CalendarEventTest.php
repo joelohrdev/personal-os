@@ -57,6 +57,25 @@ test('all-day events keep their local dates and have no instants', function () {
         ->and($event->local_end_date->toDateString())->toBe('2026-12-25');
 });
 
+test('an event can have its own colour, and without one it takes its calendar\'s', function () {
+    $this->calendar->update(['color' => '#2563eb']);
+    $colorOnCalendar = fn (string $expected) => fn (Assert $page) => $page->where('entries.0.color', $expected);
+
+    $this->actingAs($this->owner)
+        ->post(route('calendar.events.store'), eventPayload($this->calendar, ['color' => '#DB2777']))
+        ->assertSessionHasNoErrors();
+    $event = CalendarEvent::query()->sole();
+
+    $this->get(route('calendar.index', ['view' => 'day', 'date' => '2027-03-13']))->assertInertia($colorOnCalendar('#db2777'));
+
+    $this->patch(route('calendar.events.update', $event), eventPayload($this->calendar, ['color' => '']))->assertSessionHasNoErrors();
+
+    expect($event->fresh()->color)->toBeNull();
+    $this->get(route('calendar.index', ['view' => 'day', 'date' => '2027-03-13']))->assertInertia($colorOnCalendar('#2563eb'));
+
+    $this->post(route('calendar.events.store'), eventPayload($this->calendar, ['color' => 'pink']))->assertSessionHasErrors('color');
+});
+
 test('an event cannot end before it starts', function (array $overrides, string $field) {
     $this->actingAs($this->owner)
         ->post(route('calendar.events.store'), eventPayload($this->calendar, $overrides))

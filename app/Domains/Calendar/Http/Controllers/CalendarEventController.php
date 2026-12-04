@@ -89,7 +89,7 @@ class CalendarEventController extends Controller
 
         return Inertia::render('calendar/show', [
             'event' => [
-                ...$event->only('id', 'calendar_id', 'all_day', 'timezone', 'notes'),
+                ...$event->only('id', 'calendar_id', 'all_day', 'timezone', 'notes', 'color'),
                 'category' => $event->category->value,
                 'title' => $entry['title'],
                 'location' => $entry['location'],

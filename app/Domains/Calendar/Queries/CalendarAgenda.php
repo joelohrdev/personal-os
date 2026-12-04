@@ -204,7 +204,7 @@ class CalendarAgenda
             'end_time' => $end?->format('H:i'),
             'starts_at' => $start?->utc()->toIso8601String(),
             'ends_at' => $end?->utc()->toIso8601String(),
-            'color' => $event->calendar->color,
+            'color' => $event->color ?? $event->calendar->color,
             'calendar' => $event->calendar->name,
             'location' => array_key_exists('location', $overrides) ? $overrides['location'] : $event->location,
             'people' => array_values($event->familyMembers->map(fn ($member): string => $member->name)->all()),

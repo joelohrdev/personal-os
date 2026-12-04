@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import {
     SelectField,
@@ -9,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { RepeatFields } from '@/features/calendar/repeat-fields';
 import { options } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import type { CalendarEventForm, CalendarSummary } from '@/types';
 
 export function EventFields({
@@ -144,6 +146,12 @@ export function EventFields({
                 </fieldset>
             )}
             {!oneOccurrence && <RepeatFields event={event} errors={errors} />}
+            {!oneOccurrence && (
+                <EventColorField
+                    defaultColor={event?.color ?? null}
+                    error={errors.color}
+                />
+            )}
             <SelectField
                 label="Category"
                 name="category"
@@ -159,5 +167,102 @@ export function EventFields({
                 wrapperClassName="sm:col-span-2"
             />
         </div>
+    );
+}
+
+/** Colours offered for an event's background, alongside its calendar's own colour. */
+const eventColors = [
+    { value: '#dc2626', label: 'Red' },
+    { value: '#ea580c', label: 'Orange' },
+    { value: '#d97706', label: 'Amber' },
+    { value: '#16a34a', label: 'Green' },
+    { value: '#0d9488', label: 'Teal' },
+    { value: '#2563eb', label: 'Blue' },
+    { value: '#7c3aed', label: 'Purple' },
+    { value: '#db2777', label: 'Pink' },
+    { value: '#78716c', label: 'Grey' },
+];
+
+/**
+ * Pick the colour the event is drawn in. Leaving it on "Calendar" keeps the calendar's
+ * colour; a custom colour can be chosen with the last swatch.
+ */
+function EventColorField({
+    defaultColor,
+    error,
+}: {
+    defaultColor: string | null;
+    error?: string;
+}) {
+    const [color, setColor] = useState(defaultColor ?? '');
+    const isCustom =
+        color !== '' && !eventColors.some((option) => option.value === color);
+    const swatch =
+        'relative flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+    return (
+        <fieldset className="sm:col-span-2">
+            <legend className="mb-2 text-sm font-medium">Color</legend>
+            <input type="hidden" name="color" value={color} />
+            <div className="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    onClick={() => setColor('')}
+                    aria-pressed={color === ''}
+                    className={cn(
+                        'h-7 rounded-full border px-3 text-xs',
+                        color === ''
+                            ? 'border-foreground bg-accent font-medium'
+                            : 'text-muted-foreground hover:bg-accent',
+                    )}
+                >
+                    Calendar
+                </button>
+                {eventColors.map((option) => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        title={option.label}
+                        aria-label={option.label}
+                        aria-pressed={color === option.value}
+                        onClick={() => setColor(option.value)}
+                        className={cn(
+                            swatch,
+                            color === option.value && 'ring-2 ring-foreground',
+                        )}
+                        style={{ backgroundColor: option.value }}
+                    >
+                        {color === option.value && (
+                            <Check aria-hidden className="size-4 text-white" />
+                        )}
+                    </button>
+                ))}
+                <label
+                    title="Custom color"
+                    className={cn(
+                        swatch,
+                        'cursor-pointer overflow-hidden border',
+                        isCustom && 'ring-2 ring-foreground',
+                    )}
+                    style={{
+                        background: isCustom
+                            ? color
+                            : 'conic-gradient(#dc2626, #d97706, #16a34a, #2563eb, #7c3aed, #db2777, #dc2626)',
+                    }}
+                >
+                    <span className="sr-only">Custom color</span>
+                    {isCustom && (
+                        <Check aria-hidden className="size-4 text-white" />
+                    )}
+                    <input
+                        type="color"
+                        value={isCustom ? color : '#2563eb'}
+                        onChange={(event) => setColor(event.target.value)}
+                        className="absolute inset-0 cursor-pointer opacity-0"
+                    />
+                </label>
+            </div>
+            <InputError message={error} />
+        </fieldset>
     );
 }

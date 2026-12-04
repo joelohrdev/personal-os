@@ -29,6 +29,7 @@ class SaveCalendarEvent
                 'location' => $details->location,
                 'notes' => $details->notes,
                 'category' => $details->category,
+                'color' => $details->color,
                 'recurrence_rule' => $details->recurrence?->toString(),
                 'recurrence_until' => $details->recurrence?->lastOccurrence($details->startDate),
             ])->save();
