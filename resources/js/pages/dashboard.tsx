@@ -190,6 +190,14 @@ export default function Dashboard(props: Props) {
                 )}
 
                 <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
+                    <Section title="Today’s schedule">
+                        {schedule.length === 0 ? (
+                            <EmptyState>Nothing scheduled today.</EmptyState>
+                        ) : (
+                            <EntryList entries={schedule} day={today} />
+                        )}
+                    </Section>
+
                     <Section title="Today’s three priorities">
                         {priorities.length === 0 ? (
                             <EmptyState>
@@ -300,14 +308,6 @@ export default function Dashboard(props: Props) {
                             </ul>
                         </Section>
                     )}
-
-                    <Section title="Today’s schedule">
-                        {schedule.length === 0 ? (
-                            <EmptyState>Nothing scheduled today.</EmptyState>
-                        ) : (
-                            <EntryList entries={schedule} day={today} />
-                        )}
-                    </Section>
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">

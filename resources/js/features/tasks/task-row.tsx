@@ -1,5 +1,9 @@
 import { Link, router } from '@inertiajs/react';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    ImportantToggle,
+    isImportant,
+} from '@/features/tasks/important-toggle';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { complete, reopen, show } from '@/routes/tasks';
@@ -15,9 +19,16 @@ export function TaskRow({
     canManage: boolean;
 }) {
     const done = task.status === 'completed';
+    const standsOut = isImportant(task) && !done;
 
     return (
-        <li className="flex items-center gap-3 p-3">
+        <li
+            className={cn(
+                'flex items-center gap-3 p-3',
+                standsOut &&
+                    'bg-amber-500/8 shadow-[inset_3px_0_0_var(--color-amber-500)]',
+            )}
+        >
             <Checkbox
                 checked={done}
                 disabled={!canManage}
@@ -43,13 +54,18 @@ export function TaskRow({
                 <span
                     className={cn(
                         'block truncate text-sm',
+                        standsOut && 'font-semibold',
                         done && 'text-muted-foreground line-through',
                     )}
                 >
                     {task.title}
                 </span>
                 <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-                    {task.priority === 'high' && <span>High priority</span>}
+                    {standsOut && (
+                        <span className="font-medium text-amber-600 dark:text-amber-400">
+                            Important
+                        </span>
+                    )}
                     {task.due_on && (
                         <span
                             className={cn(
@@ -70,6 +86,7 @@ export function TaskRow({
                     ))}
                 </span>
             </Link>
+            <ImportantToggle task={task} disabled={!canManage} />
         </li>
     );
 }

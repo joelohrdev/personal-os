@@ -3,6 +3,7 @@
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Tasks\Actions\CompleteTask;
+use App\Domains\Tasks\Enums\TaskPriority;
 use App\Domains\Tasks\Enums\TaskStatus;
 use App\Domains\Tasks\Models\Task;
 use Carbon\CarbonImmutable;
@@ -72,6 +73,18 @@ test('completing twice records one completion and reopening keeps history', func
     app(CompleteTask::class)->handle($task->refresh(), $this->owner);
 
     expect($task->completions()->count())->toBe(2);
+});
+
+test('marking a task important changes only its priority', function () {
+    $this->actingAs($this->owner)->post(route('tasks.store'), ['title' => 'Book dentist', 'tags' => 'health', 'due_on' => '2026-12-10']);
+    $task = Task::query()->sole();
+
+    $this->patch(route('tasks.update', $task), ['priority' => 'high'])->assertSessionHasNoErrors();
+
+    expect($task->refresh()->priority)->toBe(TaskPriority::High)
+        ->and($task->title)->toBe('Book dentist')
+        ->and($task->due_on?->toDateString())->toBe('2026-12-10')
+        ->and($task->tags->pluck('name')->all())->toBe(['health']);
 });
 
 test('status cannot be set to completed by editing', function () {

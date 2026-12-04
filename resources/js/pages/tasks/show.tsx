@@ -1,5 +1,5 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { CalendarPlus, Pencil } from 'lucide-react';
+import { CalendarPlus, Pencil, Star } from 'lucide-react';
 import TaskController from '@/actions/App/Domains/Tasks/Http/Controllers/TaskController';
 import TimeBlockController from '@/actions/App/Domains/Tasks/Http/Controllers/TimeBlockController';
 import { FormDialog } from '@/components/form-dialog';
@@ -12,12 +12,14 @@ import InputError from '@/components/input-error';
 import { Page, Section } from '@/components/page';
 import { ReminderPanel } from '@/features/reminders/reminder-panel';
 import { DependencyPanel } from '@/features/tasks/dependency-panel';
+import { isImportant } from '@/features/tasks/important-toggle';
 import { RepeatPanel } from '@/features/tasks/repeat-panel';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { formatDate, label, options } from '@/lib/format';
-import { archive, complete, index, reopen, show } from '@/routes/tasks';
+import { cn } from '@/lib/utils';
+import { archive, complete, index, reopen, show, update } from '@/routes/tasks';
 import type { Reminder, Task } from '@/types';
 
 type Props = {
@@ -67,7 +69,11 @@ export default function TaskShow({
             <Head title={task.title} />
             <Page
                 title={task.title}
-                description={label(task.status)}
+                description={
+                    isImportant(task)
+                        ? `Important · ${label(task.status)}`
+                        : label(task.status)
+                }
                 actions={
                     canManage && (
                         <div className="flex flex-wrap gap-2">
@@ -79,6 +85,33 @@ export default function TaskShow({
                                 }
                             >
                                 Archive
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                aria-pressed={isImportant(task)}
+                                onClick={() =>
+                                    router.patch(
+                                        update.url(task.id),
+                                        {
+                                            priority: isImportant(task)
+                                                ? 'normal'
+                                                : 'high',
+                                        },
+                                        { preserveScroll: true },
+                                    )
+                                }
+                            >
+                                <Star
+                                    aria-hidden
+                                    className={cn(
+                                        isImportant(task) &&
+                                            'fill-amber-500 text-amber-500',
+                                    )}
+                                />
+                                {isImportant(task)
+                                    ? 'Important'
+                                    : 'Mark important'}
                             </Button>
                             <EditTaskDialog
                                 task={task}
