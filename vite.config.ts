@@ -12,11 +12,14 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Inter', {
+                bunny('IBM Plex Sans', {
                     weights: [400, 500, 600],
                 }),
-                bunny('JetBrains Mono', {
+                bunny('IBM Plex Mono', {
                     weights: [400, 500],
+                }),
+                bunny('Fraunces', {
+                    weights: [400, 500, 600],
                 }),
             ],
         }),

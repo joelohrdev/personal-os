@@ -30,14 +30,14 @@ export default function TasksIndex({
             <Page title="Tasks">
                 <nav
                     aria-label="Task views"
-                    className="flex w-fit flex-wrap gap-0.5 rounded-[1.25rem] bg-secondary p-1 ring-1 ring-border/60 ring-inset"
+                    className="flex w-fit flex-wrap gap-0.5 rounded-md border bg-card p-0.5"
                 >
                     {views.map((item) => (
                         <Button
                             key={item}
                             asChild
                             size="sm"
-                            variant={item === view ? 'outline' : 'ghost'}
+                            variant={item === view ? 'secondary' : 'ghost'}
                         >
                             <Link
                                 href={index({ query: { view: item } })}

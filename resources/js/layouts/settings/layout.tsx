@@ -50,7 +50,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
-        <div className="px-4 pt-2 pb-10 md:px-8">
+        <div className="mx-auto w-full max-w-5xl px-4 py-8 md:px-8 md:py-10">
             <Heading
                 title="Settings"
                 description="Manage your profile and account settings"
@@ -69,7 +69,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                 variant="ghost"
                                 asChild
                                 className={cn('w-full justify-start', {
-                                    'bg-card shadow-[0_1px_2px_oklch(0_0_0/0.06),0_4px_12px_-4px_oklch(0_0_0/0.1)]':
+                                    'bg-accent font-medium text-foreground':
                                         isCurrentOrParentUrl(item.href),
                                 })}
                             >

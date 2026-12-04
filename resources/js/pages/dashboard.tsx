@@ -68,7 +68,7 @@ function Stat({
 }) {
     return (
         <Link href={href} className="surface p-3 hover:bg-accent">
-            <span className="block text-2xl font-semibold tabular-nums">
+            <span className="block font-serif text-3xl font-normal tabular-nums">
                 {value}
             </span>
             <span className="text-xs text-muted-foreground">{text}</span>

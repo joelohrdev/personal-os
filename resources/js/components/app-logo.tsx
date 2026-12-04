@@ -1,23 +1,21 @@
 import { usePage } from '@inertiajs/react';
 
 export default function AppLogo() {
-    const { name, auth } = usePage().props;
+    const { name } = usePage().props;
 
     return (
-        <span className="flex items-center gap-3 rounded-2xl border border-sidebar-border bg-card p-2 shadow-[0_1px_2px_oklch(0_0_0/0.04)]">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-b from-neutral-700 to-neutral-950 text-sm font-semibold text-white shadow-[inset_0_1px_0_oklch(1_0_0/0.15)]">
+        <>
+            <span className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-md bg-primary font-serif text-lg leading-none text-primary-foreground">
                 {name.charAt(0)}
             </span>
             <span className="grid min-w-0 flex-1 text-left">
-                <span className="truncate text-sm leading-tight font-semibold">
+                <span className="truncate font-serif text-[17px] leading-tight font-medium tracking-tight">
                     {name}
                 </span>
-                {auth.user && (
-                    <span className="truncate text-xs text-muted-foreground">
-                        {auth.user.name}
-                    </span>
-                )}
+                <span className="truncate eyebrow text-[10px] text-muted-foreground">
+                    Household almanac
+                </span>
             </span>
-        </span>
+        </>
     );
 }
