@@ -131,6 +131,7 @@ export default function ProjectsIndex({
         <>
             <Head title="Projects" />
             <Page
+                wide={view === 'board'}
                 title="Projects"
                 description="Outcomes that take more than one step. Ideas wait in the parking lot until you commit."
                 actions={

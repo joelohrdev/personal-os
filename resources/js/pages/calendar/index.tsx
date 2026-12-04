@@ -93,6 +93,7 @@ export default function CalendarIndex(props: Props) {
         <>
             <Head title="Calendar" />
             <Page
+                wide
                 title={heading}
                 description={`Times shown in ${timezone}`}
                 actions={
@@ -161,7 +162,7 @@ export default function CalendarIndex(props: Props) {
                 </div>
 
                 {(calendars.length > 0 || members.length > 0) && (
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
                         <SelectField
                             label="Calendar"
                             name="calendar"
@@ -208,7 +209,7 @@ export default function CalendarIndex(props: Props) {
                                 <div
                                     key={day}
                                     className={cn(
-                                        'min-h-24 min-w-0 space-y-1 border-r border-b p-1 [&:nth-child(7n)]:border-r-0',
+                                        'min-h-32 min-w-0 space-y-1 border-r border-b p-1.5 [&:nth-child(7n)]:border-r-0',
                                         day.slice(0, 7) !== date.slice(0, 7) &&
                                             'bg-muted/40',
                                     )}
@@ -224,14 +225,16 @@ export default function CalendarIndex(props: Props) {
                                     >
                                         {Number(day.slice(8))}
                                     </Link>
-                                    {dayEntries.slice(0, 3).map((entry) => (
+                                    {dayEntries.slice(0, 4).map((entry) => (
                                         <Link
                                             key={entry.key}
                                             href={entryHref(entry)}
-                                            className="flex items-center gap-1 rounded px-1 text-xs hover:bg-accent"
+                                            className="flex items-start gap-1 rounded px-1 py-0.5 text-xs leading-snug hover:bg-accent"
                                         >
-                                            <EntryMarker entry={entry} />
-                                            <span className="truncate">
+                                            <span className="flex h-4 shrink-0 items-center">
+                                                <EntryMarker entry={entry} />
+                                            </span>
+                                            <span className="line-clamp-2 min-w-0 break-words">
                                                 {entry.start_date === day &&
                                                 entry.start_time
                                                     ? `${entry.start_time} `
@@ -240,7 +243,7 @@ export default function CalendarIndex(props: Props) {
                                             </span>
                                         </Link>
                                     ))}
-                                    {dayEntries.length > 3 && (
+                                    {dayEntries.length > 4 && (
                                         <Link
                                             href={url({
                                                 view: 'day',
@@ -248,7 +251,7 @@ export default function CalendarIndex(props: Props) {
                                             })}
                                             className="px-1 text-xs underline"
                                         >
-                                            {dayEntries.length - 3} more
+                                            {dayEntries.length - 4} more
                                         </Link>
                                     )}
                                 </div>
