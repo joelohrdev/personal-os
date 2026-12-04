@@ -248,7 +248,7 @@ class CalendarEventController extends Controller
     private function choices(Household $household): array
     {
         return [
-            'calendars' => Calendar::query()->forHousehold($household)->orderBy('name')->get(['id', 'name', 'color']),
+            'calendars' => Calendar::query()->forHousehold($household)->writable()->orderBy('name')->get(['id', 'name', 'color']),
             'members' => FamilyMember::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
         ];
     }

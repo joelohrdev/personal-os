@@ -83,7 +83,7 @@ class TaskController extends Controller
                 ->orderBy('local_start_date')
                 ->limit(100)
                 ->get(['id', 'title', 'local_start_date']),
-            'calendars' => Calendar::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
+            'calendars' => Calendar::query()->forHousehold($household)->writable()->orderBy('name')->get(['id', 'name']),
             'members' => FamilyMember::query()->forHousehold($household)->orderBy('name')->get(['id', 'name']),
             'lifeAreas' => LifeArea::query()->forHousehold($household)
                 ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhere('id', $task->getAttribute('life_area_id')))

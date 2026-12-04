@@ -6,6 +6,7 @@ use App\Domains\Calendar\Data\EventDetails;
 use App\Domains\Calendar\Data\RecurrenceRule;
 use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Enums\RecurrenceFrequency;
+use App\Domains\Calendar\Models\CalendarSubscription;
 use App\Domains\Identity\Http\Requests\HouseholdFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
@@ -20,7 +21,7 @@ class CalendarEventRequest extends HouseholdFormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'calendar_id' => ['required', 'integer', $this->inHousehold('calendars')],
+            'calendar_id' => ['required', 'integer', $this->inHousehold('calendars'), Rule::notIn(CalendarSubscription::query()->pluck('calendar_id'))],
             'all_day' => ['required', 'boolean'],
             'start_date' => ['required', 'date_format:Y-m-d'],
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],

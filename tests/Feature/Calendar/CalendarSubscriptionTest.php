@@ -6,6 +6,7 @@ use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Calendar\Models\CalendarSubscription;
 use App\Domains\Identity\Enums\HouseholdRole;
 use App\Domains\Identity\Models\Household;
+use App\Domains\Tasks\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Request;
@@ -126,6 +127,24 @@ test('synced events cannot be edited here', function () {
     expect($this->owner->can('view', $event))->toBeTrue()
         ->and($this->owner->can('update', $event))->toBeFalse()
         ->and($this->owner->can('update', CalendarEvent::factory()->create(['household_id' => $this->household->id, 'calendar_id' => Calendar::factory()->create(['household_id' => $this->household->id])->id])))->toBeTrue();
+});
+
+test('events and time blocks cannot be added to a subscribed calendar, and it is not offered', function () {
+    Http::fake(['calendar.example/*' => Http::response(icsFeed([]))]);
+    $subscribed = subscribeTo()->calendar;
+    $own = Calendar::factory()->create(['household_id' => $this->household->id, 'name' => 'Family']);
+
+    $this->actingAs($this->owner)->get(route('calendar.events.create'))
+        ->assertInertia(fn (Assert $page) => $page->where('calendars', fn ($calendars) => collect($calendars)->pluck('id')->all() === [$own->id]));
+
+    $this->post(route('calendar.events.store'), ['title' => 'Party', 'calendar_id' => $subscribed->id, 'all_day' => '1', 'start_date' => '2026-12-10', 'end_date' => '2026-12-10', 'timezone' => 'America/Chicago'])
+        ->assertSessionHasErrors('calendar_id');
+    $this->post(route('calendar.events.store'), ['title' => 'Party', 'calendar_id' => $own->id, 'all_day' => '1', 'start_date' => '2026-12-10', 'end_date' => '2026-12-10', 'timezone' => 'America/Chicago'])
+        ->assertSessionHasNoErrors();
+
+    $task = Task::factory()->create(['household_id' => $this->household->id]);
+    $this->post(route('tasks.time-block', $task), ['calendar_id' => $subscribed->id, 'date' => '2026-12-11', 'start_time' => '09:00', 'end_time' => '10:00'])
+        ->assertSessionHasErrors('calendar_id');
 });
 
 test('unsubscribing removes the mirrored calendar and its events', function () {

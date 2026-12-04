@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Fragment } from 'react';
 import { SelectField } from '@/components/form-fields';
 import { EmptyState, Page, Section } from '@/components/page';
+import { ViewTabs } from '@/components/view-tabs';
 import { Button } from '@/components/ui/button';
 import {
     daysBetween,
@@ -17,7 +18,7 @@ import {
     LaneEntry,
     layoutLanes,
 } from '@/features/calendar/week-lanes';
-import { formatDate, label } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/calendar';
 import { create } from '@/routes/calendar/events';
@@ -154,28 +155,13 @@ export default function CalendarIndex(props: Props) {
                             </Link>
                         </Button>
                     </div>
-                    <nav
-                        aria-label="Calendar views"
-                        className="flex w-fit flex-wrap gap-0.5 rounded-md border bg-card p-0.5"
-                    >
-                        {views.map((item) => (
-                            <Button
-                                key={item}
-                                asChild
-                                size="sm"
-                                variant={item === view ? 'secondary' : 'ghost'}
-                            >
-                                <Link
-                                    href={url({ view: item })}
-                                    aria-current={
-                                        item === view ? 'page' : undefined
-                                    }
-                                >
-                                    {label(item)}
-                                </Link>
-                            </Button>
-                        ))}
-                    </nav>
+                    <ViewTabs
+                        name="Calendar views"
+                        views={views}
+                        current={view}
+                        href={(item) => url({ view: item })}
+                        className="basis-[calc(100%+2rem)] md:basis-auto"
+                    />
                 </div>
 
                 {(calendars.length > 0 || members.length > 0) && (
