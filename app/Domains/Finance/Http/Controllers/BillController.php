@@ -71,8 +71,11 @@ class BillController extends Controller
     {
         Gate::authorize('view', $bill);
 
+        $today = $request->user()->localDate();
+
         return Inertia::render('bills/show', [
-            'bill' => self::present($bill, $request->user()->localDate()),
+            'today' => $today,
+            'bill' => self::present($bill, $today),
             'payments' => $bill->payments()->latest('paid_on')->latest('id')->limit(100)
                 ->get(['id', 'amount', 'currency', 'paid_on', 'due_on', 'notes']),
             'billKinds' => array_column(BillKind::cases(), 'value'),
