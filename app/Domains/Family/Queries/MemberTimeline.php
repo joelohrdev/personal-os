@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 /**
  * A person's recent and coming events, tasks and dates, oldest first.
  *
- * @phpstan-type TimelineEntry array{key: string, kind: 'event'|'task'|'completed'|'birthday'|'date', id: int|null, occurrence: string|null, title: string, date: string, time: string|null, category: string|null}
+ * @phpstan-type TimelineEntry array{key: string, kind: 'event'|'task'|'completed'|'birthday'|'date'|'holiday', id: int|null, occurrence: string|null, title: string, date: string, time: string|null, category: string|null}
  */
 class MemberTimeline
 {

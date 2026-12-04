@@ -36,7 +36,7 @@ function entriesBetween(string $from, string $to): array
     test()->actingAs(test()->owner)
         ->get(route('calendar.index', ['view' => 'agenda', 'date' => $from]))
         ->assertInertia(function (Assert $page) use (&$entries, $to) {
-            $entries = collect($page->toArray()['props']['entries'])->where('start_date', '<=', $to)->values()->all();
+            $entries = collect($page->toArray()['props']['entries'])->where('kind', 'event')->where('start_date', '<=', $to)->values()->all();
         });
 
     return $entries;

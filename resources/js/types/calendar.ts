@@ -1,6 +1,6 @@
 export type CalendarEntry = {
     key: string;
-    kind: 'event' | 'task' | 'birthday' | 'date';
+    kind: 'event' | 'task' | 'birthday' | 'date' | 'holiday';
     id: number;
     occurrence: string | null;
     title: string;

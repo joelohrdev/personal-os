@@ -1,5 +1,32 @@
 import { Link } from '@inertiajs/react';
-import { Cake, CalendarHeart, ListTodo } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import {
+    Cake,
+    CalendarHeart,
+    Clover,
+    Compass,
+    Drumstick,
+    Egg,
+    Flag,
+    Flower2,
+    Ghost,
+    Gift,
+    HardHat,
+    Heart,
+    HeartHandshake,
+    Landmark,
+    ListTodo,
+    Medal,
+    PartyPopper,
+    Shirt,
+    Sparkles,
+    Star,
+    Sunrise,
+    TreePine,
+    Wine,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { index as calendarIndex } from '@/routes/calendar';
 import { show as showEvent } from '@/routes/calendar/events';
 import { index as familyIndex, show as showMember } from '@/routes/family';
 import { show as showTask } from '@/routes/tasks';
@@ -35,6 +62,10 @@ export const timeLabel = (entry: CalendarEntry, day: string): string => {
         return 'Birthday';
     }
 
+    if (entry.kind === 'holiday') {
+        return 'Holiday';
+    }
+
     if (entry.all_day) {
         return 'All day';
     }
@@ -49,7 +80,65 @@ export const timeLabel = (entry: CalendarEntry, day: string): string => {
 export const isYearlyDate = (entry: CalendarEntry) =>
     entry.kind === 'birthday' || entry.kind === 'date';
 
+/** Warm amber, so holidays read apart from events and from terracotta birthdays. */
+const holidayColor = 'oklch(0.72 0.15 70)';
+
+/** An icon that matches each US holiday, keyed by the holiday the server sends as the category. */
+const holidayIcons: Record<string, LucideIcon> = {
+    'new-year': PartyPopper,
+    mlk: HeartHandshake,
+    valentine: Heart,
+    presidents: Landmark,
+    'st-patrick': Clover,
+    easter: Egg,
+    mother: Flower2,
+    memorial: Flag,
+    father: Shirt,
+    juneteenth: Sunrise,
+    independence: Sparkles,
+    labor: HardHat,
+    columbus: Compass,
+    halloween: Ghost,
+    veterans: Medal,
+    thanksgiving: Drumstick,
+    'christmas-eve': Gift,
+    christmas: TreePine,
+    'new-year-eve': Wine,
+};
+
+/** The colour an entry is drawn in: its calendar's colour, terracotta for birthdays and yearly dates, amber for holidays. */
+export const entryColor = (entry: CalendarEntry): string => {
+    if (isYearlyDate(entry)) {
+        return 'var(--brand)';
+    }
+
+    if (entry.kind === 'holiday') {
+        return holidayColor;
+    }
+
+    return (
+        entry.color ??
+        (entry.kind === 'task' ? 'var(--muted-foreground)' : 'var(--brand)')
+    );
+};
+
+/** A soft background in the entry's colour with text dark enough to read in light and dark mode. */
+export const entryTint = (entry: CalendarEntry): CSSProperties => {
+    const color = entryColor(entry);
+
+    return {
+        backgroundColor: `color-mix(in oklab, ${color} 18%, transparent)`,
+        color: `color-mix(in oklab, ${color} 55%, var(--foreground))`,
+    };
+};
+
 export const entryHref = (entry: CalendarEntry) => {
+    if (entry.kind === 'holiday') {
+        return calendarIndex({
+            query: { view: 'day', date: entry.start_date },
+        });
+    }
+
     if (isYearlyDate(entry)) {
         return entry.id > 0 ? showMember(entry.id) : familyIndex();
     }
@@ -64,6 +153,18 @@ export const entryHref = (entry: CalendarEntry) => {
 export function EntryMarker({ entry }: { entry: CalendarEntry }) {
     if (entry.kind === 'birthday') {
         return <Cake aria-hidden className="size-3.5 shrink-0 text-brand" />;
+    }
+
+    if (entry.kind === 'holiday') {
+        const Icon = holidayIcons[entry.category ?? ''] ?? Star;
+
+        return (
+            <Icon
+                aria-hidden
+                className="size-3.5 shrink-0"
+                style={{ color: holidayColor }}
+            />
+        );
     }
 
     if (entry.kind === 'date') {

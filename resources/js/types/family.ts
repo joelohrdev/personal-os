@@ -22,7 +22,7 @@ export type UpcomingDate = {
 
 export type TimelineEntry = {
     key: string;
-    kind: 'event' | 'task' | 'completed' | 'birthday' | 'date';
+    kind: 'event' | 'task' | 'completed' | 'birthday' | 'date' | 'holiday';
     id: number | null;
     occurrence: string | null;
     title: string;

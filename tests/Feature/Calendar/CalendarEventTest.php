@@ -139,6 +139,25 @@ test('birthdays and yearly dates show on the calendar with their age, but not wh
         ->assertInertia(fn (Assert $page) => $page->where('entries', []));
 });
 
+test('US holidays show on the calendar on the day they fall, but not when one calendar is picked', function () {
+    $holidays = fn (string $date) => fn (Assert $page) => $page->where('entries', fn ($entries) => collect($entries)
+        ->where('kind', 'holiday')->map(fn ($entry) => [$entry['category'], $entry['start_date']])->values()->all() === match ($date) {
+            '2026-11-23' => [['thanksgiving', '2026-11-26']],
+            '2027-03-29' => [['easter', '2027-03-28']],
+            '2026-12-21' => [['christmas-eve', '2026-12-24'], ['christmas', '2026-12-25']],
+        });
+
+    foreach (['2026-11-23', '2027-03-29', '2026-12-21'] as $date) {
+        $this->actingAs($this->owner)
+            ->get(route('calendar.index', ['view' => 'week', 'date' => $date]))
+            ->assertInertia($holidays($date));
+    }
+
+    $this->actingAs($this->owner)
+        ->get(route('calendar.index', ['view' => 'week', 'date' => '2026-11-23', 'calendar' => $this->calendar->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('entries', []));
+});
+
 test('a calendar with events cannot be deleted', function () {
     CalendarEvent::factory()->create(['calendar_id' => $this->calendar->id]);
 

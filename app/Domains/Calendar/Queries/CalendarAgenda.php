@@ -4,6 +4,7 @@ namespace App\Domains\Calendar\Queries;
 
 use App\Domains\Calendar\Models\CalendarEvent;
 use App\Domains\Calendar\Models\EventException;
+use App\Domains\Calendar\Support\UsHolidays;
 use App\Domains\Family\Queries\UpcomingDates;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Tasks\Models\Task;
@@ -12,9 +13,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Events (with recurring occurrences expanded) and task deadlines for a range of the
- * viewer's local days, plus, when asked, family birthdays and other yearly dates.
+ * viewer's local days, plus, when asked, family birthdays, other yearly dates and US holidays.
  *
- * @phpstan-type Entry array{key: string, kind: 'event'|'task'|'birthday'|'date', id: int, occurrence: string|null, title: string, category: string|null, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
+ * @phpstan-type Entry array{key: string, kind: 'event'|'task'|'birthday'|'date'|'holiday', id: int, occurrence: string|null, title: string, category: string|null, all_day: bool, start_date: string, end_date: string, start_time: string|null, end_time: string|null, starts_at: string|null, ends_at: string|null, color: string|null, calendar: string|null, location: string|null, people: list<string>}
  */
 class CalendarAgenda
 {
@@ -24,7 +25,7 @@ class CalendarAgenda
     public function __construct(private UpcomingDates $upcomingDates) {}
 
     /**
-     * @param  bool  $withYearlyDates  add birthdays and other yearly dates (pages that list them separately leave this off)
+     * @param  bool  $withYearlyDates  add birthdays, other yearly dates and US holidays (pages that list them separately leave this off)
      * @return list<Entry>
      */
     public function between(Household $household, string $from, string $to, string $timezone, ?int $calendarId = null, ?int $memberId = null, bool $withYearlyDates = false): array
@@ -32,7 +33,8 @@ class CalendarAgenda
         $events = $this->events($household, $from, $to, $timezone, $calendarId, $memberId);
         $deadlines = $calendarId === null ? $this->deadlines($household, $from, $to, $memberId) : [];
         $yearly = $calendarId === null && $withYearlyDates ? $this->yearlyDates($household, $from, $to, $memberId) : [];
-        $entries = [...$events, ...$deadlines, ...$yearly];
+        $holidays = $calendarId === null && $withYearlyDates ? $this->holidays($from, $to) : [];
+        $entries = [...$events, ...$deadlines, ...$yearly, ...$holidays];
 
         usort($entries, fn (array $a, array $b): int => [$a['start_date'], ! $a['all_day'], $a['start_time'], $a['title']]
             <=> [$b['start_date'], ! $b['all_day'], $b['start_time'], $b['title']]);
@@ -255,6 +257,34 @@ class CalendarAgenda
             'location' => null,
             'people' => $date['member'] === null ? [] : [$date['member']],
         ], $this->upcomingDates->handle($household, $from, $days, $memberId));
+    }
+
+    /**
+     * US holidays as all-day entries. The category names the holiday so the calendar can show its icon.
+     *
+     * @return list<Entry>
+     */
+    private function holidays(string $from, string $to): array
+    {
+        return array_map(fn (array $holiday): array => [
+            'key' => "holiday-{$holiday['key']}-{$holiday['date']}",
+            'kind' => 'holiday',
+            'id' => 0,
+            'occurrence' => null,
+            'title' => $holiday['name'],
+            'category' => $holiday['key'],
+            'all_day' => true,
+            'start_date' => $holiday['date'],
+            'end_date' => $holiday['date'],
+            'start_time' => null,
+            'end_time' => null,
+            'starts_at' => null,
+            'ends_at' => null,
+            'color' => null,
+            'calendar' => null,
+            'location' => null,
+            'people' => [],
+        ], UsHolidays::between($from, $to));
     }
 
     /**
