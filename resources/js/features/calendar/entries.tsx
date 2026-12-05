@@ -239,6 +239,12 @@ export function EntryLink({
     );
 }
 
+/** The calendar, place and people under an entry's title, joined with dots. */
+const details = (entry: CalendarEntry): string =>
+    [entry.calendar, entry.location, entry.people.join(', ')]
+        .filter(Boolean)
+        .join(' · ');
+
 export function EntryList({
     entries,
     day,
@@ -247,33 +253,33 @@ export function EntryList({
     day: string;
 }) {
     return (
-        <ul className="divide-y surface">
+        <ul className="@container divide-y surface">
             {entries.map((entry) => (
                 <li key={entry.key}>
                     <EntryLink
                         entry={entry}
                         className={cn(
-                            'flex w-full flex-col gap-1 p-3 text-sm hover:bg-accent sm:flex-row sm:gap-4',
+                            'flex w-full flex-col gap-1 p-3 text-sm hover:bg-accent @md:flex-row @md:gap-4',
                             isYearlyDate(entry) && 'bg-brand/8 font-medium',
                         )}
                     >
-                        <span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums sm:w-40">
+                        <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums @md:w-40 @md:text-sm">
                             {timeLabel(entry, day)}
                         </span>
-                        <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="flex items-center gap-2">
-                                <EntryMarker entry={entry} />
-                                <span className="truncate">{entry.title}</span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span className="flex items-start gap-2">
+                                <span className="flex h-5 w-3.5 shrink-0 items-center justify-center">
+                                    <EntryMarker entry={entry} />
+                                </span>
+                                <span className="line-clamp-2 @md:truncate">
+                                    {entry.title}
+                                </span>
                             </span>
-                            <span className="text-xs text-muted-foreground">
-                                {[
-                                    entry.calendar,
-                                    entry.location,
-                                    entry.people.join(', '),
-                                ]
-                                    .filter(Boolean)
-                                    .join(' · ')}
-                            </span>
+                            {details(entry) && (
+                                <span className="line-clamp-2 pl-5.5 text-xs text-muted-foreground">
+                                    {details(entry)}
+                                </span>
+                            )}
                         </span>
                     </EntryLink>
                 </li>
