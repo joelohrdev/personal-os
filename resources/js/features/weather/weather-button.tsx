@@ -12,6 +12,7 @@ import {
     Sun,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -21,6 +22,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { edit as editHousehold } from '@/routes/household';
 
 export type WeatherReport = {
@@ -82,6 +84,56 @@ function conditions(
     return { label: 'Thunderstorms', icon: CloudLightning };
 }
 
+const LOADING_ICONS = [Sun, CloudSun, Cloud, CloudRain, CloudSnow];
+
+/**
+ * Stands in for the weather button while the forecast loads: the same shape, with its icon
+ * fading through the kinds of weather. Holds still when the reader prefers less motion.
+ */
+function WeatherLoading() {
+    const [index, setIndex] = useState(0);
+
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        const timer = window.setInterval(
+            () => setIndex((current) => (current + 1) % LOADING_ICONS.length),
+            700,
+        );
+
+        return () => window.clearInterval(timer);
+    }, []);
+
+    return (
+        <div
+            role="status"
+            aria-label="Loading the weather"
+            className="inline-flex h-9 items-center gap-2 rounded-md border px-4 text-sm text-muted-foreground"
+        >
+            <span className="relative size-4">
+                {LOADING_ICONS.map((Icon, position) => (
+                    <Icon
+                        key={position}
+                        aria-hidden
+                        className={cn(
+                            'absolute inset-0 size-4 transition-all duration-500',
+                            position === index
+                                ? 'scale-100 opacity-100'
+                                : 'scale-75 opacity-0',
+                        )}
+                    />
+                ))}
+            </span>
+            <span className="tabular-nums">--°</span>
+            <span className="hidden w-14 animate-pulse rounded bg-muted sm:inline-block">
+                &nbsp;
+            </span>
+        </div>
+    );
+}
+
 /**
  * The current temperature and conditions; opens the next seven days.
  */
@@ -106,12 +158,7 @@ export function WeatherButton({
     }
 
     if (weather === undefined) {
-        return (
-            <div
-                className="h-9 w-32 animate-pulse rounded-md bg-muted"
-                aria-label="Loading the weather"
-            />
-        );
+        return <WeatherLoading />;
     }
 
     if (weather === null) {
@@ -126,6 +173,7 @@ export function WeatherButton({
             <DialogTrigger asChild>
                 <Button
                     variant="outline"
+                    className="animate-in duration-300 fade-in-0"
                     aria-label={`${weather.current.temperature}°, ${now.label}. Show the 7-day forecast`}
                 >
                     <NowIcon aria-hidden />
