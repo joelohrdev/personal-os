@@ -11,6 +11,7 @@ import { ProjectProgress } from '@/features/projects/project-progress';
 import { formatDate, label } from '@/lib/format';
 import { index, show, status as setStatus } from '@/routes/projects';
 import type { ProjectStatus, ProjectSummary } from '@/types';
+import { patchItem, saveInBackground } from '@/hooks/use-instant';
 
 type Props = {
     view: 'list' | 'board';
@@ -53,10 +54,17 @@ function ProjectCard({
                         className="w-36"
                         value={project.status}
                         onValueChange={(status) =>
-                            router.patch(
+                            saveInBackground(
+                                'patch',
                                 setStatus.url(project.id),
                                 { status },
-                                { preserveScroll: true },
+                                {
+                                    optimistic: patchItem(
+                                        'projects',
+                                        project.id,
+                                        { status },
+                                    ),
+                                },
                             )
                         }
                         options={statuses.map((value) => ({

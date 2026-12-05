@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import {
     Check,
     ChevronsUpDown,
@@ -8,6 +8,7 @@ import {
     Settings,
 } from 'lucide-react';
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import ShoppingListController from '@/actions/App/Domains/Shopping/Http/Controllers/ShoppingListController';
 import { DeleteButton } from '@/components/delete-button';
 import { FormDialog } from '@/components/form-dialog';
@@ -42,10 +43,12 @@ import { clear, destroy, index, show } from '@/routes/shopping';
 import {
     category as moveItem,
     destroy as destroyItem,
+    store as storeItem,
     update as updateItem,
 } from '@/routes/shopping/items';
 import { destroy as destroySection } from '@/routes/shopping/sections';
 import type { ShoppingListItem } from '@/types';
+import { patchItem, saveInBackground } from '@/hooks/use-instant';
 
 type Props = {
     list: { id: number; name: string; archived_at: string | null };
@@ -66,6 +69,9 @@ function ItemRow({
     dragHandle?: ReturnType<ReturnType<typeof useItemDrag>['handleProps']>;
     dragging?: boolean;
 }) {
+    /** Just added, and not saved yet. */
+    const pending = item.id < 0;
+
     return (
         <li
             data-item-id={dragHandle ? item.id : undefined}
@@ -78,6 +84,7 @@ function ItemRow({
         >
             {dragHandle && (
                 <button
+                    disabled={pending}
                     type="button"
                     tabIndex={-1}
                     aria-label={`Drag ${item.name} to reorder or move it to another section`}
@@ -94,11 +101,20 @@ function ItemRow({
             <Checkbox
                 id={`item-${item.id}`}
                 checked={item.checked_at !== null}
+                disabled={pending}
                 onCheckedChange={(on) =>
-                    router.patch(
+                    saveInBackground(
+                        'patch',
                         updateItem.url(item.id),
                         { checked: on === true },
-                        { preserveScroll: true },
+                        {
+                            optimistic: patchItem('items', item.id, {
+                                checked_at:
+                                    on === true
+                                        ? new Date().toISOString()
+                                        : null,
+                            }),
+                        },
                     )
                 }
             />
@@ -117,7 +133,7 @@ function ItemRow({
                     </span>
                 )}
             </Label>
-            {!item.checked_at && (
+            {!item.checked_at && !pending && (
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         className="text-xs text-muted-foreground hover:text-foreground"
@@ -130,10 +146,17 @@ function ItemRow({
                         <DropdownMenuRadioGroup
                             value={item.category}
                             onValueChange={(category) =>
-                                router.patch(
+                                saveInBackground(
+                                    'patch',
                                     moveItem.url(item.id),
                                     { category },
-                                    { preserveScroll: true },
+                                    {
+                                        optimistic: patchItem(
+                                            'items',
+                                            item.id,
+                                            { category },
+                                        ),
+                                    },
                                 )
                             }
                         >
@@ -151,12 +174,22 @@ function ItemRow({
             )}
             <button
                 type="button"
-                className="text-xs text-muted-foreground hover:text-foreground"
+                disabled={pending}
+                className="text-xs text-muted-foreground hover:text-foreground disabled:invisible"
                 aria-label={`Remove ${item.name}`}
                 onClick={() =>
-                    router.delete(destroyItem.url(item.id), {
-                        preserveScroll: true,
-                    })
+                    saveInBackground(
+                        'delete',
+                        destroyItem.url(item.id),
+                        {},
+                        {
+                            optimistic: (props) => ({
+                                items: (
+                                    props.items as ShoppingListItem[]
+                                ).filter((other) => other.id !== item.id),
+                            }),
+                        },
+                    )
                 }
             >
                 Remove
@@ -209,35 +242,7 @@ export default function ShoppingShow({
                     </div>
                 }
             >
-                <Form
-                    {...ShoppingListController.storeItem.form(list.id)}
-                    resetOnSuccess
-                    options={{ preserveScroll: true }}
-                    className="flex flex-wrap gap-2"
-                >
-                    {({ errors, processing }) => (
-                        <>
-                            <Input
-                                name="name"
-                                required
-                                maxLength={255}
-                                placeholder="Add an item"
-                                aria-label="Item"
-                                aria-invalid={!!errors.name}
-                                className="min-w-48 flex-1"
-                                autoFocus
-                            />
-                            <Input
-                                name="quantity"
-                                maxLength={64}
-                                placeholder="How much"
-                                aria-label="Quantity"
-                                className="w-32"
-                            />
-                            <Button disabled={processing}>Add</Button>
-                        </>
-                    )}
-                </Form>
+                <AddItemForm listId={list.id} />
 
                 {items.length === 0 ? (
                     <EmptyState>The list is empty.</EmptyState>
@@ -338,10 +343,17 @@ export default function ShoppingShow({
                         variant="outline"
                         size="sm"
                         onClick={() =>
-                            router.post(
+                            saveInBackground(
+                                'post',
                                 clear.url(list.id),
                                 {},
-                                { preserveScroll: true },
+                                {
+                                    optimistic: (props) => ({
+                                        items: (
+                                            props.items as ShoppingListItem[]
+                                        ).filter((item) => !item.checked_at),
+                                    }),
+                                },
                             )
                         }
                     >
@@ -350,6 +362,82 @@ export default function ShoppingShow({
                 )}
             </Page>
         </>
+    );
+}
+
+/**
+ * Add an item. The field clears at once so the next one can be typed, and the item shows on
+ * the list straight away, in the section it went to before (or Other) until the server sorts it.
+ */
+function AddItemForm({ listId }: { listId: number }) {
+    const [name, setName] = useState('');
+    const [quantity, setQuantity] = useState('');
+
+    const add = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const trimmed = name.trim();
+
+        if (trimmed === '') {
+            return;
+        }
+
+        setName('');
+        setQuantity('');
+        void saveInBackground(
+            'post',
+            storeItem.url(listId),
+            { name: trimmed, quantity },
+            {
+                optimistic: (props) => {
+                    const items = props.items as ShoppingListItem[];
+                    const key = trimmed.toLowerCase();
+                    const before = items.find(
+                        (item) => item.name.toLowerCase() === key,
+                    );
+
+                    if (before && !before.checked_at) {
+                        return {};
+                    }
+
+                    return {
+                        items: [
+                            ...items,
+                            {
+                                id: -Date.now(),
+                                name: trimmed,
+                                quantity: quantity.trim() || null,
+                                category: before?.category ?? 'other',
+                                checked_at: null,
+                            },
+                        ],
+                    };
+                },
+            },
+        );
+    };
+
+    return (
+        <form onSubmit={add} className="flex flex-wrap gap-2">
+            <Input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+                maxLength={255}
+                placeholder="Add an item"
+                aria-label="Item"
+                className="min-w-48 flex-1"
+                autoFocus
+            />
+            <Input
+                value={quantity}
+                onChange={(event) => setQuantity(event.target.value)}
+                maxLength={64}
+                placeholder="How much"
+                aria-label="Quantity"
+                className="w-32"
+            />
+            <Button>Add</Button>
+        </form>
     );
 }
 

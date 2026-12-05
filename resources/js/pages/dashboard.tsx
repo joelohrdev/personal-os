@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { EmptyState, Page, Section } from '@/components/page';
 import { WeatherButton } from '@/features/weather/weather-button';
 import type { WeatherReport } from '@/features/weather/weather-button';
@@ -31,6 +31,7 @@ import type {
     Task,
     TodayHabit,
 } from '@/types';
+import { patchItem, saveInBackground } from '@/hooks/use-instant';
 
 type Props = {
     today: string;
@@ -289,11 +290,21 @@ export default function Dashboard(props: Props) {
                                             className="mt-0.5"
                                             checked={chore.done}
                                             aria-label={`${chore.room_name}: ${chore.task}`}
-                                            onCheckedChange={(done) =>
-                                                router.patch(
+                                            onCheckedChange={(on) =>
+                                                saveInBackground(
+                                                    'patch',
                                                     updateChore.url(chore.id),
-                                                    { done: done === true },
-                                                    { preserveScroll: true },
+                                                    { done: on === true },
+                                                    {
+                                                        optimistic: patchItem(
+                                                            'chores',
+                                                            chore.id,
+                                                            {
+                                                                done:
+                                                                    on === true,
+                                                            },
+                                                        ),
+                                                    },
                                                 )
                                             }
                                         />

@@ -1,6 +1,6 @@
-import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { saveInBackground } from '@/hooks/use-instant';
 import { order as orderItems } from '@/routes/shopping/items';
 import type { ShoppingListItem } from '@/types';
 
@@ -162,11 +162,10 @@ export function useItemDrag(
                 return;
             }
 
-            router.put(
-                orderItems.url(listId),
-                { category, items: latest.current[category] },
-                { preserveScroll: true },
-            );
+            void saveInBackground('put', orderItems.url(listId), {
+                category,
+                items: latest.current[category],
+            });
         };
 
         const onCancel = () => {

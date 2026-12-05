@@ -19,6 +19,7 @@ import { index, plan as planWeek } from '@/routes/chores';
 import { update as updateItem } from '@/routes/chores/items';
 import { destroy as destroyRule } from '@/routes/chores/rules';
 import { destroy as destroyRoom } from '@/routes/rooms';
+import { saveInBackground } from '@/hooks/use-instant';
 
 type Room = {
     id: number;
@@ -76,11 +77,32 @@ function ChoreItem({ item }: { item: PlanItem }) {
                 className="mt-0.5"
                 checked={item.done}
                 aria-label={`${item.room_name}: ${item.task}`}
-                onCheckedChange={(done) =>
-                    router.patch(
+                onCheckedChange={(on) =>
+                    saveInBackground(
+                        'patch',
                         updateItem.url(item.id),
-                        { done: done === true },
-                        { preserveScroll: true },
+                        { done: on === true },
+                        {
+                            optimistic: (props) => {
+                                const plan = props.plan as Props['plan'];
+
+                                return plan
+                                    ? {
+                                          plan: {
+                                              ...plan,
+                                              items: plan.items.map((other) =>
+                                                  other.id === item.id
+                                                      ? {
+                                                            ...other,
+                                                            done: on === true,
+                                                        }
+                                                      : other,
+                                              ),
+                                          },
+                                      }
+                                    : {};
+                            },
+                        },
                     )
                 }
             />

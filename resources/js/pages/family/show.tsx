@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import {
     Cake,
     CalendarDays,
@@ -47,6 +47,7 @@ import type {
     Task,
     TimelineEntry,
 } from '@/types';
+import { patchItem, saveInBackground } from '@/hooks/use-instant';
 
 type Props = {
     member: FamilyMember;
@@ -495,10 +496,17 @@ export default function FamilyShow({
                                     disabled={!canManage}
                                     value={gift.status}
                                     onValueChange={(status) =>
-                                        router.patch(
+                                        saveInBackground(
+                                            'patch',
                                             updateGift.url(gift.id),
                                             { status },
-                                            { preserveScroll: true },
+                                            {
+                                                optimistic: patchItem(
+                                                    'gifts',
+                                                    gift.id,
+                                                    { status },
+                                                ),
+                                            },
                                         )
                                     }
                                     options={['idea', 'bought', 'given'].map(

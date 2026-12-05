@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { Pencil, Plus } from 'lucide-react';
 import ProjectController from '@/actions/App/Domains/Projects/Http/Controllers/ProjectController';
 import ProjectRecordController from '@/actions/App/Domains/Projects/Http/Controllers/ProjectRecordController';
@@ -32,6 +32,7 @@ import type {
     ProjectResource,
     Task,
 } from '@/types';
+import { patchItem, saveInBackground } from '@/hooks/use-instant';
 
 type Props = {
     project: Project;
@@ -134,10 +135,22 @@ export default function ProjectShow({
                                     checked={milestone.completed_at !== null}
                                     disabled={!canManage}
                                     onCheckedChange={(on) =>
-                                        router.patch(
+                                        saveInBackground(
+                                            'patch',
                                             updateMilestone.url(milestone.id),
                                             { completed: on === true },
-                                            { preserveScroll: true },
+                                            {
+                                                optimistic: patchItem(
+                                                    'milestones',
+                                                    milestone.id,
+                                                    {
+                                                        completed_at:
+                                                            on === true
+                                                                ? new Date().toISOString()
+                                                                : null,
+                                                    },
+                                                ),
+                                            },
                                         )
                                     }
                                 />

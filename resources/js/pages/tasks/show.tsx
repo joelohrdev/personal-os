@@ -10,6 +10,7 @@ import {
 } from '@/components/form-fields';
 import InputError from '@/components/input-error';
 import { Page, Section } from '@/components/page';
+import { saveInBackground } from '@/hooks/use-instant';
 import { ReminderPanel } from '@/features/reminders/reminder-panel';
 import { DependencyPanel } from '@/features/tasks/dependency-panel';
 import { isImportant } from '@/features/tasks/important-toggle';
@@ -63,6 +64,18 @@ export default function TaskShow({
     canManage,
 }: Props) {
     const done = task.status === 'completed';
+    const changeTask = (
+        changes: Partial<Task>,
+        method: 'post' | 'patch' | 'delete',
+        url: string,
+        data = {},
+    ) => {
+        void saveInBackground(method, url, data, {
+            optimistic: (props) => ({
+                task: { ...(props.task as Task), ...changes },
+            }),
+        });
+    };
 
     return (
         <>
@@ -90,17 +103,17 @@ export default function TaskShow({
                                 variant="outline"
                                 size="sm"
                                 aria-pressed={isImportant(task)}
-                                onClick={() =>
-                                    router.patch(
+                                onClick={() => {
+                                    const priority = isImportant(task)
+                                        ? 'normal'
+                                        : 'high';
+                                    changeTask(
+                                        { priority },
+                                        'patch',
                                         update.url(task.id),
-                                        {
-                                            priority: isImportant(task)
-                                                ? 'normal'
-                                                : 'high',
-                                        },
-                                        { preserveScroll: true },
-                                    )
-                                }
+                                        { priority },
+                                    );
+                                }}
                             >
                                 <Star
                                     aria-hidden
@@ -135,10 +148,17 @@ export default function TaskShow({
                                 data-test="toggle-complete-button"
                                 onClick={() =>
                                     done || task.status === 'cancelled'
-                                        ? router.delete(reopen.url(task.id))
-                                        : router.post(complete.url(task.id), {
-                                              occurrence: task.due_on,
-                                          })
+                                        ? changeTask(
+                                              { status: 'next' },
+                                              'delete',
+                                              reopen.url(task.id),
+                                          )
+                                        : changeTask(
+                                              { status: 'completed' },
+                                              'post',
+                                              complete.url(task.id),
+                                              { occurrence: task.due_on },
+                                          )
                                 }
                             >
                                 {done || task.status === 'cancelled'

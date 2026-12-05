@@ -1,12 +1,13 @@
-import { Link, router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     ImportantToggle,
     isImportant,
 } from '@/features/tasks/important-toggle';
+import { useInstant } from '@/hooks/use-instant';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { complete, reopen, show } from '@/routes/tasks';
+import { complete, reopen, show, update } from '@/routes/tasks';
 import type { Task } from '@/types';
 
 export function TaskRow({
@@ -18,8 +19,10 @@ export function TaskRow({
     today: string;
     canManage: boolean;
 }) {
-    const done = task.status === 'completed';
-    const standsOut = isImportant(task) && !done;
+    const [shown, save] = useInstant(task);
+    const done = shown.status === 'completed';
+    const important = isImportant(shown);
+    const standsOut = important && !done;
 
     return (
         <li
@@ -37,13 +40,16 @@ export function TaskRow({
                 }
                 onCheckedChange={() =>
                     done
-                        ? router.delete(reopen.url(task.id), {
-                              preserveScroll: true,
-                          })
-                        : router.post(
+                        ? save(
+                              { status: 'next' },
+                              'delete',
+                              reopen.url(task.id),
+                          )
+                        : save(
+                              { status: 'completed' },
+                              'post',
                               complete.url(task.id),
                               { occurrence: task.due_on },
-                              { preserveScroll: true },
                           )
                 }
             />
@@ -86,7 +92,19 @@ export function TaskRow({
                     ))}
                 </span>
             </Link>
-            <ImportantToggle task={task} disabled={!canManage} />
+            <ImportantToggle
+                title={task.title}
+                important={important}
+                disabled={!canManage}
+                onToggle={() =>
+                    save(
+                        { priority: important ? 'normal' : 'high' },
+                        'patch',
+                        update.url(task.id),
+                        { priority: important ? 'normal' : 'high' },
+                    )
+                }
+            />
         </li>
     );
 }

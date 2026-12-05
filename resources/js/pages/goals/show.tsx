@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { Pencil, Plus, TrendingUp } from 'lucide-react';
 import GoalController from '@/actions/App/Domains/Goals/Http/Controllers/GoalController';
 import GoalRecordController from '@/actions/App/Domains/Goals/Http/Controllers/GoalRecordController';
@@ -33,6 +33,7 @@ import type {
     GoalUpdate,
     Task,
 } from '@/types';
+import { patchItem, saveInBackground } from '@/hooks/use-instant';
 
 type Props = GoalFormOptions & {
     goal: Goal;
@@ -153,10 +154,22 @@ export default function GoalShow({
                                     checked={milestone.completed_at !== null}
                                     disabled={!canManage}
                                     onCheckedChange={(on) =>
-                                        router.patch(
+                                        saveInBackground(
+                                            'patch',
                                             updateMilestone.url(milestone.id),
                                             { completed: on === true },
-                                            { preserveScroll: true },
+                                            {
+                                                optimistic: patchItem(
+                                                    'milestones',
+                                                    milestone.id,
+                                                    {
+                                                        completed_at:
+                                                            on === true
+                                                                ? new Date().toISOString()
+                                                                : null,
+                                                    },
+                                                ),
+                                            },
                                         )
                                     }
                                 />

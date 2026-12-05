@@ -1,5 +1,5 @@
-import { router } from '@inertiajs/react';
 import { Check } from 'lucide-react';
+import { useInstant } from '@/hooks/use-instant';
 import { destroy, update } from '@/routes/habits/logs';
 import { cn } from '@/lib/utils';
 import type { HabitDay } from '@/types';
@@ -20,15 +20,18 @@ export function HabitCheck({
     size?: 'sm' | 'md';
     disabled?: boolean;
 }) {
+    const [shown, setShown] = useInstant(day);
     const toggle = () =>
-        day.value !== null
-            ? router.delete(destroy.url({ habit: habitId, date: day.date }), {
-                  preserveScroll: true,
-              })
-            : router.put(
+        shown.value !== null
+            ? setShown(
+                  { value: null, done: false },
+                  'delete',
+                  destroy.url({ habit: habitId, date: day.date }),
+              )
+            : setShown(
+                  { value: '1', done: true },
+                  'put',
                   update.url({ habit: habitId, date: day.date }),
-                  {},
-                  { preserveScroll: true },
               );
 
     return (
@@ -36,22 +39,22 @@ export function HabitCheck({
             type="button"
             disabled={disabled}
             onClick={toggle}
-            aria-pressed={day.done}
-            aria-label={`${name} on ${day.date}: ${day.done ? 'done' : day.value !== null ? `logged ${day.value}` : 'not done'}`}
+            aria-pressed={shown.done}
+            aria-label={`${name} on ${day.date}: ${shown.done ? 'done' : shown.value !== null ? `logged ${shown.value}` : 'not done'}`}
             title={day.date}
             className={cn(
                 'flex items-center justify-center rounded border transition-colors disabled:cursor-default',
                 size === 'sm' ? 'size-5' : 'size-8',
-                day.done
+                shown.done
                     ? 'border-primary bg-primary text-primary-foreground'
-                    : day.value !== null
+                    : shown.value !== null
                       ? 'border-primary/50 bg-primary/20'
-                      : day.scheduled
+                      : shown.scheduled
                         ? 'hover:bg-accent'
                         : 'border-dashed opacity-40',
             )}
         >
-            {day.done && (
+            {shown.done && (
                 <Check className={size === 'sm' ? 'size-3' : 'size-4'} />
             )}
         </button>

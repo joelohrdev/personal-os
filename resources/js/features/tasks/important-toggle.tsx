@@ -1,7 +1,5 @@
-import { router } from '@inertiajs/react';
 import { Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { update } from '@/routes/tasks';
 import type { Task } from '@/types';
 
 /**
@@ -12,19 +10,22 @@ export function isImportant(task: Pick<Task, 'priority'>): boolean {
 }
 
 /**
- * A star that marks a task important, or back to normal priority.
+ * A star that marks a task important, or back to normal priority. The row that shows it keeps
+ * the value, so the row can stand out the moment the star is pressed.
  */
 export function ImportantToggle({
-    task,
+    title,
+    important,
+    onToggle,
     disabled = false,
     className,
 }: {
-    task: Pick<Task, 'id' | 'title' | 'priority'>;
+    title: string;
+    important: boolean;
+    onToggle: () => void;
     disabled?: boolean;
     className?: string;
 }) {
-    const important = isImportant(task);
-
     return (
         <button
             type="button"
@@ -32,17 +33,11 @@ export function ImportantToggle({
             aria-pressed={important}
             aria-label={
                 important
-                    ? `Unmark ${task.title} as important`
-                    : `Mark ${task.title} as important`
+                    ? `Unmark ${title} as important`
+                    : `Mark ${title} as important`
             }
             title={important ? 'Important' : 'Mark as important'}
-            onClick={() =>
-                router.patch(
-                    update.url(task.id),
-                    { priority: important ? 'normal' : 'high' },
-                    { preserveScroll: true },
-                )
-            }
+            onClick={onToggle}
             className={cn(
                 'inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-accent disabled:pointer-events-none',
                 important
