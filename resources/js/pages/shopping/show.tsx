@@ -426,7 +426,6 @@ function AddItemForm({ listId }: { listId: number }) {
                 placeholder="Add an item"
                 aria-label="Item"
                 className="min-w-48 flex-1"
-                autoFocus
             />
             <Input
                 value={quantity}
