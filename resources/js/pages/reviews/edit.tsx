@@ -106,7 +106,7 @@ export default function ReviewEdit(props: Props) {
                                         error={errors.energy}
                                     />
                                     <SelectField
-                                        label="Stress (1–5, 5 = very stressed)"
+                                        label="Stress (1 = calm, 5 = very stressed)"
                                         name="stress"
                                         placeholder="Skip"
                                         defaultValue={review?.stress ?? ''}
