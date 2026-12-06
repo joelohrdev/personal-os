@@ -99,9 +99,16 @@ export default function CalendarIndex(props: Props) {
     );
     const weekSpanning =
         view === 'week' ? layoutLanes(entries.filter(isMultiDay), days) : [];
+    const month = date.slice(0, 7);
+    const isThisMonth = view === 'month' && month === today.slice(0, 7);
     const listedDays =
         view === 'agenda' || view === 'month'
-            ? days.filter((day) => entriesOn(entries, day).length > 0)
+            ? days.filter(
+                  (day) =>
+                      (view !== 'month' || day.slice(0, 7) === month) &&
+                      (!isThisMonth || day >= today) &&
+                      entriesOn(entries, day).length > 0,
+              )
             : days;
     const heading =
         view === 'month'
