@@ -1,35 +1,25 @@
 import { router } from '@inertiajs/react';
-import { Pause, Play, RotateCcw, Save, SkipForward } from 'lucide-react';
+import { Pause, Play, RotateCcw, Save } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { SelectControl } from '@/components/select-control';
 import { Button } from '@/components/ui/button';
 import { BookCover } from '@/features/books/book-cover';
-import { cn } from '@/lib/utils';
 import { store as storeSession } from '@/routes/books/sessions';
 
-const STORAGE_KEY = 'reading-timer';
-const BREAK_MINUTES = 5;
-const FOCUS_CHOICES = [15, 25, 30, 45, 60];
+const STORAGE_KEY = 'reading-stopwatch';
 
 type TimerState = {
     bookId: number | null;
-    focusMinutes: number;
-    phase: 'focus' | 'break';
-    /** When the running phase was last resumed, in ms since the epoch; null while paused. */
+    /** When the stopwatch was last started or resumed, in ms since the epoch; null while paused. */
     resumedAt: number | null;
-    /** Time already spent in the current phase before it was last resumed. */
-    phaseMs: number;
-    /** Reading time from focus rounds already finished. */
-    readMs: number;
+    /** Time already counted before the stopwatch was last resumed. */
+    elapsedMs: number;
 };
 
 const initialState: TimerState = {
     bookId: null,
-    focusMinutes: 25,
-    phase: 'focus',
     resumedAt: null,
-    phaseMs: 0,
-    readMs: 0,
+    elapsedMs: 0,
 };
 
 function loadState(): TimerState {
@@ -44,68 +34,27 @@ function loadState(): TimerState {
     }
 }
 
-function phaseElapsed(state: TimerState, now: number): number {
+function elapsedAt(state: TimerState, now: number): number {
     return (
-        state.phaseMs + (state.resumedAt === null ? 0 : now - state.resumedAt)
+        state.elapsedMs + (state.resumedAt === null ? 0 : now - state.resumedAt)
     );
 }
 
-/**
- * Move on to the next phase once the current one has run its length. A focus round adds
- * its full length to the reading time and starts the break; the break ends paused.
- */
-function advance(state: TimerState, now: number): TimerState {
-    const elapsed = phaseElapsed(state, now);
-
-    if (state.phase === 'focus' && elapsed >= state.focusMinutes * 60_000) {
-        chime();
-
-        return {
-            ...state,
-            phase: 'break',
-            readMs: state.readMs + state.focusMinutes * 60_000,
-            phaseMs: 0,
-            resumedAt: now,
-        };
-    }
-
-    if (state.phase === 'break' && elapsed >= BREAK_MINUTES * 60_000) {
-        chime();
-
-        return { ...state, phase: 'focus', phaseMs: 0, resumedAt: null };
-    }
-
-    return state;
-}
-
-function chime(): void {
-    try {
-        const audio = new AudioContext();
-        const tone = audio.createOscillator();
-        const volume = audio.createGain();
-        tone.frequency.value = 880;
-        volume.gain.setValueAtTime(0.2, audio.currentTime);
-        volume.gain.exponentialRampToValueAtTime(
-            0.001,
-            audio.currentTime + 1.2,
-        );
-        tone.connect(volume).connect(audio.destination);
-        tone.start();
-        tone.stop(audio.currentTime + 1.2);
-    } catch {
-        // Sound is a nicety; the countdown still shows the change.
-    }
-}
-
 function clock(ms: number): string {
-    const seconds = Math.max(0, Math.ceil(ms / 1000));
+    const seconds = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = String(Math.floor((seconds % 3600) / 60));
+    const rest = String(seconds % 60).padStart(2, '0');
 
-    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    return hours > 0
+        ? `${hours}:${minutes.padStart(2, '0')}:${rest}`
+        : `${minutes}:${rest}`;
 }
 
 /**
- * A Pomodoro timer for reading. Focus rounds add up as reading time for the chosen book until
- * the session is saved. It keeps running across page visits and reloads.
+ * A stopwatch for reading whenever you pick up a book. Start it, read, then save the minutes
+ * to the chosen book so they count toward today's reading. It keeps running across page
+ * visits and reloads.
  */
 export function ReadingTimer({
     books,
@@ -132,25 +81,8 @@ export function ReadingTimer({
             return;
         }
 
-        const tick = () => {
-            const current = Date.now();
-            setNow(current);
-            setState((previous) => {
-                const next = advance(previous, current);
-
-                if (next !== previous) {
-                    window.localStorage.setItem(
-                        STORAGE_KEY,
-                        JSON.stringify(next),
-                    );
-                }
-
-                return next;
-            });
-        };
-
-        tick();
-        const interval = window.setInterval(tick, 1000);
+        setNow(Date.now());
+        const interval = window.setInterval(() => setNow(Date.now()), 1000);
 
         return () => window.clearInterval(interval);
     }, [running]);
@@ -160,12 +92,10 @@ export function ReadingTimer({
             ? state.bookId
             : (books[0]?.id ?? null);
     const selectedBook = books.find((book) => book.id === bookId);
-    const elapsed = phaseElapsed(state, now);
-    const phaseLength =
-        (state.phase === 'focus' ? state.focusMinutes : BREAK_MINUTES) * 60_000;
-    const readMs = state.readMs + (state.phase === 'focus' ? elapsed : 0);
-    const readMinutes = Math.round(readMs / 60_000);
-    const started = readMs > 0 || elapsed > 0;
+    const elapsed = elapsedAt(state, now);
+    const minutes = Math.max(1, Math.round(elapsed / 60_000));
+    const started = elapsed > 0 || running;
+    const canSave = elapsed >= 30_000;
 
     const toggle = () => {
         const current = Date.now();
@@ -174,7 +104,7 @@ export function ReadingTimer({
                 ? {
                       ...state,
                       bookId,
-                      phaseMs: phaseElapsed(state, current),
+                      elapsedMs: elapsedAt(state, current),
                       resumedAt: null,
                   }
                 : { ...state, bookId, resumedAt: current },
@@ -187,18 +117,19 @@ export function ReadingTimer({
             return;
         }
 
+        const current = Date.now();
+        const minutesRead = Math.max(
+            1,
+            Math.round(elapsedAt(state, current) / 60_000),
+        );
+
         setSaving(true);
         router.post(
             storeSession.url(bookId),
-            { minutes: Math.max(1, readMinutes) },
+            { minutes: minutesRead },
             {
                 preserveScroll: true,
-                onSuccess: () =>
-                    update({
-                        ...initialState,
-                        bookId,
-                        focusMinutes: state.focusMinutes,
-                    }),
+                onSuccess: () => update({ ...initialState, bookId }),
                 onFinish: () => setSaving(false),
             },
         );
@@ -214,32 +145,18 @@ export function ReadingTimer({
 
     return (
         <div className="space-y-5 surface p-4">
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                <SelectControl
-                    aria-label="Book"
-                    options={books.map((book) => ({
-                        value: book.id,
-                        label: book.title,
-                    }))}
-                    value={bookId}
-                    disabled={started}
-                    onValueChange={(value) =>
-                        update({ ...state, bookId: Number(value) })
-                    }
-                />
-                <SelectControl
-                    aria-label="Focus length"
-                    options={FOCUS_CHOICES.map((minutes) => ({
-                        value: minutes,
-                        label: `${minutes} min`,
-                    }))}
-                    value={state.focusMinutes}
-                    disabled={started}
-                    onValueChange={(value) =>
-                        update({ ...state, focusMinutes: Number(value) })
-                    }
-                />
-            </div>
+            <SelectControl
+                aria-label="Book"
+                options={books.map((book) => ({
+                    value: book.id,
+                    label: book.title,
+                }))}
+                value={bookId}
+                disabled={started}
+                onValueChange={(value) =>
+                    update({ ...state, bookId: Number(value) })
+                }
+            />
 
             <div className="flex items-center justify-center gap-5">
                 {selectedBook && (
@@ -251,27 +168,18 @@ export function ReadingTimer({
                     />
                 )}
                 <div className="text-center">
-                    <p
-                        className={cn(
-                            'text-xs font-medium tracking-wide uppercase',
-                            state.phase === 'break'
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-muted-foreground',
-                        )}
-                    >
-                        {state.phase === 'focus' ? 'Reading' : 'Break'}
+                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                        {running ? 'Reading' : started ? 'Paused' : 'Ready'}
                     </p>
                     <p
                         className="font-mono text-6xl font-light tabular-nums"
                         role="timer"
                         aria-live="off"
                     >
-                        {clock(phaseLength - elapsed)}
+                        {clock(elapsed)}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        {readMinutes === 1
-                            ? '1 minute read this session'
-                            : `${readMinutes} minutes read this session`}
+                        Saved time counts toward today's reading.
                     </p>
                 </div>
             </div>
@@ -281,42 +189,18 @@ export function ReadingTimer({
                     {running ? <Pause aria-hidden /> : <Play aria-hidden />}
                     {running ? 'Pause' : started ? 'Resume' : 'Start'}
                 </Button>
-                {state.phase === 'break' && (
-                    <Button
-                        variant="outline"
-                        onClick={() =>
-                            update({
-                                ...state,
-                                phase: 'focus',
-                                phaseMs: 0,
-                                resumedAt: null,
-                            })
-                        }
-                    >
-                        <SkipForward aria-hidden />
-                        Skip break
-                    </Button>
-                )}
                 <Button
                     variant="outline"
-                    disabled={readMs < 30_000 || saving}
+                    disabled={!canSave || saving}
                     onClick={save}
                 >
                     <Save aria-hidden />
-                    {readMs < 30_000
-                        ? 'Save'
-                        : `Save ${Math.max(1, readMinutes)} min`}
+                    {canSave ? `Save ${minutes} min` : 'Save'}
                 </Button>
                 {started && (
                     <Button
                         variant="ghost"
-                        onClick={() =>
-                            update({
-                                ...initialState,
-                                bookId,
-                                focusMinutes: state.focusMinutes,
-                            })
-                        }
+                        onClick={() => update({ ...initialState, bookId })}
                     >
                         <RotateCcw aria-hidden />
                         Reset

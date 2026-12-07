@@ -79,7 +79,7 @@ export default function BooksIndex({ today, statuses, books, log }: Props) {
                 }
             >
                 <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
-                    <Section title="Pomodoro">
+                    <Section title="Reading timer">
                         <ReadingTimer books={reading} />
                     </Section>
 
