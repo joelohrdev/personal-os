@@ -18,29 +18,48 @@ import { cn } from '@/lib/utils';
  */
 export function FormDialog({
     trigger,
+    open: openFromParent,
+    onOpenChange,
     title,
     description,
     className,
     children,
 }: {
-    trigger: ReactNode;
+    /** Left out when the parent opens it through `open` instead. */
+    trigger?: ReactNode;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
     title: string;
     description?: string;
     className?: string;
     children: (close: () => void) => ReactNode;
 }) {
-    const [open, setOpen] = useState(false);
+    const [ownOpen, setOwnOpen] = useState(false);
     const [saving, setSaving] = useState(false);
     const isOpen = useRef(false);
+    const open = openFromParent ?? ownOpen;
 
     const changeOpen = (next: boolean) => {
         isOpen.current = next;
-        setOpen(next);
+        setOwnOpen(next);
+        onOpenChange?.(next);
 
         if (next) {
             setSaving(false);
         }
     };
+
+    useEffect(() => {
+        if (openFromParent === undefined) {
+            return;
+        }
+
+        isOpen.current = openFromParent;
+
+        if (openFromParent) {
+            setSaving(false);
+        }
+    }, [openFromParent]);
 
     useEffect(() => {
         if (!saving) {
@@ -58,7 +77,7 @@ export function FormDialog({
 
     return (
         <Dialog open={open} onOpenChange={changeOpen}>
-            <DialogTrigger asChild>{trigger}</DialogTrigger>
+            {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
             <DialogContent
                 className={cn(
                     'max-h-[90dvh] overflow-y-auto',

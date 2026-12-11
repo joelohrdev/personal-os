@@ -123,6 +123,22 @@ class ShoppingListController extends Controller
     }
 
     /**
+     * Change an item's name or quantity. It stays in its section.
+     */
+    public function editItem(Request $request, ShoppingListItem $item): RedirectResponse
+    {
+        Gate::authorize('update', $item->list);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'quantity' => ['nullable', 'string', 'max:64'],
+        ]);
+
+        $item->update(['name' => $validated['name'], 'quantity' => $validated['quantity'] ?? null]);
+
+        return back();
+    }
+
+    /**
      * Move an item to another section. Moving to a built-in section is remembered for the
      * household, so the same item lands there next time; a list's own sections are not.
      */

@@ -128,6 +128,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('shopping-sections/{section}', [ShoppingListController::class, 'destroySection'])->name('shopping.sections.destroy');
     Route::post('shopping/{shoppingList}/clear', [ShoppingListController::class, 'clearChecked'])->name('shopping.clear');
     Route::patch('shopping-items/{item}', [ShoppingListController::class, 'updateItem'])->name('shopping.items.update');
+    Route::put('shopping-items/{item}', [ShoppingListController::class, 'editItem'])->name('shopping.items.edit');
     Route::patch('shopping-items/{item}/category', [ShoppingListController::class, 'moveItem'])->name('shopping.items.category');
     Route::delete('shopping-items/{item}', [ShoppingListController::class, 'destroyItem'])->name('shopping.items.destroy');
     Route::get('chores', [ChoreController::class, 'index'])->name('chores.index');

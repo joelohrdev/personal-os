@@ -50,6 +50,28 @@ test('household members share lists: they add, tick off and clear, but only the 
     $this->actingAs($member)->delete(route('shopping.destroy', $list))->assertForbidden();
 });
 
+test('an item\'s name and quantity can be edited, and it stays in its section', function () {
+    $list = ShoppingList::defaultFor($this->household);
+    $item = $list->items()->create(['name' => 'Milk', 'quantity' => '1 L', 'category' => 'dairy_eggs']);
+
+    $this->actingAs(memberOfHousehold())
+        ->put(route('shopping.items.edit', $item), ['name' => 'Oat milk', 'quantity' => ''])
+        ->assertSessionHasNoErrors();
+
+    $item->refresh();
+    expect($item->name)->toBe('Oat milk')
+        ->and($item->quantity)->toBeNull()
+        ->and($item->category->value)->toBe('dairy_eggs');
+});
+
+test('an item cannot be edited to have no name', function () {
+    $item = ShoppingList::defaultFor($this->household)->items()->create(['name' => 'Milk']);
+
+    $this->actingAs($this->owner)->put(route('shopping.items.edit', $item), ['name' => ''])->assertSessionHasErrors('name');
+
+    expect($item->refresh()->name)->toBe('Milk');
+});
+
 test('a ticked-off item can be added again', function () {
     $list = ShoppingList::defaultFor($this->household);
     $list->items()->create(['name' => 'Eggs'])->forceFill(['checked_at' => now()])->save();
@@ -67,6 +89,7 @@ test('another household\'s lists and items are not found', function (string $met
     ['get', fn () => route('shopping.show', ShoppingList::defaultFor(test()->household))],
     ['post', fn () => route('shopping.items.store', ShoppingList::defaultFor(test()->household))],
     ['patch', fn () => route('shopping.items.update', ShoppingList::defaultFor(test()->household)->items()->create(['name' => 'x']))],
+    ['put', fn () => route('shopping.items.edit', ShoppingList::defaultFor(test()->household)->items()->create(['name' => 'x']))],
     ['post', fn () => route('shopping.clear', ShoppingList::defaultFor(test()->household))],
 ]);
 

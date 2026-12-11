@@ -9,7 +9,8 @@ export function MobileNav() {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const items = navigationGroups
         .flatMap((group) => group.items)
-        .filter((item) => item.mobile);
+        .filter((item) => item.mobile !== undefined)
+        .sort((a, b) => (a.mobile ?? 0) - (b.mobile ?? 0));
 
     return (
         <nav

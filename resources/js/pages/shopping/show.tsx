@@ -2,12 +2,14 @@ import { Form, Head, Link } from '@inertiajs/react';
 import {
     Check,
     ChevronsUpDown,
+    Ellipsis,
     GripVertical,
     Pencil,
     Plus,
     Settings,
+    Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import ShoppingListController from '@/actions/App/Domains/Shopping/Http/Controllers/ShoppingListController';
 import { DeleteButton } from '@/components/delete-button';
@@ -33,6 +35,9 @@ import {
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
     DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -133,67 +138,11 @@ function ItemRow({
                     </span>
                 )}
             </Label>
-            {!item.checked_at && !pending && (
-                <DropdownMenu>
-                    <DropdownMenuTrigger
-                        className="text-xs text-muted-foreground hover:text-foreground"
-                        aria-label={`Move ${item.name} to another section`}
-                    >
-                        Move
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Section</DropdownMenuLabel>
-                        <DropdownMenuRadioGroup
-                            value={item.category}
-                            onValueChange={(category) =>
-                                saveInBackground(
-                                    'patch',
-                                    moveItem.url(item.id),
-                                    { category },
-                                    {
-                                        optimistic: patchItem(
-                                            'items',
-                                            item.id,
-                                            { category },
-                                        ),
-                                    },
-                                )
-                            }
-                        >
-                            {categories.map((category) => (
-                                <DropdownMenuRadioItem
-                                    key={category.value}
-                                    value={category.value}
-                                >
-                                    {category.label}
-                                </DropdownMenuRadioItem>
-                            ))}
-                        </DropdownMenuRadioGroup>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            )}
-            <button
-                type="button"
+            <ItemActions
+                item={item}
+                categories={categories}
                 disabled={pending}
-                className="text-xs text-muted-foreground hover:text-foreground disabled:invisible"
-                aria-label={`Remove ${item.name}`}
-                onClick={() =>
-                    saveInBackground(
-                        'delete',
-                        destroyItem.url(item.id),
-                        {},
-                        {
-                            optimistic: (props) => ({
-                                items: (
-                                    props.items as ShoppingListItem[]
-                                ).filter((other) => other.id !== item.id),
-                            }),
-                        },
-                    )
-                }
-            >
-                Remove
-            </button>
+            />
         </li>
     );
 }
@@ -276,7 +225,8 @@ export default function ShoppingShow({
                                 </div>
                                 {section.items.length === 0 ? (
                                     <p className="rounded-md border border-dashed p-3 text-center text-xs text-muted-foreground">
-                                        Drag items here, or use Move on an item.
+                                        Drag items here, or move one from its
+                                        menu.
                                     </p>
                                 ) : (
                                     <ul className="divide-y surface text-sm">
@@ -437,6 +387,202 @@ function AddItemForm({ listId }: { listId: number }) {
             />
             <Button>Add</Button>
         </form>
+    );
+}
+
+/**
+ * An item's Edit, Move and Remove, behind one button. It opens on a tap rather than the
+ * moment a finger lands on it, and removing takes a second tap, so a thumb scrolling the
+ * list can't move or remove anything.
+ */
+function ItemActions({
+    item,
+    categories,
+    disabled,
+}: {
+    item: ShoppingListItem;
+    categories: Props['categories'];
+    disabled: boolean;
+}) {
+    const [open, setOpen] = useState(false);
+    const [editing, setEditing] = useState(false);
+    const pointerType = useRef('mouse');
+    const goingToEdit = useRef(false);
+
+    return (
+        <>
+            <DropdownMenu open={open} onOpenChange={setOpen}>
+                <DropdownMenuTrigger
+                    disabled={disabled}
+                    className="-my-1 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground disabled:invisible"
+                    aria-label={`Edit, move or remove ${item.name}`}
+                    onPointerDown={(event) => {
+                        pointerType.current = event.pointerType;
+
+                        // Radix opens on pointer down; for touch, wait for a finished tap.
+                        if (event.pointerType !== 'mouse') {
+                            event.preventDefault();
+                        }
+                    }}
+                    onClick={() => {
+                        if (pointerType.current !== 'mouse') {
+                            setOpen((wasOpen) => !wasOpen);
+                        }
+                    }}
+                >
+                    <Ellipsis aria-hidden className="size-4" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                    align="end"
+                    onCloseAutoFocus={(event) => {
+                        if (goingToEdit.current) {
+                            goingToEdit.current = false;
+                            event.preventDefault();
+                        }
+                    }}
+                >
+                    {!item.checked_at && (
+                        <>
+                            <DropdownMenuItem
+                                onSelect={() => {
+                                    goingToEdit.current = true;
+                                    setEditing(true);
+                                }}
+                            >
+                                <Pencil aria-hidden />
+                                Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuSub>
+                                <DropdownMenuSubTrigger>
+                                    Move to
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent className="max-h-[60dvh] overflow-y-auto">
+                                    <DropdownMenuRadioGroup
+                                        value={item.category}
+                                        onValueChange={(category) =>
+                                            saveInBackground(
+                                                'patch',
+                                                moveItem.url(item.id),
+                                                { category },
+                                                {
+                                                    optimistic: patchItem(
+                                                        'items',
+                                                        item.id,
+                                                        { category },
+                                                    ),
+                                                },
+                                            )
+                                        }
+                                    >
+                                        {categories.map((category) => (
+                                            <DropdownMenuRadioItem
+                                                key={category.value}
+                                                value={category.value}
+                                            >
+                                                {category.label}
+                                            </DropdownMenuRadioItem>
+                                        ))}
+                                    </DropdownMenuRadioGroup>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
+                            <DropdownMenuSeparator />
+                        </>
+                    )}
+                    <DropdownMenuItem
+                        variant="destructive"
+                        onSelect={() =>
+                            saveInBackground(
+                                'delete',
+                                destroyItem.url(item.id),
+                                {},
+                                {
+                                    optimistic: (props) => ({
+                                        items: (
+                                            props.items as ShoppingListItem[]
+                                        ).filter(
+                                            (other) => other.id !== item.id,
+                                        ),
+                                    }),
+                                },
+                            )
+                        }
+                    >
+                        <Trash2 aria-hidden />
+                        Remove
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+            {!item.checked_at && (
+                <EditItemDialog
+                    item={item}
+                    open={editing}
+                    onOpenChange={setEditing}
+                />
+            )}
+        </>
+    );
+}
+
+/** Change an item's name or quantity. */
+function EditItemDialog({
+    item,
+    open,
+    onOpenChange,
+}: {
+    item: ShoppingListItem;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+}) {
+    return (
+        <FormDialog
+            title={`Edit ${item.name}`}
+            open={open}
+            onOpenChange={onOpenChange}
+        >
+            {(close) => (
+                <Form
+                    {...ShoppingListController.editItem.form(item.id)}
+                    options={{ preserveScroll: true }}
+                    onSuccess={close}
+                    className="space-y-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="grid gap-2">
+                                <Label htmlFor={`item-name-${item.id}`}>
+                                    Item
+                                </Label>
+                                <Input
+                                    id={`item-name-${item.id}`}
+                                    name="name"
+                                    required
+                                    maxLength={255}
+                                    defaultValue={item.name}
+                                    aria-invalid={!!errors.name}
+                                />
+                                <InputError message={errors.name} />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor={`item-quantity-${item.id}`}>
+                                    How much
+                                </Label>
+                                <Input
+                                    id={`item-quantity-${item.id}`}
+                                    name="quantity"
+                                    maxLength={64}
+                                    defaultValue={item.quantity ?? ''}
+                                    aria-invalid={!!errors.quantity}
+                                />
+                                <InputError message={errors.quantity} />
+                            </div>
+                            <DialogFooter>
+                                <Button disabled={processing}>Save</Button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </Form>
+            )}
+        </FormDialog>
     );
 }
 
