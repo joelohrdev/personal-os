@@ -2,6 +2,7 @@
 
 use App\Domains\Calendar\Models\Calendar;
 use App\Domains\Calendar\Models\CalendarEvent;
+use App\Domains\Calendar\Models\Dinner;
 use App\Domains\Identity\Models\Household;
 use App\Domains\Inbox\Models\InboxItem;
 use App\Domains\Reviews\Models\DailyReview;
@@ -38,9 +39,12 @@ test('today reflects the household\'s saved data and nothing else', function () 
     CalendarEvent::factory()->create(['calendar_id' => $calendar->id, 'title' => 'Concert', 'starts_at' => '2026-12-05 01:00:00', 'ends_at' => '2026-12-05 02:00:00']);
     InboxItem::factory()->create($mine);
     DailyReview::factory()->create(['user_id' => $owner->id, 'local_date' => '2026-12-03']);
+    Dinner::query()->forceCreate([...$mine, 'served_on' => '2026-12-03', 'title' => 'Tacos']);
+    Dinner::query()->forceCreate([...$mine, 'served_on' => '2026-12-04', 'title' => 'Tomorrow']);
 
     Task::factory()->create(['title' => 'Someone else', 'due_on' => '2026-12-01']);
     CalendarEvent::factory()->create(['starts_at' => '2026-12-03 20:00:00', 'ends_at' => '2026-12-03 21:00:00']);
+    Dinner::query()->forceCreate(['household_id' => Household::factory()->create()->id, 'served_on' => '2026-12-03', 'title' => 'Not ours']);
 
     $this->actingAs($owner)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
         ->component('dashboard')
@@ -49,6 +53,7 @@ test('today reflects the household\'s saved data and nothing else', function () 
         ->where('priorities.0.task.title', 'Priority')
         ->where('schedule.0.title', 'Dentist')
         ->where('schedule.0.start_time', '14:00')
+        ->where('dinner', ['title' => 'Tacos', 'notes' => null])
         ->where('overdueTasks.0.title', 'Late')
         ->where('upcoming.0.title', 'Concert')
         ->where('reviews.morning', 'draft'));

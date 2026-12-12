@@ -2,6 +2,7 @@
 
 namespace App\Domains\Today\Queries;
 
+use App\Domains\Calendar\Models\Dinner;
 use App\Domains\Calendar\Queries\CalendarAgenda;
 use App\Domains\Chores\Models\ChorePlanItem;
 use App\Domains\Finance\Models\Bill;
@@ -64,6 +65,7 @@ class BuildTodayDashboard
                 ->orderBy('position')
                 ->get(['id', 'position', 'task_id']),
             'schedule' => $entries->where('kind', 'event')->values(),
+            'dinner' => Dinner::query()->forHousehold($household)->whereDate('served_on', $today)->first()?->only('title', 'notes'),
             'tasks' => $todayTasks->with('assignee:id,name,color')->limit(10)->get(self::TASK_COLUMNS),
             'overdueTasks' => $overdue->limit(5)->get(self::TASK_COLUMNS),
             'upcoming' => collect($this->agenda->between($household, $now->addDay()->toDateString(), $week, $timezone))->take(6)->values(),

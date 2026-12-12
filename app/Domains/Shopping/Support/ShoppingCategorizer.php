@@ -50,12 +50,15 @@ class ShoppingCategorizer
             'frozen vegetable', 'frozen fruit', 'tater tot', 'fries',
         ],
         'pantry' => [
-            'rice', 'pasta', 'spaghetti', 'noodle', 'macaroni', 'flour', 'sugar', 'salt', 'oil', 'olive oil', 'vinegar', 'cereal', 'oat',
-            'oatmeal', 'granola', 'bean', 'lentil', 'chickpea', 'canned', 'soup', 'broth', 'stock', 'tomato sauce', 'pasta sauce', 'sauce',
+            'rice', 'pasta', 'spaghetti', 'noodle', 'macaroni', 'flour', 'sugar', 'salt', 'oil', 'olive oil', 'vinegar', 'bean', 'lentil', 'chickpea', 'canned', 'soup', 'broth', 'stock', 'tomato sauce', 'pasta sauce', 'sauce',
             'ketchup', 'mustard', 'mayo', 'mayonnaise', 'peanut butter', 'jam', 'jelly', 'honey', 'syrup', 'maple syrup', 'spice', 'cinnamon',
             'paprika', 'cumin', 'oregano', 'baking soda', 'baking powder', 'yeast', 'vanilla', 'cocoa', 'tuna', 'quinoa', 'couscous',
             'breadcrumb', 'cornstarch', 'soy sauce', 'hot sauce', 'dressing', 'taco shell', 'taco seasoning', 'seasoning', 'nut', 'almond',
             'walnut', 'pecan', 'cashew', 'raisin', 'coconut', 'stuffing', 'gravy', 'mix', 'cake mix', 'pancake mix', 'nutella',
+        ],
+        'cereal' => [
+            'cereal', 'oat', 'oatmeal', 'granola', 'muesli', 'cheerios', 'corn flakes', 'bran flakes', 'frosted flakes', 'rice krispies',
+            'raisin bran', 'cream of wheat', 'grits', 'porridge',
         ],
         'snacks' => [
             'chip', 'crisp', 'cracker', 'cookie', 'biscuit', 'pretzel', 'popcorn', 'candy', 'chocolate', 'gum', 'snack', 'granola bar',

@@ -14,6 +14,7 @@ enum ShoppingCategory: string
     case Deli = 'deli';
     case Frozen = 'frozen';
     case Pantry = 'pantry';
+    case Cereal = 'cereal';
     case Snacks = 'snacks';
     case Beverages = 'beverages';
     case Household = 'household';
@@ -32,6 +33,7 @@ enum ShoppingCategory: string
             self::Deli => 'Deli',
             self::Frozen => 'Frozen',
             self::Pantry => 'Pantry',
+            self::Cereal => 'Cereal',
             self::Snacks => 'Snacks & sweets',
             self::Beverages => 'Drinks',
             self::Household => 'Household',

@@ -1,9 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { EmptyState, Page, Section } from '@/components/page';
 import { WeatherButton } from '@/features/weather/weather-button';
 import type { WeatherReport } from '@/features/weather/weather-button';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DinnerDialog, DinnerSlot } from '@/features/calendar/dinners';
+import type { Dinner } from '@/features/calendar/dinners';
 import { EntryList } from '@/features/calendar/entries';
 import { openQuickCapture } from '@/features/inbox/quick-capture';
 import { HabitCheck } from '@/features/habits/habit-check';
@@ -45,6 +48,7 @@ type Props = {
     };
     priorities: DailyPriority[];
     schedule: CalendarEntry[];
+    dinner: Dinner | null;
     tasks: Task[];
     overdueTasks: Task[];
     upcoming: CalendarEntry[];
@@ -124,6 +128,7 @@ export default function Dashboard(props: Props) {
         counts,
         priorities,
         schedule,
+        dinner,
         tasks,
         overdueTasks,
         upcoming,
@@ -138,6 +143,7 @@ export default function Dashboard(props: Props) {
         hasWeatherLocation,
         weather,
     } = props;
+    const [editingDinner, setEditingDinner] = useState(false);
     const needsAttention =
         overdueTasks.length > 0 ||
         counts.inbox > 0 ||
@@ -203,6 +209,12 @@ export default function Dashboard(props: Props) {
 
                 <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
                     <Section title="Today’s schedule">
+                        <DinnerSlot
+                            day={today}
+                            dinner={dinner ?? undefined}
+                            onEdit={() => setEditingDinner(true)}
+                            className="-mx-1.5 -mt-1 mb-1 px-1.5 py-1 text-sm"
+                        />
                         {schedule.length === 0 ? (
                             <EmptyState>Nothing scheduled today.</EmptyState>
                         ) : (
@@ -492,6 +504,11 @@ export default function Dashboard(props: Props) {
                     )}
                 </div>
             </Page>
+            <DinnerDialog
+                day={editingDinner ? today : null}
+                dinner={dinner ?? undefined}
+                onClose={() => setEditingDinner(false)}
+            />
         </>
     );
 }

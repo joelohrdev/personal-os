@@ -107,6 +107,8 @@ test('items go into their store section as they are added', function (string $na
     ['Apples', 'produce'],
     ['2 bags of frozen peas', 'frozen'],
     ['Peanut butter', 'pantry'],
+    ['2 boxes of Cheerios', 'cereal'],
+    ['Granola bars', 'snacks'],
     ['Greek yogurt', 'dairy_eggs'],
     ['Orange juice', 'beverages'],
     ['Chicken breasts', 'meat_seafood'],
