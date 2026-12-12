@@ -9,6 +9,7 @@ use App\Domains\Calendar\Enums\EventCategory;
 use App\Domains\Calendar\Http\Requests\CalendarEventRequest;
 use App\Domains\Calendar\Models\Calendar;
 use App\Domains\Calendar\Models\CalendarEvent;
+use App\Domains\Calendar\Models\Dinner;
 use App\Domains\Calendar\Queries\CalendarAgenda;
 use App\Domains\Family\Models\FamilyMember;
 use App\Domains\Identity\Models\Household;
@@ -47,6 +48,10 @@ class CalendarEventController extends Controller
             'next' => $view->step($anchor, 1)->toDateString(),
             'timezone' => $request->user()->displayTimezone(),
             'entries' => $agenda->between($household, $from->toDateString(), $to->toDateString(), $request->user()->displayTimezone(), $calendarId, $memberId, withYearlyDates: true),
+            'dinners' => Dinner::query()->forHousehold($household)
+                ->whereBetween('served_on', [$from->toDateString(), $to->toDateString()])
+                ->get(['served_on', 'title', 'notes'])
+                ->mapWithKeys(fn (Dinner $dinner): array => [$dinner->served_on->toDateString() => $dinner->only('title', 'notes')]),
             'filters' => ['calendar' => $calendarId, 'member' => $memberId],
             ...$this->choices($household),
             'canManage' => $request->user()->can('create', CalendarEvent::class),

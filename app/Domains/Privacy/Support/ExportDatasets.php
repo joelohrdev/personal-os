@@ -4,6 +4,7 @@ namespace App\Domains\Privacy\Support;
 
 use App\Domains\Calendar\Models\Calendar;
 use App\Domains\Calendar\Models\CalendarEvent;
+use App\Domains\Calendar\Models\Dinner;
 use App\Domains\Calendar\Models\EventException;
 use App\Domains\Chores\Models\ChorePlan;
 use App\Domains\Chores\Models\ChorePlanItem;
@@ -88,6 +89,7 @@ class ExportDatasets
             'calendars' => $shared(Calendar::class),
             'calendar_events' => $within(CalendarEvent::class, 'calendar_id', $calendars),
             'event_exceptions' => $within(EventException::class, 'event_id', CalendarEvent::query()->whereIn('calendar_id', (clone $calendars)->select('id'))),
+            'dinners' => $shared(Dinner::class),
             'family_members' => $shared(FamilyMember::class),
             'family_contacts' => $shared(FamilyContact::class),
             'important_dates' => $shared(ImportantDate::class),

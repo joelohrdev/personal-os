@@ -14,6 +14,8 @@ import {
     entryTint,
     timeLabel,
 } from '@/features/calendar/entries';
+import { DinnerDialog, DinnerSlot } from '@/features/calendar/dinners';
+import type { Dinners } from '@/features/calendar/dinners';
 import { EventDialog } from '@/features/calendar/event-dialog';
 import {
     isMultiDay,
@@ -38,6 +40,7 @@ type Props = {
     next: string;
     timezone: string;
     entries: CalendarEntry[];
+    dinners: Dinners;
     filters: { calendar: number | null; member: number | null };
     calendars: CalendarSummary[];
     members: { id: number; name: string }[];
@@ -65,12 +68,14 @@ export default function CalendarIndex(props: Props) {
         next,
         timezone,
         entries,
+        dinners,
         filters,
         calendars,
         members,
         canManage,
     } = props;
     const [openEntry, setOpenEntry] = useState<CalendarEntry | null>(null);
+    const [dinnerDay, setDinnerDay] = useState<string | null>(null);
 
     const url = (
         changes: Partial<{
@@ -107,7 +112,8 @@ export default function CalendarIndex(props: Props) {
                   (day) =>
                       (view !== 'month' || day.slice(0, 7) === month) &&
                       (!isThisMonth || day >= today) &&
-                      entriesOn(entries, day).length > 0,
+                      (entriesOn(entries, day).length > 0 ||
+                          dinners[day] !== undefined),
               )
             : days;
     const heading =
@@ -297,6 +303,23 @@ export default function CalendarIndex(props: Props) {
                                                     >
                                                         {Number(day.slice(8))}
                                                     </Link>
+                                                    {dinners[day] && (
+                                                        <DinnerSlot
+                                                            day={day}
+                                                            dinner={
+                                                                dinners[day]
+                                                            }
+                                                            onEdit={
+                                                                setDinnerDay
+                                                            }
+                                                            className="relative z-10 mt-1.5 mr-1.5 ml-9 self-center px-1 py-0.5 text-[11px]"
+                                                            style={{
+                                                                gridColumn:
+                                                                    column + 1,
+                                                                gridRow: 1,
+                                                            }}
+                                                        />
+                                                    )}
                                                     {hidden > 0 && (
                                                         <Link
                                                             href={url({
@@ -364,6 +387,24 @@ export default function CalendarIndex(props: Props) {
                                             {Number(day.slice(8))}
                                         </span>
                                     </Link>
+                                ))}
+                            </div>
+                            <div className="grid grid-cols-7 border-b">
+                                {days.map((day) => (
+                                    <div
+                                        key={day}
+                                        className={cn(
+                                            'min-w-0 border-r p-1 last:border-r-0',
+                                            day === today && 'bg-accent/40',
+                                        )}
+                                    >
+                                        <DinnerSlot
+                                            day={day}
+                                            dinner={dinners[day]}
+                                            onEdit={setDinnerDay}
+                                            className="w-full px-1.5 py-1"
+                                        />
+                                    </div>
                                 ))}
                             </div>
                             {weekSpanning.length > 0 && (
@@ -451,6 +492,12 @@ export default function CalendarIndex(props: Props) {
                                     key={day}
                                     title={`${formatDate(day, longDay)}${day === today ? ' · Today' : ''}`}
                                 >
+                                    <DinnerSlot
+                                        day={day}
+                                        dinner={dinners[day]}
+                                        onEdit={setDinnerDay}
+                                        className="-mx-1.5 -mt-1 mb-1 px-1.5 py-1 text-sm"
+                                    />
                                     {dayEntries.length === 0 ? (
                                         <p className="text-sm text-muted-foreground">
                                             Nothing scheduled.
@@ -471,6 +518,11 @@ export default function CalendarIndex(props: Props) {
                 entry={openEntry}
                 canEdit={canManage}
                 onClose={() => setOpenEntry(null)}
+            />
+            <DinnerDialog
+                day={dinnerDay}
+                dinner={dinnerDay ? dinners[dinnerDay] : undefined}
+                onClose={() => setDinnerDay(null)}
             />
         </>
     );

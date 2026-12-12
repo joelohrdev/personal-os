@@ -4,6 +4,7 @@ use App\Domains\Calendar\Http\Controllers\CalendarController;
 use App\Domains\Calendar\Http\Controllers\CalendarEventController;
 use App\Domains\Calendar\Http\Controllers\CalendarSubscriptionController;
 use App\Domains\Calendar\Http\Controllers\CalendarTransferController;
+use App\Domains\Calendar\Http\Controllers\DinnerController;
 use App\Domains\Chores\Http\Controllers\ChoreController;
 use App\Domains\Documents\Http\Controllers\DocumentController;
 use App\Domains\Family\Http\Controllers\FamilyMemberController;
@@ -99,6 +100,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('calendar/events/{event}/occurrences/{occurrence}', [CalendarEventController::class, 'cancelOccurrence'])
         ->name('calendar.events.occurrences.destroy')
         ->where('occurrence', '\d{4}-\d{2}-\d{2}');
+    Route::put('calendar/dinners/{date}', [DinnerController::class, 'update'])->name('calendar.dinners.update')->where('date', '\d{4}-\d{2}-\d{2}');
+    Route::delete('calendar/dinners/{date}', [DinnerController::class, 'destroy'])->name('calendar.dinners.destroy')->where('date', '\d{4}-\d{2}-\d{2}');
     Route::get('calendars/{calendar}/export.ics', [CalendarTransferController::class, 'export'])->name('calendars.export');
     Route::post('calendar-subscriptions', [CalendarSubscriptionController::class, 'store'])->middleware('throttle:10,1')->name('calendar-subscriptions.store');
     Route::post('calendar-subscriptions/{subscription}/sync', [CalendarSubscriptionController::class, 'sync'])->middleware('throttle:10,1')->name('calendar-subscriptions.sync');
